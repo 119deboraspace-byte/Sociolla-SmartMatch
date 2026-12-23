@@ -58,6 +58,7 @@ npm test                 # vitest run
 - `app/login`, `app/register`, `app/cart`, `app/HeaderUser.tsx`, `app/AddToCartButton.tsx` — UI login/register, keranjang, status login header, tombol Add to Cart
 - `app/bundle/PendingCartAutoAdd.tsx`, `app/bundle/SaveLookButton.tsx` — auto-add setelah login & simpan look di localStorage
 - `app/katalog/page.tsx` — katalog semua produk (harga IDR + pilihan shade); beranda & bundle menampilkan harga dan pilihan shade (rekomendasi ditandai)
+- `lib/i18n.ts`, `app/LanguageProvider.tsx`, `app/LanguageToggle.tsx`, `app/SideSparkles.tsx` — kamus & penerjemah DOM ID/EN, tombol bahasa di header, ornamen sparkle silver di sisi background
 - `lib/admin-guard.ts`, `lib/admin-validation.ts`, `lib/admin-metrics.ts`, `lib/audit.ts`, `lib/bundle-rules.ts` — guard server admin, validasi katalog/review, metrik dashboard, audit append-only, aturan bundle yang dapat diubah
 - `app/api/admin/{login,rules,products,shades,reviews}` — API admin (login terpisah, CRUD katalog, stok, aturan bundle, label tinjauan)
 - `app/admin/login`, `app/admin/ditolak`, `app/admin/(protected)/{dashboard,catalog,reviews,audit}` — UI admin terpisah dengan validasi peran di server

@@ -397,3 +397,19 @@ Tanpa kredensial/rahasia.
   - README & AGENTS diperbarui dengan langkah deploy Vercel + Neon.
   - **Uji:** `tsc --noEmit`, `npm run lint`, `npm test` (14 file, 153 test lulus), `npm run build` sukses; server lokal dengan Neon: `/katalog` 200 (data Neon), `/bundle` 200, `POST /api/admin/login` (merchandiser) 200.
   - Deploy Vercel belum dijalankan karena CLI Vercel masih `Logged out` (butuh `npx vercel login` / `VERCEL_TOKEN`).
+---
+
+## Revisi tampilan: font Smart-Match, ornamen sparkle, copywriting baru, dan ganti bahasa ID/EN
+
+- **Tanggal:** 2026-12-23
+- **Fase:** 6 (UI/UX)
+- **Isi prompt:** revisi 5 poin — (1) "Smart-Match" pink + font menarik, (2) ornamen bintang/sparkle silver di sisi kiri-kanan background, (3) judul "Make-Up yang cocok, sesuai diri kamu.", (4) fitur ganti bahasa ID/English di pojok kanan atas sebelah tombol Daftar, (5) copywriting baru deskripsi Smart-Match.
+
+- **Hasil:**
+  - `app/layout.tsx`: memuat `Playfair_Display` via `next/font/google` (`--font-playfair`), teks **Smart-Match** di header kini `font-display italic font-bold text-accent` (pink); menambahkan `SideSparkles`, `LanguageProvider`, dan `LanguageToggle` di header setelah tombol Masuk/Daftar.
+  - `app/SideSparkles.tsx` + `app/globals.css`: 16 ornamen bintang/cross/dot silver-bling (gradient putih–silver–pink, glow, animasi `sparkle-twinkle` dengan delay bervariasi, nonaktif pada `prefers-reduced-motion`) diposisikan fixed di sisi kiri/kanan (tampil `xl` ke atas) plus glow pink lembut.
+  - `app/page.tsx`: judul menjadi **"Make-Up yang cocok, sesuai diri kamu."** (bagian pertama hitam, "sesuai diri kamu." pink) dan deskripsi baru sesuai permintaan.
+  - `lib/i18n.ts`: kamus Indonesia → English (~140 entri + pola dinamis + frasa) untuk header, beranda, persetujuan, carousel, katalog, login/register, bundle, keranjang, hasil, gaya.
+  - `app/LanguageProvider.tsx`: hook `useLanguage` (localStorage `smartmatch:lang` + event) dan penerjemah DOM berbasis MutationObserver — teks asli Indonesia disimpan & dipulihkan saat kembali ke ID, konten baru hasil navigasi/dinamis otomatis diterjemahkan saat EN aktif; atribut `placeholder`/`aria-label`/`title`/`alt` ikut diterjemahkan; elemen `data-no-translate` dikecualikan.
+  - `app/LanguageToggle.tsx`: tombol segmented **ID / EN** di pojok kanan atas sebelah tombol Daftar/Masuk.
+  - **Uji:** `tsc --noEmit`, `npm run lint`, `npm test` (14 file, 153 test lulus), `npm run build` sukses (font Google terunduh saat build); server HTTP 3000 & HTTPS 3443 dijalankan ulang. Verifikasi browser (agent-browser, viewport 1440×900): header menampilkan wordmark Sociolla + "Smart-Match" pink Playfair, ornamen sparkle terlihat di sisi kiri/kanan, judul & deskripsi baru tampil; klik **EN** mengubah header ("Catalog", "Cart", "Log In", "Sign Up"), judul ("The right Make-Up, made for you."), deskripsi, langkah, katalog ("Prices & shade options from 9 brands"); klik **ID** mengembalikan seluruh teks ke Indonesia.

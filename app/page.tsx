@@ -64,15 +64,14 @@ export default async function HomePage() {
           <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
           Sociolla Smart-Match · Scan &amp; Rekomendasi
         </p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          Makeup yang cocok,{" "}
-          <span className="bg-gradient-to-r from-accent to-[#ff5ea8] bg-clip-text text-transparent">
-            dengan budget yang terkendali.
-          </span>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+          <span className="text-foreground">Make-Up yang cocok, </span>
+          <span className="text-accent">sesuai diri kamu.</span>
         </h1>
         <p className="mt-3 text-base text-muted">
-          Smart-Match menganalisis wajah di perangkat Anda untuk memperkirakan bentuk wajah, undertone, dan
-          skintone, lalu menyusun bundle sesuai gaya dan anggaran. Semua analisis wajah berjalan di browser.
+          Smart-Match menganalisis wajah di perangkat kamu untuk memperkirakan fitur wajah, undertone, dan
+          skintone, lalu memberikan rekomendasi Make-Up look terbaik kamu dan produk yang cocok untuk gayamu.
+          Rekomendasi penuh dalam satu unggahan.
         </p>
         <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
           <span className="rounded-full border border-border bg-surface px-3 py-1.5 text-foreground">Scan di browser</span>

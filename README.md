@@ -104,7 +104,9 @@ npm run convert:makeup   # olah ulang data/makeup_9_brand.csv → data/products.
 - `public/data/undertone_{train,test}.csv` — data latih/uji dummy classifier undertone.
 - Penjualan (`SalesRecord`), stok, rating, dan seed analitik `seed-analytics-*` selalu dummy.
 - `public/banners/*.jpg` — 5 banner hero carousel beranda (TIRTIR, espoir, Holika Holika, JUNG SAEM MOOL, JUDYDOLL) dari gambar yang diberikan pengguna untuk keperluan demo; komponen `app/HeroCarousel.tsx` (auto-slide 5,5 detik, jeda saat hover/fokus, tombol jeda/lanjut, panah, dot, keyboard ←/→, swipe sentuh, reduced-motion).
-- `public/brand/sociolla-wordmark.png` — wordmark Sociolla transparan hasil ekstrak dari gambar referensi `sociolla 3.jpe` yang diberikan pengguna; dipakai di header di sebelah teks "Smart-Match". Palet dasar web mengikuti gambar tersebut: pink pastel `#F8C4E1`, plum gelap `#1f141a`, aksen berry `#c91f70`.
+- `public/brand/sociolla-wordmark.png` — wordmark Sociolla transparan hasil ekstrak dari gambar referensi `sociolla 3.jpe` yang diberikan pengguna; dipakai di header di sebelah teks "Smart-Match" (Playfair Display italic, warna pink accent). Palet dasar web mengikuti gambar tersebut: pink pastel `#F8C4E1`, plum gelap `#1f141a`, aksen berry `#c91f70`.
+- `app/SideSparkles.tsx` — ornamen bintang/sparkle silver-bling di sisi kiri/kanan background (layar lebar, animasi twinkle, hormati reduced-motion).
+- `lib/i18n.ts`, `app/LanguageProvider.tsx`, `app/LanguageToggle.tsx` — fitur ganti bahasa **ID / EN** (tombol di header sebelah Daftar/Masuk); preferensi disimpan di `localStorage` (`smartmatch:lang`), teks Indonesia asli diterjemahkan otomatis di browser termasuk konten dinamis dan atribut form, lalu dipulihkan saat kembali ke ID.
 - Swatch warna `hex` tetap dipakai sebagai aksen varian shade di atas gambar produk.
 
 ## Ringkasan peran
