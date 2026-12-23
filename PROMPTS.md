@@ -378,3 +378,22 @@ Tanpa kredensial/rahasia.
   - `app/globals.css`: palet dasar diperbarui mengikuti gambar — background `#fffafd`, foreground `#1f141a`, surface `#fdf3f8`, surface-strong `#f9deec`, muted `#6b5562`, border `#f2cfe1`, accent `#c91f70`, accent-hover `#a8175c`, accent-soft `#fdeef5`, blush `#f8c4e1`.
   - README & AGENTS: dokumentasi wordmark dari aset pengguna untuk demo akademik dan palet warna barunya.
   - **Uji:** `tsc --noEmit`, `npm run lint`, `npm test` (14 file, 153 test lulus), `npm run build` sukses; server HTTP 3000 & HTTPS 3443 dijalankan ulang.
+---
+
+## Migrasi database ke Neon PostgreSQL (persiapan deploy Vercel)
+
+- **Tanggal:** 2026-12-23
+- **Fase:** 6 (deployment)
+- **Isi prompt:** `neon` lalu connection string Neon diberikan pengguna.
+
+- **Hasil:**
+  - `prisma/schema.prisma`: provider `sqlite` → `postgresql`, `url = env("DATABASE_URL")`, `directUrl = env("DIRECT_URL")`; tambah model `AppSetting` (key/value) untuk aturan bundle persisten.
+  - `.env` lokal diarahkan ke Neon (koneksi direct/unpooled untuk `DATABASE_URL` & `DIRECT_URL`); `.env.example` diperbarui dengan template Neon + catatan pooled `&pgbouncer=true` untuk Vercel.
+  - `lib/bundle-rules.ts`: penyimpanan aturan bundle pindah dari file `data/bundle-rules.json` ke tabel `AppSetting` (key `bundle_rules`) agar persisten di Vercel serverless; fallback default tetap.
+  - `lib/import-products.ts`: timeout transaksi dinaikkan (`timeout: 60000, maxWait: 15000`) karena seed 119 shade ke Neon lewat jaringan melebihi default 5 detik.
+  - `next.config.ts`: `outputFileTracingIncludes` untuk route `/gambar/[filename]` (`./gambar/**/*`).
+  - `tests/schema-models.test.ts`: ekspektasi provider diperbarui ke PostgreSQL + DIRECT_URL.
+  - Database Neon di-push (`prisma db push`) dan di-seed: 33 produk, 119 shade, 2 admin, 315 penjualan dummy, 89 sesi analitik dummy.
+  - README & AGENTS diperbarui dengan langkah deploy Vercel + Neon.
+  - **Uji:** `tsc --noEmit`, `npm run lint`, `npm test` (14 file, 153 test lulus), `npm run build` sukses; server lokal dengan Neon: `/katalog` 200 (data Neon), `/bundle` 200, `POST /api/admin/login` (merchandiser) 200.
+  - Deploy Vercel belum dijalankan karena CLI Vercel masih `Logged out` (butuh `npx vercel login` / `VERCEL_TOKEN`).

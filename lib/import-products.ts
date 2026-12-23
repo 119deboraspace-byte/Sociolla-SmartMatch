@@ -74,7 +74,7 @@ export async function importProductGroups(
         shades += 1;
       }
     }
-  });
+  }, { timeout: 60000, maxWait: 15000 });
 
   return { products, shades, dummyProducts };
 }

@@ -26,9 +26,10 @@ describe("prisma/schema.prisma", () => {
     }
   });
 
-  it("menggunakan SQLite dengan URL dari env", () => {
-    expect(schema).toMatch(/provider\s*=\s*"sqlite"/);
+  it("menggunakan PostgreSQL (Neon) dengan URL dari env", () => {
+    expect(schema).toMatch(/provider\s*=\s*"postgresql"/);
     expect(schema).toMatch(/url\s*=\s*env\("DATABASE_URL"\)/);
+    expect(schema).toMatch(/directUrl\s*=\s*env\("DIRECT_URL"\)/);
   });
 
   it("ScanSession tidak memiliki kolom foto/gambar", () => {

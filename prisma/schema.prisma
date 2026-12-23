@@ -7,8 +7,9 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
@@ -218,6 +219,13 @@ model PromoBundle {
   decidedBy String?
   createdAt DateTime  @default(now())
   decidedAt DateTime?
+}
+
+/// Penyimpanan konfigurasi aplikasi (mis. aturan bundle) agar persisten di serverless.
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
 }
 
 /// Log append-only: tidak boleh ada update/delete.

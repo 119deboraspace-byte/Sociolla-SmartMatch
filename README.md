@@ -8,19 +8,19 @@ Spesifikasi lengkap: `SPEC.md` (di luar repo) dan aturan kerja di `AGENTS.md`.
 
 ## Menjalankan dari nol
 
-Prasyarat: Node.js 24 LTS dan npm.
+Prasyarat: Node.js 24 LTS, npm, dan database PostgreSQL (Neon).
 
 ```bash
 # 1. Install dependency (menjalankan prisma generate otomatis)
 npm install
 
 # 2. Siapkan file environment
-#    Salin .env.example menjadi .env, lalu isi AUTH_SECRET dan kredensial admin.
-#    Buat AUTH_SECRET acak:
+#    Salin .env.example menjadi .env, lalu isi DATABASE_URL & DIRECT_URL (Neon),
+#    AUTH_SECRET, dan kredensial admin. Buat AUTH_SECRET acak:
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
-# 3. Buat database SQLite + seed (33 produk 9 brand dari data/products.csv, akun admin dari .env,
-#    penjualan dummy, sesi scan + persetujuan analitik dummy untuk demo promo)
+# 3. Push skema PostgreSQL ke Neon + seed (33 produk 9 brand dari data/products.csv,
+#    akun admin dari .env, penjualan dummy, sesi scan + persetujuan analitik dummy)
 npm run db:setup
 
 # 4. Jalankan mode pengembangan
@@ -74,7 +74,7 @@ npm run convert:makeup   # olah ulang data/makeup_9_brand.csv → data/products.
   - Tinjauan (`/admin/reviews`): keduanya bisa melihat; memberi label benar + alasan hanya **Beauty Advisor**.
   - Katalog (`/admin/catalog`): CRUD produk, shade, harga, dupe group, dan aturan bundle hanya **Merchandiser**; **Beauty Advisor** hanya bisa update stok.
 - `/admin/dashboard`: shade paling sering direkomendasikan (dari `BundleItem`) vs stok, daftar stok menipis (≤ ambang aktif), override rate, budget fit rate, add-to-cart rate, low-stock reco rate. Definisi tiap rasio tertulis di kartu metrik & `lib/admin-metrics.ts`.
-- `/admin/catalog`: CRUD produk & shade, update stok cepat, editor aturan bundle (`BUNDLE_CONFIG`). Perubahan aturan disimpan ke `data/bundle-rules.json` (file lokal, diabaikan git; fallback ke default) dan langsung dipakai `/bundle` & `/cart` pada request berikutnya. Aturan dupe memakai `dupeGroup` tiap produk.
+- `/admin/catalog`: CRUD produk & shade, update stok cepat, editor aturan bundle (`BUNDLE_CONFIG`). Perubahan aturan disimpan ke tabel `AppSetting` di database (key `bundle_rules`; fallback ke default) sehingga persisten di serverless/Vercel dan langsung dipakai `/bundle` & `/cart` pada request berikutnya. Aturan dupe memakai `dupeGroup` tiap produk.
 - `/admin/reviews`: menampilkan kasus confidence < 0,70, cahaya buruk, atau dikoreksi customer; hanya hasil deteksi & sampel warna (tanpa foto). Label admin disimpan sebagai `Correction` tipe `ADMIN_LABEL`, status scan menjadi `LABELED`.
 - `/admin/audit`: membaca `AuditLog` append-only (aktor, waktu, objek, nilai lama, nilai baru, alasan); tidak ada endpoint ubah/hapus log.
 - Semua aksi tulis admin dicatat ke audit log: login admin, CRUD produk/shade, update stok, perubahan aturan bundle, dan label tinjauan.
@@ -100,7 +100,7 @@ npm run convert:makeup   # olah ulang data/makeup_9_brand.csv → data/products.
 - `app/katalog/page.tsx` (`/katalog`) — halaman katalog semua produk: harga IDR, pilihan shade per produk (dengan swatch, stok habis dicoret), badge hero; ditautkan dari navigasi header & beranda.
 - Beranda (`/`) menampilkan 5 produk pilihan beserta harga & preview pilihan shade dari database; `/bundle` menampilkan “Shade rekomendasi” + daftar **Pilihan shade** per produk (shade terpilih diberi centang) beserta harga & total.
 - `gambar/` — folder gambar produk (nama file sesuai `file_gambar`). Selama file belum ada, route `app/gambar/[filename]/route.ts` menampilkan placeholder SVG otomatis; begitu file JPG ditambahkan ke folder ini, gambar langsung tampil tanpa build ulang.
-- `data/bundle-rules.json` — aturan bundle hasil edit Merchandiser (state lokal, diabaikan git; fallback ke `BUNDLE_CONFIG`).
+- Aturan bundle hasil edit Merchandiser disimpan di tabel `AppSetting` database (bukan file lokal).
 - `public/data/undertone_{train,test}.csv` — data latih/uji dummy classifier undertone.
 - Penjualan (`SalesRecord`), stok, rating, dan seed analitik `seed-analytics-*` selalu dummy.
 - `public/banners/*.jpg` — 5 banner hero carousel beranda (TIRTIR, espoir, Holika Holika, JUNG SAEM MOOL, JUDYDOLL) dari gambar yang diberikan pengguna untuk keperluan demo; komponen `app/HeroCarousel.tsx` (auto-slide 5,5 detik, jeda saat hover/fokus, tombol jeda/lanjut, panah, dot, keyboard ←/→, swipe sentuh, reduced-motion).
@@ -116,6 +116,20 @@ npm run convert:makeup   # olah ulang data/makeup_9_brand.csv → data/products.
 ## Akses halaman
 - Customer: `/`, `/scan`, `/result`, `/style`, `/bundle`, `/cart`, `/login`, `/register`.
 - Admin (login `/admin/login`): `/admin/dashboard`, `/admin/reviews`, `/admin/catalog`, `/admin/promo`, `/admin/eval`, `/admin/audit`.
+
+## Deploy ke Vercel (Neon Postgres)
+- Database: PostgreSQL Neon. Di `.env` lokal gunakan koneksi **direct/unpooled** untuk `DATABASE_URL` dan `DIRECT_URL` agar `prisma db push`/seed lancar.
+- Di Vercel (Project Settings → Environment Variables), set:
+  - `DATABASE_URL` = connection string **pooled** Neon (tambahkan `&pgbouncer=true&connect_timeout=15`)
+  - `DIRECT_URL` = connection string **direct/unpooled** Neon
+  - `AUTH_SECRET`, `MERCHANDISER_EMAIL`, `MERCHANDISER_PASSWORD`, `BEAUTY_ADVISOR_EMAIL`, `BEAUTY_ADVISOR_PASSWORD`, `USD_TO_IDR_RATE`
+- Jalankan dari folder proyek (setelah `npx vercel login` atau dengan `VERCEL_TOKEN`):
+  ```bash
+  npx vercel link        # buat/tautkan project
+  npx vercel --prod      # build & deploy produksi
+  ```
+- Sebelum deploy: jalankan `npx prisma db push` + `npm run db:seed` dengan `DATABASE_URL`/`DIRECT_URL` Neon agar tabel & data awal tersedia.
+- Gambar produk di folder `gambar/` ikut di-trace ke serverless lewat `outputFileTracingIncludes` di `next.config.ts`; commit file JPG yang ingin tampil (selain itu tetap placeholder). Aturan bundle disimpan di DB (`AppSetting`).
 
 ## Akses kamera & preview HTTPS
 - Browser hanya mengizinkan kamera (`getUserMedia`) di **secure context**: `http://localhost:3000` atau halaman **HTTPS**. Membuka `http://<IP-LAN>:3000` dari perangkat lain akan memblokir kamera (aplikasi menampilkan petunjuk untuk membuka versi HTTPS atau localhost).

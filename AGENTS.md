@@ -4,7 +4,7 @@ Prototipe akademik dengan konsep studi kasus beauty retail; **bukan aplikasi res
 
 ## Stack
 - Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS 4
-- Prisma 6 + SQLite lokal (`prisma/dev.db`, dari `DATABASE_URL`)
+- Prisma 6 + PostgreSQL (Neon) — `DATABASE_URL` (pooled di Vercel) & `DIRECT_URL` (langsung, untuk migrasi/seed)
 - Auth email + password: `bcryptjs` (kompatibel bcrypt) + session cookie `httpOnly`
 - Face Landmarker `@mediapipe/tasks-vision` di browser; model & WASM disimpan di `public/`
 - Vitest untuk unit test, `tsx` untuk script/seed

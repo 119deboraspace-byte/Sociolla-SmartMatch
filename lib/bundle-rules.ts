@@ -1,11 +1,13 @@
 // Aturan Smart Budget Bundle yang dapat diubah Merchandiser lewat /admin/catalog.
-// Default = BUNDLE_CONFIG (lib/config.ts). Perubahan disimpan ke data/bundle-rules.json
-// (state lokal, diabaikan git; fallback ke default bila file belum ada/rusak).
+// Default = BUNDLE_CONFIG (lib/config.ts). Perubahan disimpan ke database
+// (tabel AppSetting, key "bundle_rules") agar persisten di Vercel/serverless;
+// fallback ke default bila belum ada/rusak.
 
-import { readFile, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
 import { BUNDLE_CONFIG } from "./config";
 import { CATEGORIES, type Category } from "./constants";
+import { prisma } from "./prisma";
+
+const BUNDLE_RULES_KEY = "bundle_rules";
 
 export type BundleWeights = {
   undertoneMatch: number;
@@ -116,24 +118,25 @@ export function validateBundleRules(value: unknown): RulesValidationResult {
   };
 }
 
-export function bundleRulesPath(): string {
-  return resolve(process.cwd(), "data", "bundle-rules.json");
-}
-
-/** Baca aturan bundle aktif; fallback ke default bila file belum ada atau tidak valid. */
+/** Baca aturan bundle aktif dari database; fallback ke default bila belum ada/tidak valid. */
 export async function getBundleRules(): Promise<BundleRules> {
   try {
-    const raw = await readFile(bundleRulesPath(), "utf8");
-    const parsed = validateBundleRules(JSON.parse(raw));
+    const row = await prisma.appSetting.findUnique({ where: { key: BUNDLE_RULES_KEY } });
+    if (!row) return DEFAULT_BUNDLE_RULES;
+    const parsed = validateBundleRules(JSON.parse(row.value));
     return parsed.ok ? parsed.data : DEFAULT_BUNDLE_RULES;
   } catch {
     return DEFAULT_BUNDLE_RULES;
   }
 }
 
-/** Simpan aturan bundle yang sudah tervalidasi. */
+/** Simpan aturan bundle yang sudah tervalidasi ke database. */
 export async function saveBundleRules(rules: BundleRules): Promise<void> {
   const validated = validateBundleRules(rules);
   if (!validated.ok) throw new Error(validated.error);
-  await writeFile(bundleRulesPath(), `${JSON.stringify(validated.data, null, 2)}\n`, "utf8");
+  await prisma.appSetting.upsert({
+    where: { key: BUNDLE_RULES_KEY },
+    create: { key: BUNDLE_RULES_KEY, value: JSON.stringify(validated.data) },
+    update: { value: JSON.stringify(validated.data) },
+  });
 }
