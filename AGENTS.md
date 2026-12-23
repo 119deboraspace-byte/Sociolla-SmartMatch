@@ -1,0 +1,61 @@
+# AGENTS.md — Sephora Smart-Match (Proyek Akademik UAS)
+
+Prototipe akademik; **tidak berafiliasi resmi dengan Sephora**. Jangan memakai logo resmi Sephora.
+
+## Stack
+- Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS 4
+- Prisma 6 + SQLite lokal (`prisma/dev.db`, dari `DATABASE_URL`)
+- Auth email + password: `bcryptjs` (kompatibel bcrypt) + session cookie `httpOnly`
+- Face Landmarker `@mediapipe/tasks-vision` di browser; model & WASM disimpan di `public/`
+- Vitest untuk unit test, `tsx` untuk script/seed
+- Tanpa API AI berbayar; rekomendasi memakai aturan yang bisa dijelaskan
+
+## Perintah
+```bash
+npm install
+npm run db:setup         # prisma db push + seed (produk dummy, akun admin, penjualan dummy)
+npm run import:products  # impor ulang data/products.csv (idempoten)
+npm run dev              # http://localhost:3000
+npm run build            # build produksi
+npm run start            # jalankan hasil build
+npm run lint             # eslint
+npm test                 # vitest run
+```
+
+## Struktur penting
+- `data/products.csv` — 52 baris data **dummy** (brand fiktif, URL `example.invalid`)
+- `prisma/schema.prisma` — 13 model: User, ScanSession, Consent, Product, Shade, Bundle, BundleItem, Cart, CartItem, SalesRecord, PromoBundle, Correction, AuditLog
+- `prisma/seed.ts` — seed admin dari `.env` + impor produk + penjualan dummy
+- `lib/products-csv.ts` — parser + validasi CSV murni (dipakai importer & test)
+- `lib/import-products.ts` — upsert produk/shade ke database
+- `lib/sales-seed.ts` — generator penjualan dummy deterministik
+- `lib/constants.ts` — kategori, undertone, skintone, gaya, peran
+
+## Aturan kerja (wajib)
+1. Kerjakan per fase sesuai `SPEC.md`. Setelah tiap fase: jalankan build dan test, catat di `PROMPTS.md`, commit dengan format `feat(fase-N): ringkasan` / `fix(fase-N): ringkasan`, lalu **berhenti dan tunggu "lanjut"**. Jangan `git push`, `git reset --hard`, atau mengubah riwayat.
+2. Jangan membuat fitur di luar spesifikasi. Jika ambigu, tanyakan.
+3. Jangan menaruh API key atau password di kode. Gunakan `.env` (diabaikan git) dan sediakan `.env.example`.
+4. Teks antarmuka berbahasa Indonesia. Desain mobile-first, bersih, hitam-putih dengan aksen merah. Jangan memakai logo resmi Sephora.
+5. Foto wajah & landmark diproses di browser; tidak pernah dikirim ke server, disimpan, atau ditulis ke log. Jangan commit `.env`, kredensial, database, atau foto wajah/foto uji.
+6. Data produk/brand di `data/products.csv` adalah **dummy/fiktif**. Jangan mengklaim data asli. Jangan scraping sephora.com atau situs Sephora lain.
+7. Semua ambang batas analisis wajah diletakkan di satu file konfigurasi (`lib/config.ts`).
+
+## Next.js agent rules (dihasilkan otomatis oleh Next.js)
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

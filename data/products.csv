@@ -1,0 +1,53 @@
+brand,product_name,category,shade_name,hex,undertone,skintone,style_tags,price_idr,rating,stock_qty,is_hero,dupe_group,source_url
+Auralis,Silk Veil Foundation,base,Porcelain 01,#F3D7C4,cool,fair,natural|soft_glam,389000,4.8,22,true,base-silk,https://example.invalid/dummy/auralis-silk-veil-foundation
+Auralis,Silk Veil Foundation,base,Ivory 02,#EFCDB4,neutral,fair|light,natural|soft_glam|douyin,389000,4.8,18,true,base-silk,https://example.invalid/dummy/auralis-silk-veil-foundation
+Auralis,Silk Veil Foundation,base,Sand 03,#D8A983,warm,light|medium,natural|soft_glam,389000,4.8,14,true,base-silk,https://example.invalid/dummy/auralis-silk-veil-foundation
+Auralis,Silk Veil Foundation,base,Honey 04,#B97F58,warm,medium|tan,soft_glam|bold,389000,4.8,9,true,base-silk,https://example.invalid/dummy/auralis-silk-veil-foundation
+Auralis,Silk Veil Foundation,base,Cocoa 05,#7C4A32,neutral,tan|deep,soft_glam|bold,389000,4.8,0,true,base-silk,https://example.invalid/dummy/auralis-silk-veil-foundation
+Nusa Glow,Second Skin Tint,base,Light Cool 01,#F1D2BE,cool,fair|light,natural|douyin,179000,4.4,31,false,base-silk,https://example.invalid/dummy/nusa-glow-second-skin-tint
+Nusa Glow,Second Skin Tint,base,Light Neutral 02,#EBC8AD,neutral,fair|light,natural|soft_glam,179000,4.4,27,false,base-silk,https://example.invalid/dummy/nusa-glow-second-skin-tint
+Nusa Glow,Second Skin Tint,base,Medium Warm 03,#CF9C74,warm,light|medium,natural|soft_glam,179000,4.4,24,false,base-silk,https://example.invalid/dummy/nusa-glow-second-skin-tint
+Nusa Glow,Second Skin Tint,base,Tan Neutral 04,#A9714C,neutral,medium|tan,natural|bold,179000,4.4,12,false,base-silk,https://example.invalid/dummy/nusa-glow-second-skin-tint
+Mirae Beauty,Cloud Cushion,base,01 Cloud Fair,#F5DCCB,cool,fair,douyin|natural,299000,4.6,16,false,base-cloud,https://example.invalid/dummy/mirae-beauty-cloud-cushion
+Mirae Beauty,Cloud Cushion,base,02 Cloud Beige,#E4BC9C,neutral,light|medium,douyin|soft_glam,299000,4.6,11,false,base-cloud,https://example.invalid/dummy/mirae-beauty-cloud-cushion
+Mirae Beauty,Cloud Cushion,base,03 Cloud Sand,#C08B63,warm,medium|tan,soft_glam|bold,299000,4.6,4,false,base-cloud,https://example.invalid/dummy/mirae-beauty-cloud-cushion
+Bening Beauty,Daily BB Cream,base,Fair Neutral,#F0D3BD,neutral,fair,natural|douyin,129000,4.2,20,false,base-cloud,https://example.invalid/dummy/bening-beauty-daily-bb-cream
+Bening Beauty,Daily BB Cream,base,Light Warm,#E3BC98,warm,light,natural|soft_glam,129000,4.2,18,false,base-cloud,https://example.invalid/dummy/bening-beauty-daily-bb-cream
+Bening Beauty,Daily BB Cream,base,Medium Cool,#C99C7F,cool,medium,natural|bold,129000,4.2,9,false,base-cloud,https://example.invalid/dummy/bening-beauty-daily-bb-cream
+Sekar Studio,Petal Blush,blush,Blushing Petal,#F09AA5,cool,fair|light,douyin|natural,229000,4.7,15,true,blush-petal,https://example.invalid/dummy/sekar-studio-petal-blush
+Sekar Studio,Petal Blush,blush,Rosewood,#C9717E,neutral,light|medium,soft_glam|natural,229000,4.7,12,true,blush-petal,https://example.invalid/dummy/sekar-studio-petal-blush
+Sekar Studio,Petal Blush,blush,Peach Nude,#E8A07E,warm,light|medium,natural|soft_glam,229000,4.7,10,true,blush-petal,https://example.invalid/dummy/sekar-studio-petal-blush
+Sekar Studio,Petal Blush,blush,Terracotta,#C26E52,warm,medium|tan,bold|soft_glam,229000,4.7,6,true,blush-petal,https://example.invalid/dummy/sekar-studio-petal-blush
+Sekar Studio,Petal Blush,blush,Deep Berry,#9E3F55,cool,tan|deep,bold|soft_glam,229000,4.7,0,true,blush-petal,https://example.invalid/dummy/sekar-studio-petal-blush
+Pijar Lab,Blur Cheek Tint,blush,Cool Pink,#EE9BAA,cool,fair|light,douyin|natural,99000,4.3,29,false,blush-petal,https://example.invalid/dummy/pijar-lab-blur-cheek-tint
+Pijar Lab,Blur Cheek Tint,blush,Nude Rose,#D48D8F,neutral,light|medium,natural|soft_glam,99000,4.3,25,false,blush-petal,https://example.invalid/dummy/pijar-lab-blur-cheek-tint
+Pijar Lab,Blur Cheek Tint,blush,Warm Apricot,#EC9F77,warm,light|medium,natural|soft_glam,99000,4.3,21,false,blush-petal,https://example.invalid/dummy/pijar-lab-blur-cheek-tint
+Pijar Lab,Blur Cheek Tint,blush,Toasted Brick,#B9654F,warm,medium|tan|deep,bold|soft_glam,99000,4.3,14,false,blush-petal,https://example.invalid/dummy/pijar-lab-blur-cheek-tint
+Velvet & Co,Velvet Cheek Cream,blush,Soft Mauve,#C98A9C,cool,light|medium,soft_glam|bold,259000,4.5,8,false,blush-velvet,https://example.invalid/dummy/velvet-co-velvet-cheek-cream
+Velvet & Co,Velvet Cheek Cream,blush,Warm Fig,#C47A6A,warm,medium|tan,soft_glam|natural,259000,4.5,5,false,blush-velvet,https://example.invalid/dummy/velvet-co-velvet-cheek-cream
+Velvet & Co,Velvet Cheek Cream,blush,Rich Plum,#8E4258,neutral,tan|deep,bold|soft_glam,259000,4.5,7,false,blush-velvet,https://example.invalid/dummy/velvet-co-velvet-cheek-cream
+Monika Atelier,Satin Kiss Lipstick,lip,Nude Petal,#C9867F,neutral,fair|light|medium,natural|soft_glam,249000,4.8,17,true,lip-satin,https://example.invalid/dummy/monika-atelier-satin-kiss-lipstick
+Monika Atelier,Satin Kiss Lipstick,lip,Rose Tea,#B65E68,cool,fair|light|medium,soft_glam|douyin,249000,4.8,13,true,lip-satin,https://example.invalid/dummy/monika-atelier-satin-kiss-lipstick
+Monika Atelier,Satin Kiss Lipstick,lip,Brick Rose,#A84B45,warm,light|medium|tan,soft_glam|bold,249000,4.8,9,true,lip-satin,https://example.invalid/dummy/monika-atelier-satin-kiss-lipstick
+Monika Atelier,Satin Kiss Lipstick,lip,Caramel Nude,#A96852,warm,medium|tan,natural|bold,249000,4.8,6,true,lip-satin,https://example.invalid/dummy/monika-atelier-satin-kiss-lipstick
+Monika Atelier,Satin Kiss Lipstick,lip,Midnight Plum,#6E2C44,cool,tan|deep,bold|soft_glam,249000,4.8,4,true,lip-satin,https://example.invalid/dummy/monika-atelier-satin-kiss-lipstick
+Tinta Beauty,Juicy Lip Stain,lip,Cherry Water,#D14B5A,cool,fair|light|medium,douyin|natural,89000,4.4,33,false,lip-satin,https://example.invalid/dummy/tinta-beauty-juicy-lip-stain
+Tinta Beauty,Juicy Lip Stain,lip,Peach Tea,#D98170,warm,fair|light|medium,douyin|natural,89000,4.4,28,false,lip-satin,https://example.invalid/dummy/tinta-beauty-juicy-lip-stain
+Tinta Beauty,Juicy Lip Stain,lip,Rosewood Tea,#B45F6B,neutral,light|medium|tan,soft_glam|natural,89000,4.4,22,false,lip-satin,https://example.invalid/dummy/tinta-beauty-juicy-lip-stain
+Tinta Beauty,Juicy Lip Stain,lip,Brown Sugar,#8C5145,warm,medium|tan|deep,bold|natural,89000,4.4,15,false,lip-satin,https://example.invalid/dummy/tinta-beauty-juicy-lip-stain
+Ruang Rona,Matte Muse Lip Matte,lip,Dusty Rose,#B86E7C,cool,fair|light|medium,soft_glam|bold,199000,4.5,12,false,lip-matte,https://example.invalid/dummy/ruang-rona-matte-muse-lip-matte
+Ruang Rona,Matte Muse Lip Matte,lip,Spiced Nude,#B5715B,warm,light|medium|tan,soft_glam|natural,199000,4.5,10,false,lip-matte,https://example.invalid/dummy/ruang-rona-matte-muse-lip-matte
+Ruang Rona,Matte Muse Lip Matte,lip,Velvet Red,#A32633,neutral,fair|light|medium|tan|deep,bold|soft_glam,199000,4.5,7,false,lip-matte,https://example.invalid/dummy/ruang-rona-matte-muse-lip-matte
+Auralis,Soft Focus Powder,setting_powder,Translucent,#F4E7DA,cool|neutral|warm,fair|light|medium|tan|deep,natural|soft_glam|douyin|bold,319000,4.7,19,true,powder-soft,https://example.invalid/dummy/auralis-soft-focus-powder
+Auralis,Soft Focus Powder,setting_powder,Banana Beige,#EAD0A7,warm,light|medium|tan,soft_glam|bold,319000,4.7,8,true,powder-soft,https://example.invalid/dummy/auralis-soft-focus-powder
+Nusa Glow,Rice Veil Powder,setting_powder,Translucent Rice,#F3E9DD,cool|neutral|warm,fair|light|medium|tan|deep,natural|douyin|soft_glam|bold,139000,4.3,27,false,powder-soft,https://example.invalid/dummy/nusa-glow-rice-veil-powder
+Nusa Glow,Rice Veil Powder,setting_powder,Warm Honey,#E6C79E,warm,light|medium|tan,natural|soft_glam,139000,4.3,16,false,powder-soft,https://example.invalid/dummy/nusa-glow-rice-veil-powder
+Sekar Studio,Moon Glow Highlighter,highlighter,Pearl Frost,#F6E8E2,cool,fair|light,douyin|soft_glam,239000,4.6,14,true,glow-moon,https://example.invalid/dummy/sekar-studio-moon-glow-highlighter
+Sekar Studio,Moon Glow Highlighter,highlighter,Champagne Pop,#F1D6B3,neutral,fair|light|medium,natural|soft_glam,239000,4.6,11,true,glow-moon,https://example.invalid/dummy/sekar-studio-moon-glow-highlighter
+Sekar Studio,Moon Glow Highlighter,highlighter,Golden Hour,#E7BC85,warm,light|medium|tan,soft_glam|bold,239000,4.6,7,true,glow-moon,https://example.invalid/dummy/sekar-studio-moon-glow-highlighter
+Sekar Studio,Moon Glow Highlighter,highlighter,Bronze Glow,#C98E5E,warm,medium|tan|deep,bold|soft_glam,239000,4.6,5,true,glow-moon,https://example.invalid/dummy/sekar-studio-moon-glow-highlighter
+Pijar Lab,Dew Drop Highlighter,highlighter,Icy Pearl,#F4EAE6,cool,fair|light,douyin|natural,109000,4.2,26,false,glow-moon,https://example.invalid/dummy/pijar-lab-dew-drop-highlighter
+Pijar Lab,Dew Drop Highlighter,highlighter,Soft Champagne,#F0D8BC,neutral,fair|light|medium,natural|soft_glam,109000,4.2,21,false,glow-moon,https://example.invalid/dummy/pijar-lab-dew-drop-highlighter
+Pijar Lab,Dew Drop Highlighter,highlighter,Honey Gold,#E5BC8B,warm,light|medium|tan,natural|soft_glam|bold,109000,4.2,17,false,glow-moon,https://example.invalid/dummy/pijar-lab-dew-drop-highlighter
+Mirae Beauty,Glass Skin Highlighter,highlighter,Crystal Clear,#F7EFEA,cool|neutral,fair|light|medium,douyin|natural,219000,4.5,10,false,glow-glass,https://example.invalid/dummy/mirae-beauty-glass-skin-highlighter
+Mirae Beauty,Glass Skin Highlighter,highlighter,Rose Quartz,#F0C9C4,cool,fair|light|medium,douyin|soft_glam,219000,4.5,6,false,glow-glass,https://example.invalid/dummy/mirae-beauty-glass-skin-highlighter

@@ -1,0 +1,238 @@
+// Sephora Smart-Match — skema database (SQLite, Prisma)
+// Catatan: SQLite tidak mendukung enum native, jadi nilai enum disimpan
+// sebagai String dan divalidasi di lapisan aplikasi (lib/constants.ts).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("CUSTOMER") // CUSTOMER | BEAUTY_ADVISOR | MERCHANDISER
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  scanSessions ScanSession[]
+  consents     Consent[]
+  bundles      Bundle[]
+  cart         Cart?
+  corrections  Correction[]
+  auditLogs    AuditLog[]
+}
+
+/// Hanya menyimpan hasil deteksi, confidence, flag cahaya, dan sampel warna.
+/// Foto wajah dan landmark TIDAK pernah dikirim/disimpan ke server.
+model ScanSession {
+  id           String   @id @default(cuid())
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  guestKey     String?
+  faceShape    String? // oval | round | square | heart | oblong
+  undertone    String? // cool | neutral | warm (estimasi classifier k-NN)
+  skintone     String? // fair | light | medium | tan | deep
+  confidence   Float?
+  lightFlag    Boolean  @default(false) // true = cahaya buruk / perlu konfirmasi
+  lightNote    String?
+  colorSamples String? // JSON sampel warna CIELAB (tanpa foto)
+  needsReview  Boolean  @default(false)
+  reviewStatus String   @default("NONE") // NONE | PENDING | LABELED
+  createdAt    DateTime @default(now())
+
+  bundles     Bundle[]
+  corrections Correction[]
+
+  @@index([needsReview])
+  @@index([userId])
+}
+
+model Consent {
+  id        String    @id @default(cuid())
+  userId    String?
+  user      User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  guestKey  String?
+  type      String // PRIVACY_SCAN | ANALYTICS
+  granted   Boolean
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
+
+  @@index([type, granted])
+}
+
+model Correction {
+  id        String      @id @default(cuid())
+  scanId    String
+  scan      ScanSession @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  actorId   String?
+  actor     User?       @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorRole String // GUEST | CUSTOMER | BEAUTY_ADVISOR | MERCHANDISER
+  type      String // CUSTOMER_CORRECTION | ADMIN_LABEL
+  field     String // face_shape | undertone | skintone
+  oldValue  String?
+  newValue  String
+  reason    String
+  createdAt DateTime    @default(now())
+
+  @@index([scanId])
+}
+
+model Product {
+  id        String   @id @default(cuid())
+  brand     String
+  name      String
+  category  String // base | blush | lip | setting_powder | highlighter
+  rating    Float    @default(0)
+  isHero    Boolean  @default(false)
+  dupeGroup String?
+  sourceUrl String?
+  isDummy   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  shades       Shade[]
+  bundleItems  BundleItem[]
+  cartItems    CartItem[]
+  salesRecords SalesRecord[]
+  promoBundles PromoBundle[]
+
+  @@unique([brand, name])
+  @@index([category])
+  @@index([dupeGroup])
+}
+
+model Shade {
+  id         String  @id @default(cuid())
+  productId  String
+  product    Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  shadeName  String
+  hex        String
+  undertones String // dipisah "|", mis. "warm" atau "cool|neutral|warm"
+  skintones  String // dipisah "|", mis. "fair|light"
+  styleTags  String // dipisah "|", mis. "douyin|soft_glam"
+  priceIdr   Int
+  stockQty   Int     @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  bundleItems  BundleItem[]
+  cartItems    CartItem[]
+  salesRecords SalesRecord[]
+
+  @@unique([productId, shadeName])
+  @@index([productId])
+}
+
+model Bundle {
+  id        String      @id @default(cuid())
+  userId    String?
+  user      User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  scanId    String?
+  scan      ScanSession? @relation(fields: [scanId], references: [id], onDelete: SetNull)
+  style     String
+  budgetIdr Int? // null = tanpa budget
+  mode      String      @default("MAIN") // MAIN | SAVER | UPGRADE | PROMO
+  totalIdr  Int
+  createdAt DateTime    @default(now())
+
+  items     BundleItem[]
+  cartItems CartItem[]
+}
+
+model BundleItem {
+  id        String  @id @default(cuid())
+  bundleId  String
+  bundle    Bundle  @relation(fields: [bundleId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  shadeId   String
+  shade     Shade   @relation(fields: [shadeId], references: [id], onDelete: Restrict)
+  role      String // base | blush | lip | optional_setting_powder | optional_highlighter
+  optional  Boolean @default(false)
+  priceIdr  Int
+  reason    String
+
+  @@index([bundleId])
+}
+
+model Cart {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items CartItem[]
+}
+
+model CartItem {
+  id           String   @id @default(cuid())
+  cartId       String
+  cart         Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId    String
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  shadeId      String
+  shade        Shade    @relation(fields: [shadeId], references: [id], onDelete: Restrict)
+  bundleId     String?
+  bundle       Bundle?  @relation(fields: [bundleId], references: [id], onDelete: SetNull)
+  quantity     Int      @default(1)
+  unitPriceIdr Int
+  createdAt    DateTime @default(now())
+
+  @@index([cartId])
+}
+
+/// Stok dan penjualan selalu dummy.
+model SalesRecord {
+  id         String   @id @default(cuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  shadeId    String
+  shade      Shade    @relation(fields: [shadeId], references: [id], onDelete: Cascade)
+  date       DateTime
+  unitsSold  Int
+  revenueIdr Int
+
+  @@index([productId, date])
+  @@index([shadeId, date])
+}
+
+model PromoBundle {
+  id        String    @id @default(cuid())
+  title     String
+  segment   String
+  config    String // JSON: daftar shadeId, harga promo, dll.
+  status    String    @default("PROPOSED") // PROPOSED | APPROVED | REJECTED
+  note      String?
+  productId String?
+  product   Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+  createdBy String?
+  decidedBy String?
+  createdAt DateTime  @default(now())
+  decidedAt DateTime?
+}
+
+/// Log append-only: tidak boleh ada update/delete.
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorEmail String?
+  actorRole  String?
+  action     String // CREATE | UPDATE | DELETE | APPROVE | REJECT | LABEL | CONSENT ...
+  objectType String
+  objectId   String?
+  oldValue   String?
+  newValue   String?
+  reason     String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([objectType, objectId])
+}
