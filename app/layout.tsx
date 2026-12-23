@@ -18,9 +18,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-accent" />
               Smart-Match
             </Link>
-            <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-muted">
-              Proyek akademik · bukan Sephora resmi
-            </span>
+            <nav aria-label="Navigasi utama" className="flex items-center gap-4 text-sm">
+              <Link href="/bundle" className="font-medium hover:text-accent">
+                Bundle
+              </Link>
+              <span className="hidden rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-muted sm:inline">
+                Proyek akademik · bukan Sephora resmi
+              </span>
+            </nav>
           </div>
         </header>
 

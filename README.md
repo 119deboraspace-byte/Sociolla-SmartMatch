@@ -39,7 +39,7 @@ npm run import:products # impor ulang data/products.csv (aman diulang)
 
 ## Status fase
 - [x] Fase 1 — Setup proyek, skema database, importer CSV, seed
-- [ ] Fase 2 — Bundle engine + unit test
+- [x] Fase 2 — Bundle engine + unit test (`lib/bundle-engine.ts`, halaman `/bundle` dengan input manual)
 - [ ] Fase 3 — Face scan, classifier undertone, koreksi manual
 - [ ] Fase 4 — Membership, login, cart
 - [ ] Fase 5 — Admin: dashboard, katalog, review, audit log

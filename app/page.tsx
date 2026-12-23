@@ -20,7 +20,7 @@ export default function HomePage() {
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
       <section className="max-w-2xl">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-          Fase 1 · Fondasi proyek
+          Smart Budget Bundle · Tahap 2
         </p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">
           Makeup yang cocok, dengan budget yang terkendali.
@@ -47,17 +47,18 @@ export default function HomePage() {
       <section className="mt-10 rounded-2xl border border-border p-5 sm:p-6">
         <h2 className="font-semibold">Status pengembangan</h2>
         <p className="mt-1 text-sm text-muted">
-          Tahap 1 telah menyiapkan proyek Next.js, skema database Prisma + SQLite,
-          importer CSV produk dummy, dan seed akun admin. Antarmuka customer hadir
-          bertahap pada tahap berikutnya.
+          Tahap 2 menghadirkan mesin rekomendasi Smart Budget Bundle: pilih satu produk
+          per kategori wajib dengan total tidak melebihi budget, opsi dupe Lebih Hemat,
+          swap Naik Kelas maksimal 15% di atas budget, dan tawaran produk opsional.
+          Profil masih diisi manual; scan wajah hadir pada tahap berikutnya.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <Link
-            href="#status"
+            href="/bundle"
             id="status"
-            className="inline-flex items-center rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background"
+            className="inline-flex items-center rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground hover:bg-accent-hover"
           >
-            Lihat alur di atas
+            Coba Smart Budget Bundle
           </Link>
         </div>
       </section>

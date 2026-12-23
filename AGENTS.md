@@ -30,6 +30,10 @@ npm test                 # vitest run
 - `lib/import-products.ts` — upsert produk/shade ke database
 - `lib/sales-seed.ts` — generator penjualan dummy deterministik
 - `lib/constants.ts` — kategori, undertone, skintone, gaya, peran
+- `lib/config.ts` — semua ambang batas (saat ini `BUNDLE_CONFIG`)
+- `lib/bundle-engine.ts` — fungsi murni Smart Budget Bundle (`buildBundle`, `scoreShade`, `matchesProfile`)
+- `lib/format.ts` — helper format Rupiah/persen
+- `app/bundle/page.tsx` — UI uji manual bundle engine (gaya, undertone, skintone, budget)
 
 ## Aturan kerja (wajib)
 1. Kerjakan per fase sesuai `SPEC.md`. Setelah tiap fase: jalankan build dan test, catat di `PROMPTS.md`, commit dengan format `feat(fase-N): ringkasan` / `fix(fase-N): ringkasan`, lalu **berhenti dan tunggu "lanjut"**. Jangan `git push`, `git reset --hard`, atau mengubah riwayat.
