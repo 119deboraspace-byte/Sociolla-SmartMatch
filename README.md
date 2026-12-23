@@ -19,7 +19,8 @@ npm install
 #    Buat AUTH_SECRET acak:
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
-# 3. Buat database SQLite + seed (produk dummy, akun admin dari .env, penjualan dummy)
+# 3. Buat database SQLite + seed (produk dummy, akun admin dari .env, penjualan dummy,
+#    sesi scan + persetujuan analitik dummy untuk demo promo)
 npm run db:setup
 
 # 4. Jalankan mode pengembangan
@@ -44,7 +45,7 @@ npm run generate:undertone # buat ulang CSV dummy latih/uji undertone (determini
 - [x] Fase 3 — Face scan (kamera/upload/preset sample/input manual), quality gate, classifier undertone k-NN, koreksi manual, halaman `/scan` `/result` `/style`
 - [x] Fase 4 — Membership (register/login email + password bcrypt, session cookie httpOnly), Add to Cart, `/cart` (ubah jumlah & hapus), simpan look di perangkat
 - [x] Fase 5 — Admin: login terpisah, dashboard, katalog (CRUD produk/shade + aturan bundle), tinjauan/label, audit log append-only
-- [ ] Fase 6 — Promo, evaluasi AI (/admin/eval), perapian UI, README
+- [x] Fase 6 — Promo produk kurang laku (consent analitik, segmen agregat, usulan & approval, bundle promo di `/bundle`), evaluasi AI `/admin/eval`, perapian UI, README
 
 ## Catatan Fase 3
 - Model & WASM MediaPipe disimpan di `public/mediapipe/` (Face Landmarker berjalan di browser; foto tidak pernah dikirim/di-log).
@@ -52,7 +53,7 @@ npm run generate:undertone # buat ulang CSV dummy latih/uji undertone (determini
 - Data latih/uji classifier undertone ada di `public/data/undertone_{train,test}.csv` (semua `is_dummy=true`, dibuat oleh `scripts/generate-undertone-data.ts`).
 - Semua ambang batas (quality gate, skintone, k-NN, bentuk wajah, confidence, style match) ada di `lib/config.ts`.
 - Hasil scan yang dikirim ke server hanya: bentuk wajah, undertone, skintone, confidence, flag cahaya, dan sampel warna CIELAB (JSON) — lihat `POST /api/scan` dan `POST /api/scan/[id]/corrections`.
-- Evaluasi AI di `/admin/eval` (precision/recall/F1, confusion matrix) dijadwalkan pada Fase 6; fungsi evaluasi sudah tersedia di `lib/undertone-knn.ts`.
+- Evaluasi AI di `/admin/eval` (akurasi, precision/recall/F1, confusion matrix, rincian per kondisi cahaya) tersedia sejak Fase 6 — lihat bagian Catatan Fase 6.
 
 ## Catatan Fase 4
 - Auth customer: `/register` (khusus CUSTOMER, tanpa pendaftaran admin mandiri), `/login`, logout dari header. Password di-hash `bcryptjs`; sesi memakai token HMAC-SHA256 bertanda tangan `AUTH_SECRET` di cookie `httpOnly` `sm_session` (lama sesi dari `SESSION_TTL_HOURS`, default 168 jam). Tidak ada tabel Session tambahan.
@@ -75,8 +76,34 @@ npm run generate:undertone # buat ulang CSV dummy latih/uji undertone (determini
 - `/admin/audit`: membaca `AuditLog` append-only (aktor, waktu, objek, nilai lama, nilai baru, alasan); tidak ada endpoint ubah/hapus log.
 - Semua aksi tulis admin dicatat ke audit log: login admin, CRUD produk/shade, update stok, perubahan aturan bundle, dan label tinjauan.
 
+## Catatan Fase 6 (Promo, Evaluasi AI, perapian UI)
+- **Persetujuan analitik terpisah** di halaman `/style`: checkbox opsional, tidak dicentang secara default, bisa dicabut kapan saja (centang ulang/hapus centang). Menolak atau mencabut tidak mengurangi layanan. Disimpan di tabel `Consent` tipe `ANALYTICS` (guestKey/userId, `granted`, `revokedAt`); status terbaru yang dipakai. API: `GET/POST /api/consent/analytics`.
+- **Slow-moving** (`lib/promo-builder.ts`, `lib/config.ts` `PROMO_CONFIG`): sell-through = unit terjual 30 hari ÷ (unit terjual + stok saat ini); slow-moving bila sell-through < 20% **dan** stok > 5. Daftar + segmen agregat tampil di `/admin/promo`.
+- **Segmen agregat:** hanya sesi scan dari perangkat/user yang persetujuan analitiknya aktif; dikelompokkan per undertone & skintone; admin hanya melihat segmen dengan **minimal 10 sesi**. Segmen di bawah ambang atau yang persetujuannya dicabut tidak ditampilkan.
+- **Usulan & approval promo:** Merchandiser membuat usulan bundle promo (`POST /api/admin/promo`) untuk shade slow-moving + segmen agregat yang cocok + budget + diskon 1–50%. Sistem menyusun bundle dari shade slow-moving (berlabel **Promo**, harga diskon) + kategori lain via mesin bundle yang sama sehingga tetap cocok undertone/skintone/gaya dan total ≤ budget. Usulan berstatus `PROPOSED`; hanya Merchandiser yang dapat **Approve/Reject** (`POST /api/admin/promo/[id]/decision`). Beauty Advisor hanya bisa melihat halaman promo. Semua aksi tercatat di audit log.
+- **Bundle promo di `/bundle`:** promo `APPROVED` yang segmen, gaya, budget, dan stoknya cocok tampil sebagai bagian **Promo** berlabel `Promo` dengan harga coret + harga promo, dan tombol Add to Cart — Bundle Promo. Penambahan ke keranjang memakai harga promo yang sudah disetujui (divalidasi server terhadap config promo; item yang diubah ditolak) dan tetap dibatasi stok. Promo dengan mode `PROMO` menghasilkan `Bundle.mode = PROMO`.
+- **Seed analitik dummy:** `npm run db:seed` menambahkan 89 sesi scan + 92 catatan `Consent` ANALYTICS dummy deterministik (`guestKey` berawalan `seed-analytics-`) untuk 8 segmen: 5 segmen memenuhi ambang (11–14 sesi), 3 segmen di bawah ambang/tercabut sehingga tidak tampil di admin. Data ini aman dibuat ulang saat seed dijalankan lagi.
+- **`/admin/eval`:** 
+  - Menampilkan evaluasi default classifier undertone k-NN pada dataset dummy: data latih 540 & uji 240 baris terpisah (semua `is_dummy=true`), akurasi ±98,3%, macro F1, precision/recall/F1 per kelas, confusion matrix, dan rincian per kondisi cahaya (normal, dim, warm_light, cool_light).
+  - Unggah CSV sendiri berisi kolom `actual,predicted,light_condition` (kolom cahaya opsional; alias `label_benar`, `prediksi`, `kondisi_cahaya` didukung) — diproses di browser, tidak diunggah ke server.
+  - **Mode uji lokal dari foto:** pilih foto lokal → klik Analisis Lokal (MediaPipe + kNN di browser) → isi label benar & kondisi cahaya → tambahkan ke daftar uji lokal untuk melihat metrik. Foto tidak diunggah/di-simpan dan langsung dibuang dari memori setelah ditambahkan.
+- **Perapian UI:** langkah alur di beranda diperbarui (4 langkah termasuk promo & keranjang), navigasi admin ditambah Promo & Evaluasi AI, label dan pesan konsisten berbahasa Indonesia.
+- Spesifikasi menyebut importer `data/sephora_kaggle.csv` bila berkas tersedia; berkas tersebut tidak disertakan di repo ini sehingga skrip importer Kaggle belum dibuat. Slot `.gitignore` sudah disiapkan untuk berkas itu.
+
 ## Data
 - `data/products.csv` — 52 baris contoh (15 produk, brand fiktif) siap diganti data kurasi.
-- `data/sephora_kaggle.csv` — opsional, diabaikan git, diolah oleh skrip importer Kaggle (Fase 6).
-- Stok dan penjualan (`SalesRecord`) selalu dummy.
+- `data/bundle-rules.json` — aturan bundle hasil edit Merchandiser (state lokal, diabaikan git; fallback ke `BUNDLE_CONFIG`).
+- `public/data/undertone_{train,test}.csv` — data latih/uji dummy classifier undertone.
+- `data/sephora_kaggle.csv` — opsional, diabaikan git; tidak disertakan.
+- Stok dan penjualan (`SalesRecord`) selalu dummy. Sesi scan analitik seed (`seed-analytics-*`) juga dummy.
 - Swatch produk memakai warna `hex`, bukan foto produk.
+
+## Ringkasan peran
+- **Guest:** scan, koreksi beralasan, rekomendasi gaya & bundle, simpan look di perangkat, memberi/mencabut persetujuan analitik; Add to Cart diarahkan ke login/register lalu item otomatis masuk keranjang.
+- **Customer:** semua fitur guest + Add to Cart, `/cart` (ubah jumlah, hapus; tanpa checkout/pembayaran).
+- **Beauty Advisor:** dashboard, melihat antrean tinjauan & memberi label benar + alasan, update stok, melihat promo (read-only), audit, evaluasi AI.
+- **Merchandiser:** dashboard, CRUD katalog & aturan bundle/dupe, update stok, melihat tinjauan (read-only), membuat usulan & approve/reject promo, audit, evaluasi AI.
+
+## Akses halaman
+- Customer: `/`, `/scan`, `/result`, `/style`, `/bundle`, `/cart`, `/login`, `/register`.
+- Admin (login `/admin/login`): `/admin/dashboard`, `/admin/reviews`, `/admin/catalog`, `/admin/promo`, `/admin/eval`, `/admin/audit`.

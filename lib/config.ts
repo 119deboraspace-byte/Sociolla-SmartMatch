@@ -127,6 +127,31 @@ export const CART_CONFIG = {
   pendingMaxAgeMs: 24 * 60 * 60 * 1000,
 } as const;
 
+/** Aturan promo produk kurang laku (slow-moving) & evaluasi AI. */
+export const PROMO_CONFIG = {
+  /** Jendela penjualan (hari) untuk menghitung sell-through. */
+  windowDays: 30,
+  /** Slow-moving bila sell-through < 20% ... */
+  maxSellThrough: 0.2,
+  /** ... dan stok > 5. */
+  minStock: 5,
+  /** Admin hanya melihat segmen agregat dengan minimal 10 sesi berpersetujuan analitik. */
+  minSegmentSessions: 10,
+  defaultDiscountPercent: 15,
+  minDiscountPercent: 1,
+  maxDiscountPercent: 50,
+  maxBudgetIdr: 1_000_000_000,
+  maxNoteLength: 300,
+} as const;
+
+/** Aturan halaman evaluasi AI (/admin/eval). */
+export const EVAL_CONFIG = {
+  /** Batas ukuran file CSV evaluasi yang dibaca di browser (byte). */
+  maxCsvBytes: 2 * 1024 * 1024,
+  /** Jumlah baris maksimum yang diproses untuk evaluasi. */
+  maxRows: 5000,
+} as const;
+
 /** Aturan "AI Style Match" berbasis aturan yang dapat dijelaskan (bukan API berbayar). */
 export const STYLE_MATCH_CONFIG = {
   weights: { faceShape: 2, undertone: 1.5, skintone: 1 },

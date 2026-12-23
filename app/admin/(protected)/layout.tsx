@@ -22,6 +22,12 @@ export default function AdminProtectedLayout({ children }: { children: ReactNode
               <Link href="/admin/catalog" className="font-medium hover:text-accent">
                 Katalog
               </Link>
+              <Link href="/admin/promo" className="font-medium hover:text-accent">
+                Promo
+              </Link>
+              <Link href="/admin/eval" className="font-medium hover:text-accent">
+                Evaluasi AI
+              </Link>
               <Link href="/admin/audit" className="font-medium hover:text-accent">
                 Audit
               </Link>

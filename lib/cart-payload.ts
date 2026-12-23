@@ -25,6 +25,8 @@ export type CartAddPayload = {
   style: Style;
   budgetIdr: number | null;
   mode: CartMode;
+  /** Wajib untuk mode PROMO; harus menunjuk PromoBundle berstatus APPROVED. */
+  promoBundleId: string | null;
   items: CartAddItemInput[];
 };
 
@@ -47,6 +49,24 @@ export function validateCartAddPayload(value: unknown): CartValidationResult<Car
 
   if (!isOneOf(record.style, STYLES)) return { ok: false, error: "Gaya tidak valid." };
   if (!isOneOf(record.mode, CART_MODES)) return { ok: false, error: "Mode bundle tidak valid." };
+
+  let promoBundleId: string | null = null;
+  if (record.promoBundleId !== undefined && record.promoBundleId !== null) {
+    if (
+      typeof record.promoBundleId !== "string" ||
+      record.promoBundleId.trim().length === 0 ||
+      record.promoBundleId.length > 64
+    ) {
+      return { ok: false, error: "promoBundleId tidak valid." };
+    }
+    promoBundleId = record.promoBundleId.trim();
+  }
+  if (record.mode === "PROMO" && promoBundleId === null) {
+    return { ok: false, error: "Mode PROMO membutuhkan promoBundleId." };
+  }
+  if (record.mode !== "PROMO" && promoBundleId !== null) {
+    return { ok: false, error: "promoBundleId hanya untuk mode PROMO." };
+  }
 
   let budgetIdr: number | null = null;
   if (record.budgetIdr !== null && record.budgetIdr !== undefined) {
@@ -90,7 +110,7 @@ export function validateCartAddPayload(value: unknown): CartValidationResult<Car
     items.push({ shadeId: item.shadeId.trim(), role: item.role, optional: item.optional, reason });
   }
 
-  return { ok: true, data: { style: record.style, budgetIdr, mode: record.mode, items } };
+  return { ok: true, data: { style: record.style, budgetIdr, mode: record.mode, promoBundleId, items } };
 }
 
 export function validateQuantity(value: unknown): { ok: true; quantity: number } | { ok: false; error: string } {

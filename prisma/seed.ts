@@ -29,6 +29,66 @@ async function seedAdmin(email: string, password: string, name: string, role: st
   return user;
 }
 
+// Sesi scan & persetujuan ANALYTICS dummy (deterministik) untuk demo halaman promo admin.
+// guestKey berawalan "seed-analytics-" agar aman dihapus/dibuat ulang saat seed dijalankan lagi.
+const ANALYTICS_SEED_SEGMENTS: Array<{ undertone: string; skintone: string; sessions: number; revoked?: number }> = [
+  { undertone: "warm", skintone: "medium", sessions: 12 },
+  { undertone: "cool", skintone: "fair", sessions: 11 },
+  { undertone: "neutral", skintone: "light", sessions: 13 },
+  { undertone: "warm", skintone: "fair", sessions: 12 },
+  { undertone: "cool", skintone: "medium", sessions: 14 },
+  // Segmen di bawah ambang / banyak yang mencabut persetujuan (tidak boleh tampil di admin):
+  { undertone: "warm", skintone: "tan", sessions: 10, revoked: 3 },
+  { undertone: "cool", skintone: "tan", sessions: 9 },
+  { undertone: "neutral", skintone: "deep", sessions: 8 },
+];
+
+async function seedAnalyticsDummy() {
+  await prisma.consent.deleteMany({ where: { guestKey: { startsWith: "seed-analytics-" } } });
+  await prisma.scanSession.deleteMany({ where: { guestKey: { startsWith: "seed-analytics-" } } });
+  const faceShapes = ["oval", "round", "square", "heart", "oblong"];
+  const now = Date.now();
+  let sessions = 0;
+  let consents = 0;
+  for (const segment of ANALYTICS_SEED_SEGMENTS) {
+    for (let i = 0; i < segment.sessions; i += 1) {
+      const guestKey = `seed-analytics-${segment.undertone}-${segment.skintone}-${String(i + 1).padStart(2, "0")}`;
+      const createdAt = new Date(now - (i + 1) * 24 * 60 * 60 * 1000 - 60 * 60 * 1000);
+      const consentAt = new Date(createdAt.getTime() - 60 * 60 * 1000);
+      if (segment.revoked && i < segment.revoked) {
+        await prisma.consent.create({
+          data: { guestKey, type: "ANALYTICS", granted: true, createdAt: consentAt },
+        });
+        const revokedAt = new Date(consentAt.getTime() + 1000);
+        await prisma.consent.create({
+          data: { guestKey, type: "ANALYTICS", granted: false, createdAt: revokedAt, revokedAt },
+        });
+        consents += 2;
+      } else {
+        await prisma.consent.create({
+          data: { guestKey, type: "ANALYTICS", granted: true, createdAt: consentAt },
+        });
+        consents += 1;
+      }
+      await prisma.scanSession.create({
+        data: {
+          guestKey,
+          faceShape: faceShapes[(i + segment.sessions) % faceShapes.length],
+          undertone: segment.undertone,
+          skintone: segment.skintone,
+          confidence: 0.86 + (i % 5) * 0.02,
+          lightFlag: false,
+          needsReview: false,
+          reviewStatus: "NONE",
+          createdAt,
+        },
+      });
+      sessions += 1;
+    }
+  }
+  return { sessions, consents };
+}
+
 async function main() {
   const merchandiserEmail = requireEnv("MERCHANDISER_EMAIL");
   const merchandiserPassword = requireEnv("MERCHANDISER_PASSWORD");
@@ -65,6 +125,9 @@ async function main() {
     await prisma.salesRecord.createMany({ data: sales });
   }
 
+  // 4. Sesi scan + persetujuan analitik dummy untuk demo promo (agregat, tanpa foto)
+  const analytics = await seedAnalyticsDummy();
+
   console.log("Seed selesai:");
   console.log(
     `  - Produk: ${productSummary.products} (${productSummary.dummyProducts} dummy), shade: ${productSummary.shades}`,
@@ -72,6 +135,9 @@ async function main() {
   console.log(`  - Merchandiser: ${merchandiser.email}`);
   console.log(`  - Beauty Advisor: ${advisor.email}`);
   console.log(`  - Catatan penjualan dummy: ${sales.length} baris (30 hari)`);
+  console.log(
+    `  - Sesi scan analitik dummy: ${analytics.sessions} sesi, ${analytics.consents} catatan persetujuan ANALYTICS`,
+  );
 }
 
 main()

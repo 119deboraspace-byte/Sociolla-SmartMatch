@@ -4,15 +4,19 @@ import { HomeActions } from "./HomeActions";
 const steps = [
   {
     title: "Scan di perangkat",
-    body: "Kamera, unggah foto, preset contoh, atau input manual — diproses di browser.",
+    body: "Kamera, unggah foto, preset contoh, atau input manual — diproses di browser, tanpa foto terkirim ke server.",
   },
   {
     title: "Quality gate & hasil",
     body: "Tepat satu wajah, kecerahan, color cast, dan blur diperiksa. Bentuk wajah, skintone, dan estimasi undertone (k-NN) tampil dengan confidence.",
   },
   {
-    title: "Koreksi & gaya",
-    body: "Koreksi hasil dengan alasan wajib, pilih gaya (termasuk AI Style Match), lalu lanjut ke Smart Budget Bundle.",
+    title: "Koreksi, gaya & promo",
+    body: "Koreksi hasil dengan alasan wajib, pilih gaya (termasuk AI Style Match), dan lihat bundle promo yang sudah disetujui Merchandiser.",
+  },
+  {
+    title: "Simpan & keranjang",
+    body: "Simpan look di perangkat atau masuk/daftar sebagai customer untuk Add to Cart, ubah jumlah, dan hapus item di keranjang.",
   },
 ];
 
@@ -32,7 +36,7 @@ export default function HomePage() {
         </p>
       </section>
 
-      <section className="mt-10 grid gap-4 sm:grid-cols-3" aria-label="Alur aplikasi">
+      <section className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Alur aplikasi">
         {steps.map((step, index) => (
           <article key={step.title} className="rounded-2xl border border-border bg-surface p-5">
             <span className="text-xs font-semibold text-accent">0{index + 1}</span>

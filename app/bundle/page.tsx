@@ -10,6 +10,7 @@ import {
 } from "@/lib/bundle-engine";
 import { getBundleRules } from "@/lib/bundle-rules";
 import type { CartAddPayload } from "@/lib/cart-payload";
+import { selectActivePromosForProfile, type ActivePromoOffer } from "@/lib/promo-builder";
 import { PendingCartAutoAdd } from "./PendingCartAutoAdd";
 import { SaveLookButton } from "./SaveLookButton";
 import {
@@ -71,6 +72,7 @@ function cartPayload(
     style: result.input.style,
     budgetIdr: result.input.budgetIdr,
     mode,
+    promoBundleId: null,
     items: items.map((item) => ({
       shadeId: item.shadeId,
       role: item.role,
@@ -355,6 +357,104 @@ function ResultView({ result, lowStockThreshold }: { result: BundleResult; lowSt
   );
 }
 
+function PromoSection({ promos, profile }: { promos: ActivePromoOffer[]; profile: BundleResult["input"] }) {
+  return (
+    <section aria-labelledby="promo-heading" className="mt-8 space-y-4">
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">Promo disetujui</p>
+        <h2 id="promo-heading" className="mt-1 text-xl font-semibold">
+          Bundle Promo untuk profil Anda
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          Bundle promo telah disetujui Merchandiser, berlabel Promo, cocok dengan segmen &amp; gaya Anda, dan totalnya
+          sesuai budget.
+        </p>
+      </div>
+      {promos.map((promo) => {
+        const config = promo.config;
+        const effectiveBudget = profile.budgetIdr ?? config.budgetIdr;
+        return (
+          <article key={promo.id} className="rounded-2xl border border-accent bg-accent-soft/30 p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <span className="inline-flex rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
+                  Promo −{config.discountPercent}%
+                </span>
+                <h3 className="mt-2 text-lg font-semibold">{promo.title}</h3>
+                <p className="mt-1 text-sm text-muted">
+                  Segmen {UNDERTONE_LABELS[config.segment.undertone]} · {SKINTONE_LABELS[config.segment.skintone]} ·
+                  gaya {STYLE_LABELS[config.style]}
+                </p>
+              </div>
+              <div className="text-left sm:text-right">
+                <p className="text-xs uppercase tracking-wide text-muted">Total promo</p>
+                <p className="text-2xl font-semibold">{formatIdr(config.totalIdr)}</p>
+                <p className="text-xs text-muted">
+                  Budget {formatIdr(effectiveBudget)}
+                  {profile.budgetIdr === null ? " (tanpa budget)" : ""}
+                </p>
+              </div>
+            </div>
+            <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+              {config.items.map((item) => (
+                <li
+                  key={`${item.shadeId}-${item.role}`}
+                  className="flex items-start justify-between gap-3 rounded-xl border border-border bg-background p-3 text-sm"
+                >
+                  <span className="flex items-start gap-2">
+                    <span
+                      aria-hidden="true"
+                      className="mt-0.5 h-6 w-6 shrink-0 rounded-full border border-border"
+                      style={{ backgroundColor: item.hex }}
+                    />
+                    <span>
+                      <span className="block text-xs uppercase tracking-wide text-muted">{item.brand}</span>
+                      <span className="block font-medium">{item.productName}</span>
+                      <span className="block text-xs text-muted">
+                        {item.shadeName} · {CATEGORY_LABELS[item.category]}
+                        {item.optional ? " · opsional" : ""}
+                      </span>
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-right font-semibold">
+                    {item.originalPriceIdr > item.priceIdr ? (
+                      <span className="block text-xs font-normal text-muted line-through">
+                        {formatIdr(item.originalPriceIdr)}
+                      </span>
+                    ) : null}
+                    {formatIdr(item.priceIdr)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 flex flex-wrap items-start justify-between gap-3 border-t border-border pt-4">
+              <p className="max-w-md text-xs text-muted">
+                Bundle promo tetap mengikuti kecocokan shade &amp; budget. Harga promo diterapkan saat item masuk
+                keranjang.
+              </p>
+              <AddToCartButton
+                payload={{
+                  style: profile.style,
+                  budgetIdr: profile.budgetIdr,
+                  mode: "PROMO",
+                  promoBundleId: promo.id,
+                  items: config.items.map((item) => ({
+                    shadeId: item.shadeId,
+                    role: item.role,
+                    optional: item.optional,
+                    reason: item.reason,
+                  })),
+                }}
+                label="Add to Cart — Bundle Promo"
+              />
+            </div>
+          </article>
+        );
+      })}
+    </section>
+  );
+}
+
 export default async function BundlePage({ searchParams }: PageProps<"/bundle">) {
   await connection();
   const params = await searchParams;
@@ -393,6 +493,19 @@ export default async function BundlePage({ searchParams }: PageProps<"/bundle">)
 
   const rules = await getBundleRules();
   const result = buildBundle({ style, undertone, skintone, budgetIdr }, shades, rules);
+
+  const approvedPromoRows = await prisma.promoBundle.findMany({
+    where: { status: "APPROVED" },
+    orderBy: [{ decidedAt: "desc" }, { createdAt: "desc" }],
+    take: 20,
+    select: { id: true, title: true, status: true, config: true },
+  });
+  const shadesById = new Map(shades.map((shade) => [shade.shadeId, shade]));
+  const promoOffers = selectActivePromosForProfile(
+    approvedPromoRows,
+    { style, undertone, skintone, budgetIdr },
+    shadesById,
+  );
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
@@ -498,6 +611,8 @@ export default async function BundlePage({ searchParams }: PageProps<"/bundle">)
       <div className="mt-8">
         <ResultView result={result} lowStockThreshold={rules.lowStockThreshold} />
       </div>
+
+      {promoOffers.length > 0 ? <PromoSection promos={promoOffers} profile={result.input} /> : null}
 
       <p className="mt-8 text-xs text-muted">
         Catatan: seluruh harga, stok, rating, dan penjualan adalah data dummy. Rekomendasi memakai

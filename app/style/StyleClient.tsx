@@ -15,6 +15,7 @@ import {
 import { formatPercent } from "@/lib/format";
 import { rankStyles, type StyleMatch } from "@/lib/style-match";
 import { useStoredScan } from "@/lib/use-scan-storage";
+import { AnalyticsConsentToggle } from "./AnalyticsConsentToggle";
 
 type StyleChoice = Style | "ai";
 
@@ -126,6 +127,10 @@ export function StyleClient() {
           </Link>
         </div>
       </section>
+
+      <div className="mt-4">
+        <AnalyticsConsentToggle />
+      </div>
 
       <form onSubmit={submit} className="mt-6 space-y-6">
         <fieldset>

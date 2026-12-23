@@ -4,6 +4,7 @@
 import type { CartAddPayload } from "./cart-payload";
 import { CART_CONFIG } from "./config";
 import { prisma } from "./prisma";
+import { parsePromoConfig } from "./promo-builder";
 
 export class CartError extends Error {
   status: number;
@@ -90,6 +91,29 @@ export async function addBundleToCart(
   });
   const shadeById = new Map(shades.map((shade) => [shade.id, shade]));
 
+  // Mode PROMO: harga & komposisi item diambil dari PromoBundle yang sudah disetujui.
+  let promoPriceByKey: Map<string, number> | null = null;
+  const itemKey = (item: { shadeId: string; role: string; optional: boolean }): string =>
+    `${item.shadeId}|${item.role}|${item.optional ? 1 : 0}`;
+  if (payload.mode === "PROMO") {
+    if (!payload.promoBundleId) throw new CartError("promoBundleId wajib untuk mode PROMO.", 400);
+    const promo = await prisma.promoBundle.findUnique({
+      where: { id: payload.promoBundleId },
+      select: { status: true, config: true },
+    });
+    if (!promo || promo.status !== "APPROVED") {
+      throw new CartError("Bundle promo tidak ditemukan atau belum disetujui.", 409);
+    }
+    const config = parsePromoConfig(promo.config);
+    if (!config) throw new CartError("Konfigurasi bundle promo tidak valid.", 409);
+    const payloadKeys = payload.items.map(itemKey).sort();
+    const configKeys = config.items.map(itemKey).sort();
+    if (payloadKeys.length !== configKeys.length || payloadKeys.some((key, index) => key !== configKeys[index])) {
+      throw new CartError("Item tidak sesuai dengan bundle promo yang disetujui.", 400);
+    }
+    promoPriceByKey = new Map(config.items.map((item) => [itemKey(item), item.priceIdr]));
+  }
+
   const addCountByShade = new Map<string, number>();
   for (const item of payload.items) {
     addCountByShade.set(item.shadeId, (addCountByShade.get(item.shadeId) ?? 0) + 1);
@@ -111,13 +135,14 @@ export async function addBundleToCart(
     if (shade.stockQty <= 0) {
       throw new CartError(`Stok ${shade.product.name} — ${shade.shadeName} habis.`, 409);
     }
-    totalIdr += shade.priceIdr;
+    const effectivePrice = promoPriceByKey ? (promoPriceByKey.get(itemKey(item)) ?? shade.priceIdr) : shade.priceIdr;
+    totalIdr += effectivePrice;
     bundleItemsData.push({
       productId: shade.productId,
       shadeId: shade.id,
       role: item.role,
       optional: item.optional,
-      priceIdr: shade.priceIdr,
+      priceIdr: effectivePrice,
       reason: item.reason,
     });
   }
@@ -162,8 +187,11 @@ export async function addBundleToCart(
 
     for (const item of payload.items) {
       const shade = shadeById.get(item.shadeId)!;
+      const effectivePrice = promoPriceByKey
+        ? (promoPriceByKey.get(itemKey(item)) ?? shade.priceIdr)
+        : shade.priceIdr;
       const existing = await tx.cartItem.findFirst({
-        where: { cartId: cart.id, shadeId: shade.id },
+        where: { cartId: cart.id, shadeId: shade.id, unitPriceIdr: effectivePrice },
         orderBy: { createdAt: "asc" },
         select: { id: true },
       });
@@ -180,7 +208,7 @@ export async function addBundleToCart(
             shadeId: shade.id,
             bundleId: bundle.id,
             quantity: 1,
-            unitPriceIdr: shade.priceIdr,
+            unitPriceIdr: effectivePrice,
           },
         });
       }

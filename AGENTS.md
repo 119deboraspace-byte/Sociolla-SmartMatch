@@ -53,6 +53,10 @@ npm test                 # vitest run
 - `lib/admin-guard.ts`, `lib/admin-validation.ts`, `lib/admin-metrics.ts`, `lib/audit.ts`, `lib/bundle-rules.ts` — guard server admin, validasi katalog/review, metrik dashboard, audit append-only, aturan bundle yang dapat diubah
 - `app/api/admin/{login,rules,products,shades,reviews}` — API admin (login terpisah, CRUD katalog, stok, aturan bundle, label tinjauan)
 - `app/admin/login`, `app/admin/ditolak`, `app/admin/(protected)/{dashboard,catalog,reviews,audit}` — UI admin terpisah dengan validasi peran di server
+- `lib/promo-builder.ts`, `lib/promo-service.ts`, `lib/eval.ts` — aturan & layanan promo slow-moving/approval/segmen agregat, evaluasi prediksi (confusion matrix, F1, per kondisi cahaya)
+- `app/api/consent/analytics`, `app/api/admin/promo`, `app/api/admin/promo/[id]/decision` — API persetujuan analitik terpisah & usulan/approval promo
+- `app/admin/(protected)/{promo,eval}`, `app/style/AnalyticsConsentToggle.tsx` — UI promo admin, evaluasi AI (CSV upload + uji lokal foto), toggle consent analitik
+- `prisma/seed.ts` — termasuk `seedAnalyticsDummy` (89 sesi scan + 92 consent ANALYTICS dummy untuk demo promo)
 - `lib/format.ts` — helper format Rupiah/persen
 - `app/bundle/page.tsx` — UI Smart Budget Bundle (profil dari scan atau manual, Add to Cart, simpan look)
 
