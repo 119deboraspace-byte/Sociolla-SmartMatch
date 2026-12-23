@@ -295,6 +295,21 @@ Tanpa kredensial/rahasia.
 
 ---
 
+## Hero slider / carousel banner di beranda
+
+- **Tanggal:** 2026-12-23
+- **Fase:** 6 (UI/UX)
+- **Isi prompt:** `Dengan gambar ini buat hero slider / carousel banner di halaman utama web` (5 gambar banner yang diberikan pengguna: TIRTIR, espoir, Holika Holika, JUNG SAEM MOOL, JUDYDOLL).
+
+- **Hasil:**
+  - 5 gambar banner pengguna (screenshot 1663×413) dikonversi ke JPEG kualitas 88 di `public/banners/` (~88–113 KB per file): `tirtir-red-line-up.jpg`, `espoir-eye-core-palette.jpg`, `holika-holika-magic-inside.jpg`, `jung-saem-mool-find-youtiful.jpg`, `judydoll-bedak-spf.jpg`.
+  - `app/HeroCarousel.tsx` (client component): carousel hero dengan 5 slide, auto-slide 5,5 detik, jeda saat hover/fokus, tombol **Jeda/Lanjut**, tombol panah sebelumnya/berikutnya, dot indicator (aria-current), dukungan keyboard ←/→, swipe sentuh, `aria-roledescription="carousel"`, live region sr-only untuk slide aktif, dan menghormati `prefers-reduced-motion`.
+  - `app/page.tsx`: hero gradient lama diganti `<HeroCarousel />` di bagian atas beranda; teks judul/deskripsi/chip dipindah ke blok ringkas di bawah carousel; bagian langkah, produk pilihan, dan form persetujuan tetap.
+  - README: dokumentasi `public/banners/*.jpg` (gambar diberikan pengguna untuk demo).
+  - **Uji:** `tsc --noEmit`, `npm run lint`, `npm test` (14 file, 151 test), `npm run build` sukses; server HTTP 3000 & HTTPS 3443 dijalankan ulang; verifikasi browser (agent-browser): 5 slide termuat, auto-slide/next/dot berfungsi, screenshot halaman utama menampilkan banner.
+
+---
+
 ## Perapian UI/UX — Vibe beauty commerce
 
 - **Tanggal:** 2026-12-23

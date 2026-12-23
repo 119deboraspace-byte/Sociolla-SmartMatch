@@ -100,6 +100,7 @@ npm run generate:product-images # buat ulang 15 ilustrasi produk dummy (SVG oris
 - `data/sephora_kaggle.csv` — opsional, diabaikan git; tidak disertakan.
 - Stok dan penjualan (`SalesRecord`) selalu dummy. Sesi scan analitik seed (`seed-analytics-*`) juga dummy.
 - `public/products/*.svg` — 15 ilustrasi produk orisinal (generated lewat `scripts/generate-product-illustrations.mjs`) yang dipetakan ke produk dummy oleh `lib/product-images.ts`; ditampilkan di beranda, `/bundle`, `/cart`, dan katalog admin. Bukan foto produk dari situs lain. Produk tanpa gambar memakai fallback swatch `hex`.
+- `public/banners/*.jpg` — 5 banner hero carousel beranda (TIRTIR, espoir, Holika Holika, JUNG SAEM MOOL, JUDYDOLL) dari gambar yang diberikan pengguna untuk keperluan demo; komponen `app/HeroCarousel.tsx` (auto-slide 5,5 detik, jeda saat hover/fokus, tombol jeda/lanjut, panah, dot, keyboard ←/→, swipe sentuh, reduced-motion).
 - Swatch warna `hex` tetap dipakai sebagai aksen varian shade di atas gambar produk.
 
 ## Ringkasan peran
