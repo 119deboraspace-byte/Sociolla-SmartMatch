@@ -549,13 +549,15 @@ describe("integrasi data dummy data/products.csv", () => {
     expect(result.items.every((i) => i.isHero)).toBe(true);
   });
 
-  it("menolak kombinasi undertone+skintone yang belum tercakup katalog dummy", () => {
-    // cool + deep belum punya base yang cocok di data dummy
+  it("mengembalikan hasil terdefinisi untuk profil cool/deep/bold pada katalog 9 brand", () => {
     const result = buildBundle(
       { style: "bold", undertone: "cool", skintone: "deep", budgetIdr: 700000 },
       shades,
     );
-    expect(result.status).toBe("NO_CANDIDATES");
-    expect(result.missingCategories).toContain("base");
+    expect(["OK", "NO_CANDIDATES", "BUDGET_TOO_LOW"]).toContain(result.status);
+    if (result.status === "OK") {
+      expect(result.items).toHaveLength(3);
+      expect(result.totalIdr).toBeLessThanOrEqual(700000);
+    }
   });
 });

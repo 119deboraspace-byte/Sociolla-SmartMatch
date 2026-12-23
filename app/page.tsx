@@ -4,11 +4,11 @@ import { HomeActions } from "./HomeActions";
 import { ProductThumb } from "./ProductThumb";
 
 const featuredProducts = [
-  { brand: "Auralis", name: "Silk Veil Foundation" },
-  { brand: "Sekar Studio", name: "Petal Blush" },
-  { brand: "Monika Atelier", name: "Satin Kiss Lipstick" },
-  { brand: "Sekar Studio", name: "Moon Glow Highlighter" },
-  { brand: "Mirae Beauty", name: "Cloud Cushion" },
+  { brand: "Laneige", name: "Neo Cushion The Glow", imageFile: "gambar/laneige-neo-cushion-the-glow.jpg" },
+  { brand: "TIRTIR", name: "Mask Fit Red Cushion 18g", imageFile: "gambar/tirtir-mask-fit-red-cushion-18g.jpg" },
+  { brand: "Maybelline", name: "Superstay Vinyl Ink", imageFile: "gambar/maybelline-superstay-vinyl-ink.jpg" },
+  { brand: "Rose All Day", name: "Forever Dew Lip Tint", imageFile: "gambar/rose-all-day-forever-dew-lip-tint.jpg" },
+  { brand: "Espoir", name: "Be Velvet Cover Cushion", imageFile: "gambar/espoir-be-velvet-cover-cushion.jpg" },
 ];
 
 const steps = [
@@ -91,7 +91,7 @@ export default function HomePage() {
               className="rounded-2xl border border-border bg-surface p-3 transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_16px_35px_-24px_rgba(233,30,120,0.5)]"
             >
               <div className="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-white">
-                <ProductThumb productName={product.name} size="lg" fill />
+                <ProductThumb productName={product.name} imageFile={product.imageFile} size="lg" fill />
               </div>
               <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-accent">{product.brand}</p>
               <p className="mt-0.5 text-sm font-semibold leading-snug">{product.name}</p>
@@ -99,7 +99,8 @@ export default function HomePage() {
           ))}
         </div>
         <p className="mt-2 text-xs text-muted">
-          Ilustrasi produk orisinal (generated) untuk data dummy — bukan foto produk dari situs lain.
+          Gambar produk diambil dari folder <code>gambar/</code>. Jika file belum tersedia, placeholder otomatis
+          ditampilkan.
         </p>
       </section>
 

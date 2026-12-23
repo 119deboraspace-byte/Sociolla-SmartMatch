@@ -25,7 +25,10 @@ export const PRODUCT_CSV_COLUMNS = [
   "is_hero",
   "dupe_group",
   "source_url",
+  "file_gambar",
 ] as const;
+
+export const PRODUCT_IMAGE_FILE_RE = /^gambar\/[a-z0-9]+(?:-[a-z0-9]+)*\.jpg$/;
 
 export type ProductCsvShade = {
   shadeName: string;
@@ -45,6 +48,8 @@ export type ProductCsvGroup = {
   isHero: boolean;
   dupeGroup: string | null;
   sourceUrl: string | null;
+  /** Path file gambar relatif terhadap root, mis. "gambar/brand-produk.jpg". */
+  fileGambar: string | null;
   /** true bila baris ditandai data contoh/dummy (URL example.invalid atau kosong). */
   isDummy: boolean;
   shades: ProductCsvShade[];
@@ -122,7 +127,7 @@ export function parseProductsCsv(content: string): ProductCsvGroup[] {
   const groups = new Map<string, ProductCsvGroup>();
   const groupMeta = new Map<
     string,
-    { line: number; category: string; rating: string; isHero: string; dupeGroup: string; sourceUrl: string }
+    { line: number; category: string; rating: string; isHero: string; dupeGroup: string; sourceUrl: string; fileGambar: string }
   >();
   const seenShades = new Set<string>();
 
@@ -182,6 +187,15 @@ export function parseProductsCsv(content: string): ProductCsvGroup[] {
     const isHero = parseBoolean(isHeroRaw);
     if (isHero === null) rowErrors.push(`${at("is_hero")}: harus "true" atau "false"`);
 
+    const fileGambar = (rec.file_gambar ?? "").trim();
+    if (!fileGambar) {
+      rowErrors.push(`${at("file_gambar")}: wajib diisi`);
+    } else if (!PRODUCT_IMAGE_FILE_RE.test(fileGambar)) {
+      rowErrors.push(
+        `${at("file_gambar")}: "${fileGambar}" harus berformat gambar/<nama-file-huruf-kecil-tanda-hubung>.jpg`,
+      );
+    }
+
     if (rowErrors.length > 0 || priceIdr === null || stockQty === null || isHero === null) {
       errors.push(...rowErrors);
       return;
@@ -214,6 +228,10 @@ export function parseProductsCsv(content: string): ProductCsvGroup[] {
         errors.push(`baris ${line}: is_hero berbeda dengan baris ${meta.line} untuk produk yang sama`);
         return;
       }
+      if (meta.fileGambar !== fileGambar) {
+        errors.push(`baris ${line}: file_gambar berbeda dengan baris ${meta.line} untuk produk yang sama`);
+        return;
+      }
     } else {
       groupMeta.set(key, {
         line,
@@ -222,6 +240,7 @@ export function parseProductsCsv(content: string): ProductCsvGroup[] {
         isHero: isHeroRaw,
         dupeGroup: dupeGroup ?? "",
         sourceUrl: sourceUrl ?? "",
+        fileGambar,
       });
       groups.set(key, {
         brand,
@@ -231,6 +250,7 @@ export function parseProductsCsv(content: string): ProductCsvGroup[] {
         isHero,
         dupeGroup,
         sourceUrl,
+        fileGambar,
         isDummy,
         shades: [],
       });

@@ -92,6 +92,8 @@ model Product {
   isHero    Boolean  @default(false)
   dupeGroup String?
   sourceUrl String?
+  /// Nama file gambar relatif, mis. "gambar/laneige-neo-cushion-the-glow.jpg"
+  imageFile String?
   isDummy   Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

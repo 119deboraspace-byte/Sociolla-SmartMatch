@@ -31,6 +31,7 @@ export async function importProductGroups(
           isHero: group.isHero,
           dupeGroup: group.dupeGroup,
           sourceUrl: group.sourceUrl,
+          imageFile: group.fileGambar,
           isDummy: group.isDummy,
         },
         update: {
@@ -39,6 +40,7 @@ export async function importProductGroups(
           isHero: group.isHero,
           dupeGroup: group.dupeGroup,
           sourceUrl: group.sourceUrl,
+          imageFile: group.fileGambar,
           isDummy: group.isDummy,
         },
       });

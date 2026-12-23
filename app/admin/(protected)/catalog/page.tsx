@@ -37,6 +37,7 @@ export default async function AdminCatalogPage() {
     rating: product.rating,
     isHero: product.isHero,
     dupeGroup: product.dupeGroup,
+    imageFile: product.imageFile,
     shades: product.shades.map((shade) => ({
       id: shade.id,
       shadeName: shade.shadeName,

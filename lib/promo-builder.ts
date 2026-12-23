@@ -48,6 +48,7 @@ export type PromoBundleItem = {
   originalPriceIdr: number;
   reason: string;
   badge: string | null;
+  imageFile: string | null;
 };
 
 export type PromoConfig = {
@@ -123,6 +124,7 @@ export function parsePromoConfig(value: unknown): PromoConfig | null {
         originalPriceIdr: item.originalPriceIdr,
         reason: item.reason,
         badge: typeof item.badge === "string" ? item.badge : null,
+        imageFile: typeof item.imageFile === "string" ? item.imageFile : null,
       });
     }
 
@@ -221,6 +223,7 @@ export function buildPromoConfig(input: {
     originalPriceIdr: slowShade.priceIdr,
     reason: `Promo ${discountPercent}% produk kurang laku untuk segmen ${segmentLabel} (gaya ${STYLE_LABELS[style]}).`,
     badge: "Promo",
+    imageFile: slowShade.imageFile ?? null,
   };
 
   const otherItems: PromoBundleItem[] = (engineResult.items as BundleItem[]).map((item) => ({
@@ -237,6 +240,7 @@ export function buildPromoConfig(input: {
     originalPriceIdr: item.priceIdr,
     reason: item.reason,
     badge: item.badge,
+    imageFile: item.imageFile ?? null,
   }));
 
   const items = [slowItem, ...otherItems];

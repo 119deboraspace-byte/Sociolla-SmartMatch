@@ -324,3 +324,25 @@ Tanpa kredensial/rahasia.
   - `app/HomeActions.tsx`: kartu pilihan dengan efek hover lift, border pink, dan shadow lembut.
   - Catatan: tidak melakukan scraping terhadap sociolla.com; perubahan mengikuti pola umum beauty commerce (putih–pink magenta, kartu rounded, pill button, soft shadow) tanpa logo/resource resmi.
   - **Uji:** `tsc --noEmit`, `npm run lint`, `npm test`, `npm run build` sukses; server HTTP 3000 & HTTPS 3443 dijalankan ulang.
+
+---
+
+## Integrasi data produk 9 brand + kolom `file_gambar` + placeholder gambar
+
+- **Tanggal:** 2026-12-23
+- **Fase:** 6 (data produk & aset gambar)
+- **Isi prompt:** `Gunakan data produk ini. Tambahkan kolom file_gambar berisi nama file dari merek dan nama produk (huruf kecil, pakai tanda hubung, .jpg) di folder gambar/. Kalau gambar belum ada, tampilkan placeholder. Gambar akan saya tambahkan menyusul.` (Lampiran: `data_makeup_9_brand.csv`).
+
+- **Hasil:**
+  - `data/makeup_9_brand.csv`: salinan data sumber 33 produk / 9 brand (Laneige, Judydoll, Espoir, TIRTIR, Maybelline, Rose All Day, Holika Holika, Skintific, Amuse); kolom `file_gambar` diisi ulang otomatis menjadi `gambar/<slug(merek + nama produk)>.jpg` (huruf kecil, tanda hubung).
+  - `scripts/convert-makeup-csv.ts` + `npm run convert:makeup`: ekspansi ke `data/products.csv` (119 baris shade, kolom terakhir `file_gambar`), konversi harga USD→IDR memakai `USD_TO_IDR_RATE` (estimasi), pemetaan kategori (`Complexion→base`, `Lip→lip`, `Blush→blush`, `Eyeshadow→eyeshadow`), dan penurunan deterministik atribut yang tidak tersedia di sumber (hex, undertone, skintone, style_tags, rating 4.5, stok 4–27, 10 produk hero kurasi, dupe_group = kategori). 4 produk tanpa harga memakai estimasi rata-rata kategori (dicatat saat konversi).
+  - `lib/constants.ts`: kategori baru `eyeshadow`.
+  - `prisma/schema.prisma`: `Product.imageFile String?`; `lib/products-csv.ts`: kolom wajib `file_gambar` + validasi format `gambar/<slug>.jpg` + konsistensi antar shade; `lib/import-products.ts`: simpan `imageFile`.
+  - `app/gambar/[filename]/route.ts`: menyajikan file dari folder root `gambar/`; bila belum ada mengembalikan placeholder SVG ("Gambar belum tersedia") dengan header no-store; gambar asli `Cache-Control: must-revalidate`. Folder `gambar/` diberi `README.md` & `.gitkeep`.
+  - `app/ProductThumb.tsx`: memakai `imageFile` → `/gambar/<file>`; fallback swatch hex bila produk tidak punya `imageFile`. Diintegrasikan di beranda (5 produk pilihan baru + placeholder), `/bundle` (bundle utama, swap, promo), `/cart`, dan `/admin/catalog`. `BundleShade`/`BundleItem`/`PromoConfig`/`CartItemView` membawa `imageFile`; `app/bundle/page.tsx` mengisi dari `product.imageFile`.
+  - Database di-reset (`prisma db push --force-reset`) + seed ulang: 33 produk, 119 shade, 315 penjualan dummy, 89 sesi analitik dummy; kolom `imageFile` terisi untuk semua produk.
+  - Aset ilustrasi SVG lama (`public/products/*.svg`, `lib/product-images.ts`, `scripts/generate-product-illustrations.mjs`, script npm `generate:product-images`) dihapus.
+  - Test diperbarui: `tests/products-csv.test.ts` (33 produk, 9 brand, 119 shade, 4 kategori, validasi `file_gambar`, hero/dupe) dan `tests/bundle-engine.test.ts` (profil cool/deep/bold kini hasil terdefinisi). **Test: 14 file, 153 test lulus.**
+  - **Uji lain:** `tsc --noEmit`, `npm run lint`, `npm run build` sukses; route `/gambar/laneige-neo-cushion-the-glow.jpg` mengembalikan placeholder SVG saat file belum ada dan `image/jpeg` saat file uji sementara ditaruh di `gambar/`; beranda menampilkan 5 gambar placeholder (naturalWidth 512); `/bundle` default menampilkan brand baru dari data 9 brand. Server HTTP 3000 & HTTPS 3443 dijalankan ulang.
+
+- **Catatan:** Harga promotional (`harga_promo`) dan kolom `catatan` dari data sumber tetap tersimpan di `data/makeup_9_brand.csv` tetapi belum dipakai sebagai harga promo terpisah di aplikasi (harga utama memakai `harga_normal`/estimasi). File JPG cukup diletakkan di folder root `gambar/` sesuai nama di kolom `file_gambar`; tidak perlu build ulang.

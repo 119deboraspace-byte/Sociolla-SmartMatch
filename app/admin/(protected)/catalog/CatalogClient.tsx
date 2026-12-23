@@ -36,6 +36,7 @@ export type ProductDto = {
   rating: number;
   isHero: boolean;
   dupeGroup: string | null;
+  imageFile: string | null;
   shades: ShadeDto[];
 };
 
@@ -422,7 +423,12 @@ export function CatalogClient({ role, products, rules }: Props) {
             <article key={product.id} className="rounded-2xl border border-border bg-background p-4 sm:p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
-                  <ProductThumb productName={product.name} shadeHex={product.shades[0]?.hex} size="md" />
+                  <ProductThumb
+                    productName={product.name}
+                    imageFile={product.imageFile}
+                    shadeHex={product.shades[0]?.hex}
+                    size="md"
+                  />
                   <div>
                     <p className="text-xs uppercase tracking-wide text-muted">
                       {product.brand} · {CATEGORY_LABELS[product.category as Category] ?? product.category}

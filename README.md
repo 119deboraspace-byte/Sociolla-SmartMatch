@@ -1,6 +1,6 @@
 # Sociolla Smart-Match — Proyek Akademik (UAS)
 
-> Prototipe akademik untuk UAS dengan konsep studi kasus beauty retail. Bukan aplikasi resmi Sociolla dan tidak memakai logo resmi. Semua brand, produk, harga, stok, dan penjualan adalah **data dummy/fiktif**.
+> Prototipe akademik untuk UAS dengan konsep studi kasus beauty retail. Bukan aplikasi resmi Sociolla dan tidak memakai logo resmi. Data produk berasal dari `data/makeup_9_brand.csv` (33 produk, 9 brand); stok, rating, penjualan, dan atribut turunan yang tidak tersedia di sumber adalah **estimasi/placeholder demo**.
 
 Aplikasi web rekomendasi makeup: scan wajah di browser (privasi terjaga), koreksi hasil, rekomendasi gaya, dan **Smart Budget Bundle** dengan budget nominal atau tanpa budget.
 
@@ -19,8 +19,8 @@ npm install
 #    Buat AUTH_SECRET acak:
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
-# 3. Buat database SQLite + seed (produk dummy, akun admin dari .env, penjualan dummy,
-#    sesi scan + persetujuan analitik dummy untuk demo promo)
+# 3. Buat database SQLite + seed (33 produk 9 brand dari data/products.csv, akun admin dari .env,
+#    penjualan dummy, sesi scan + persetujuan analitik dummy untuk demo promo)
 npm run db:setup
 
 # 4. Jalankan mode pengembangan
@@ -39,7 +39,7 @@ npm run start:https    # preview HTTPS lokal (self-signed) untuk akses kamera, d
 npm run cert:https     # buat ulang sertifikat self-signed lokal di .cert/ (opsional: -- --force)
 npm run import:products # impor ulang data/products.csv (aman diulang)
 npm run generate:undertone # buat ulang CSV dummy latih/uji undertone (deterministik)
-npm run generate:product-images # buat ulang 15 ilustrasi produk dummy (SVG orisinal di public/products/)
+npm run convert:makeup   # olah ulang data/makeup_9_brand.csv → data/products.csv (file_gambar, harga, atribut turunan)
 ```
 
 ## Status fase
@@ -94,12 +94,13 @@ npm run generate:product-images # buat ulang 15 ilustrasi produk dummy (SVG oris
 - Spesifikasi menyebut importer `data/sephora_kaggle.csv` bila berkas tersedia; berkas tersebut tidak disertakan di repo ini sehingga skrip importer Kaggle belum dibuat. Slot `.gitignore` sudah disiapkan untuk berkas itu.
 
 ## Data
-- `data/products.csv` — 52 baris contoh (15 produk, brand fiktif) siap diganti data kurasi.
+- `data/makeup_9_brand.csv` — data sumber 33 produk dari 9 brand (Laneige, Judydoll, Espoir, TIRTIR, Maybelline, Rose All Day, Holika Holika, Skintific, Amuse) dengan kolom `file_gambar`.
+- `data/products.csv` — hasil ekspansi level shade (119 baris) yang dipakai importer/seed; kolom terakhir `file_gambar` berisi `gambar/<merek>-<nama-produk>.jpg` (huruf kecil, tanda hubung).
+- `scripts/convert-makeup-csv.ts` (`npm run convert:makeup`) — mengisi ulang kolom `file_gambar` dari merek+nama produk, mengonversi harga USD→IDR memakai `USD_TO_IDR_RATE` (estimasi), dan menurunkan atribut yang tidak tersedia di data sumber (hex, undertone, skintone, style_tags, rating, stok, hero, dupe_group) secara deterministik. Kategori `Complexion→base`, `Lip→lip`, `Blush→blush`, `Eyeshadow→eyeshadow`.
+- `gambar/` — folder gambar produk (nama file sesuai `file_gambar`). Selama file belum ada, route `app/gambar/[filename]/route.ts` menampilkan placeholder SVG otomatis; begitu file JPG ditambahkan ke folder ini, gambar langsung tampil tanpa build ulang.
 - `data/bundle-rules.json` — aturan bundle hasil edit Merchandiser (state lokal, diabaikan git; fallback ke `BUNDLE_CONFIG`).
 - `public/data/undertone_{train,test}.csv` — data latih/uji dummy classifier undertone.
-- `data/sephora_kaggle.csv` — opsional, diabaikan git; tidak disertakan.
-- Stok dan penjualan (`SalesRecord`) selalu dummy. Sesi scan analitik seed (`seed-analytics-*`) juga dummy.
-- `public/products/*.svg` — 15 ilustrasi produk orisinal (generated lewat `scripts/generate-product-illustrations.mjs`) yang dipetakan ke produk dummy oleh `lib/product-images.ts`; ditampilkan di beranda, `/bundle`, `/cart`, dan katalog admin. Bukan foto produk dari situs lain. Produk tanpa gambar memakai fallback swatch `hex`.
+- Penjualan (`SalesRecord`), stok, rating, dan seed analitik `seed-analytics-*` selalu dummy.
 - `public/banners/*.jpg` — 5 banner hero carousel beranda (TIRTIR, espoir, Holika Holika, JUNG SAEM MOOL, JUDYDOLL) dari gambar yang diberikan pengguna untuk keperluan demo; komponen `app/HeroCarousel.tsx` (auto-slide 5,5 detik, jeda saat hover/fokus, tombol jeda/lanjut, panah, dot, keyboard ←/→, swipe sentuh, reduced-motion).
 - Swatch warna `hex` tetap dipakai sebagai aksen varian shade di atas gambar produk.
 

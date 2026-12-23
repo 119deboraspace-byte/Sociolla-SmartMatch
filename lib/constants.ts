@@ -8,6 +8,7 @@ export const CATEGORIES = [
   "lip",
   "setting_powder",
   "highlighter",
+  "eyeshadow",
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
 
@@ -17,6 +18,7 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   lip: "Lip",
   setting_powder: "Setting Powder",
   highlighter: "Highlighter",
+  eyeshadow: "Eyeshadow",
 };
 
 export const OPTIONAL_CATEGORIES: Category[] = ["setting_powder", "highlighter"];

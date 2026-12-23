@@ -96,7 +96,13 @@ function ItemCard({
   return (
     <article className="flex h-full flex-col rounded-2xl border border-border bg-background p-4">
       <div className="flex items-start gap-3">
-        <ProductThumb productName={item.productName} shadeHex={item.hex} size="md" className="mt-0.5" />
+        <ProductThumb
+          productName={item.productName}
+          imageFile={item.imageFile}
+          shadeHex={item.hex}
+          size="md"
+          className="mt-0.5"
+        />
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <p className="text-xs uppercase tracking-wide text-muted">{item.brand}</p>
@@ -160,7 +166,13 @@ function AlternativeCard({
       <ul className="mt-3 space-y-2">
         {alternative.items.map((item) => (
           <li key={item.shadeId} className="flex items-start gap-2 text-sm">
-            <ProductThumb productName={item.productName} shadeHex={item.hex} size="xs" className="mt-0.5" />
+            <ProductThumb
+              productName={item.productName}
+              imageFile={item.imageFile}
+              shadeHex={item.hex}
+              size="xs"
+              className="mt-0.5"
+            />
             <span className="min-w-0 flex-1">
               <span className="font-medium">
                 {item.brand} {item.productName}
@@ -395,7 +407,13 @@ function PromoSection({ promos, profile }: { promos: ActivePromoOffer[]; profile
                   className="flex items-start justify-between gap-3 rounded-xl border border-border bg-background p-3 text-sm"
                 >
                   <span className="flex items-start gap-2">
-                    <ProductThumb productName={item.productName} shadeHex={item.hex} size="xs" className="mt-0.5" />
+                    <ProductThumb
+                      productName={item.productName}
+                      imageFile={item.imageFile}
+                      shadeHex={item.hex}
+                      size="xs"
+                      className="mt-0.5"
+                    />
                     <span>
                       <span className="block text-xs uppercase tracking-wide text-muted">{item.brand}</span>
                       <span className="block font-medium">{item.productName}</span>
@@ -478,6 +496,7 @@ export default async function BundlePage({ searchParams }: PageProps<"/bundle">)
     rating: shade.product.rating,
     isHero: shade.product.isHero,
     dupeGroup: shade.product.dupeGroup,
+    imageFile: shade.product.imageFile,
   }));
 
   const rules = await getBundleRules();

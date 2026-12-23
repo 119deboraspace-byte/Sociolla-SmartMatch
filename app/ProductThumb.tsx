@@ -1,5 +1,3 @@
-import { getProductImageUrl } from "@/lib/product-images";
-
 type Size = "xs" | "sm" | "md" | "lg";
 
 const SIZE_CLASS: Record<Size, string> = {
@@ -10,26 +8,29 @@ const SIZE_CLASS: Record<Size, string> = {
 };
 
 /**
- * Thumbnail produk: memakai gambar generated/orisinal bila tersedia,
- * fallback ke swatch bulat warna shade (hex) untuk produk tanpa gambar.
+ * Thumbnail produk. `imageFile` berisi path relatif seperti "gambar/brand-produk.jpg".
+ * Route /gambar/[filename] menyajikan file dari folder gambar/; bila file belum ada,
+ * route mengembalikan gambar placeholder otomatis. Produk tanpa imageFile memakai swatch hex.
  */
 export function ProductThumb({
   productName,
+  imageFile,
   shadeHex,
   size = "md",
   className = "",
   fill = false,
 }: {
   productName: string;
+  imageFile?: string | null;
   shadeHex?: string;
   size?: Size;
   className?: string;
   /** true = isi penuh kontainer (h-full w-full), mis. untuk kartu showcase */
   fill?: boolean;
 }) {
-  const src = getProductImageUrl(productName);
   const dimension = fill ? "h-full w-full" : SIZE_CLASS[size];
   const shape = fill ? "rounded-xl border-0" : "rounded-2xl border border-border";
+  const src = imageFile ? `/${imageFile.replace(/^\/+/, "")}` : null;
 
   if (src) {
     return (

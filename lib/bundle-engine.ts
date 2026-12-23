@@ -32,6 +32,8 @@ export type BundleShade = {
   rating: number;
   isHero: boolean;
   dupeGroup: string | null;
+  /** Path relatif gambar produk, mis. "gambar/brand-produk.jpg". */
+  imageFile?: string | null;
 };
 
 export type BundleInput = {
@@ -70,6 +72,7 @@ export type BundleItem = {
   rating: number;
   isHero: boolean;
   dupeGroup: string | null;
+  imageFile?: string | null;
   role: Category;
   optional: boolean;
   badge: string | null;
@@ -301,6 +304,7 @@ function itemFromCandidate(
     rating: s.rating,
     isHero: s.isHero,
     dupeGroup: s.dupeGroup,
+    imageFile: s.imageFile ?? null,
     role: s.category,
     optional: opts.optional ?? false,
     badge: opts.badge,

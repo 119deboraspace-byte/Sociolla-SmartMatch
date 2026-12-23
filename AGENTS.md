@@ -20,13 +20,15 @@ npm run build            # build produksi
 npm run start            # jalankan hasil build (http://localhost:3000)
 npm run start:https      # preview HTTPS lokal self-signed (default https://localhost:3443) — kamera di LAN
 npm run cert:https       # buat sertifikat self-signed .cert/ (opsional)
-npm run generate:product-images # buat ulang ilustrasi produk dummy SVG di public/products/
+npm run convert:makeup   # olah ulang data/makeup_9_brand.csv -> data/products.csv (file_gambar dll)
 npm run lint             # eslint
 npm test                 # vitest run
 ```
 
 ## Struktur penting
-- `data/products.csv` — 52 baris data **dummy** (brand fiktif, URL `example.invalid`)
+- `data/makeup_9_brand.csv` — data sumber 33 produk 9 brand (dengan kolom `file_gambar`)
+- `data/products.csv` — 119 baris level shade hasil `npm run convert:makeup`; kolom `file_gambar` = `gambar/<merek>-<nama-produk>.jpg`; atribut yang tidak ada di sumber (hex, undertone, skintone, style_tags, rating, stok, hero, dupe_group) adalah estimasi/placeholder deterministik
+- `gambar/` — tempat gambar produk (nama file sesuai `file_gambar`); bila belum ada, route `app/gambar/[filename]/route.ts` memberi placeholder SVG
 - `prisma/schema.prisma` — 13 model: User, ScanSession, Consent, Product, Shade, Bundle, BundleItem, Cart, CartItem, SalesRecord, PromoBundle, Correction, AuditLog
 - `prisma/seed.ts` — seed admin dari `.env` + impor produk + penjualan dummy
 - `lib/products-csv.ts` — parser + validasi CSV murni (dipakai importer & test)
@@ -46,7 +48,7 @@ npm test                 # vitest run
 - `public/mediapipe/` — model Face Landmarker + WASM (disalin dari `@mediapipe/tasks-vision`)
 - `public/data/undertone_{train,test}.csv` — data latih/uji dummy classifier undertone (`scripts/generate-undertone-data.ts`)
 - `scripts/start-https.mjs`, `scripts/generate-cert.mjs` — server preview HTTPS lokal & sertifikat self-signed `.cert/` (diabaikan git)
-- `scripts/generate-product-illustrations.mjs`, `public/products/*.svg`, `lib/product-images.ts`, `app/ProductThumb.tsx` — ilustrasi produk dummy orisinal & komponen thumbnail (fallback swatch hex)
+- `scripts/convert-makeup-csv.ts`, `app/gambar/[filename]/route.ts`, `app/ProductThumb.tsx` — konversi data 9 brand, penyaji gambar + placeholder dari folder `gambar/`, komponen thumbnail produk
 - `app/api/consent`, `app/api/scan`, `app/api/scan/[id]/corrections` — API consent, simpan hasil scan, koreksi manual
 - `app/scan`, `app/result`, `app/style` — UI scan, hasil & koreksi, pilih gaya & budget
 - `lib/auth-token.ts`, `lib/auth-validation.ts`, `lib/password.ts`, `lib/auth.ts`, `lib/roles.ts` — token sesi HMAC, validasi auth, bcrypt, session cookie, RBAC
@@ -71,7 +73,7 @@ npm test                 # vitest run
 3. Jangan menaruh API key atau password di kode. Gunakan `.env` (diabaikan git) dan sediakan `.env.example`.
 4. Teks antarmuka berbahasa Indonesia. Desain mobile-first, bersih, pink magenta–putih–hitam plum (terinspirasi beauty retail) dengan aksen rose lembut. Jangan memakai logo resmi Sociolla.
 5. Foto wajah & landmark diproses di browser; tidak pernah dikirim ke server, disimpan, atau ditulis ke log. Jangan commit `.env`, kredensial, database, atau foto wajah/foto uji.
-6. Data produk/brand di `data/products.csv` adalah **dummy/fiktif**. Jangan mengklaim data asli. Jangan scraping sociolla.com atau situs Sociolla lain; foto produk hanya yang orisinal/generated, milik sendiri, atau berlisensi.
+6. Data produk/brand di `data/products.csv` berasal dari `data/makeup_9_brand.csv` yang diberikan pengguna; kolom harga/stok/rating/atribut turunan adalah estimasi/placeholder demo. Jangan scraping situs merek; gambar produk diletakkan pengguna di folder `gambar/` (selama belum ada, tampilkan placeholder).
 7. Semua ambang batas analisis wajah diletakkan di satu file konfigurasi (`lib/config.ts`).
 
 ## Next.js agent rules (dihasilkan otomatis oleh Next.js)

@@ -28,6 +28,7 @@ export type CartItemView = {
   unitPriceIdr: number;
   subtotalIdr: number;
   stockQty: number;
+  imageFile: string | null;
 };
 
 export type CartView = {
@@ -65,6 +66,7 @@ export async function getCartView(userId: string): Promise<CartView> {
     unitPriceIdr: item.unitPriceIdr,
     subtotalIdr: item.unitPriceIdr * item.quantity,
     stockQty: item.shade.stockQty,
+    imageFile: item.product.imageFile ?? null,
   }));
   return {
     items,
