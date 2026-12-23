@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { AddToCartButton } from "@/app/AddToCartButton";
+import { ProductCartButton } from "@/app/ProductCartButton";
 import { ProductThumb } from "@/app/ProductThumb";
 import {
   buildBundle,
@@ -95,11 +96,13 @@ function ItemCard({
   action,
   lowStockThreshold,
   shadeOptions,
+  singleCartPayload,
 }: {
   item: BundleItem;
   action?: ReactNode;
   lowStockThreshold: number;
   shadeOptions?: ShadeOption[];
+  singleCartPayload?: CartAddPayload | null;
 }) {
   const lowStock = item.stockQty <= lowStockThreshold;
   return (
@@ -172,6 +175,13 @@ function ItemCard({
       ) : null}
       <p className="mt-2 text-xs leading-relaxed text-muted">{item.reason}</p>
       {action ? <div className="mt-3">{action}</div> : null}
+      <div className="mt-auto flex justify-end pt-3">
+        <ProductCartButton
+          payload={singleCartPayload ?? null}
+          itemLabel={`${item.brand} ${item.productName}`}
+          shadeName={item.shadeName}
+        />
+      </div>
     </article>
   );
 }
@@ -319,6 +329,7 @@ function ResultView({
               item={item}
               lowStockThreshold={lowStockThreshold}
               shadeOptions={shadeOptionsByProduct.get(item.productId)}
+              singleCartPayload={cartPayload(result, "MAIN", [item])}
             />
           ))}
         </div>
@@ -369,6 +380,7 @@ function ResultView({
                 item={item}
                 lowStockThreshold={lowStockThreshold}
                 shadeOptions={shadeOptionsByProduct.get(item.productId)}
+                singleCartPayload={cartPayload(result, "MAIN", [item])}
                 action={
                   <AddToCartButton
                     payload={cartPayload(result, "MAIN", [item])}

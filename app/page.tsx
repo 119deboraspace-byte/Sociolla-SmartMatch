@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import { PendingCartAutoAdd } from "@/app/bundle/PendingCartAutoAdd";
 import { formatIdr } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
+import { buildSingleItemCartPayload, pickDefaultCartShade } from "@/lib/product-cart";
 import { HeroCarousel } from "./HeroCarousel";
 import { HomeActions } from "./HomeActions";
+import { ProductCartButton } from "./ProductCartButton";
 import { ProductThumb } from "./ProductThumb";
 
 // Beranda membaca katalog (harga & shade) dari database per request.
@@ -41,22 +44,33 @@ export default async function HomePage() {
   const featuredRows = await prisma.product.findMany({
     where: { name: { in: featuredProductNames } },
     include: {
-      shades: { orderBy: [{ priceIdr: "asc" }, { shadeName: "asc" }], select: { shadeName: true, priceIdr: true } },
+      shades: {
+        orderBy: [{ priceIdr: "asc" }, { shadeName: "asc" }],
+        select: { id: true, shadeName: true, priceIdr: true, stockQty: true },
+      },
     },
   });
   const featuredProducts = featuredProductNames
     .map((name) => featuredRows.find((row) => row.name === name))
     .filter((row): row is (typeof featuredRows)[number] => row !== undefined)
-    .map((product) => ({
-      brand: product.brand,
-      name: product.name,
-      imageFile: product.imageFile,
-      priceFrom: product.shades[0]?.priceIdr ?? 0,
-      shadeNames: product.shades.map((shade) => shade.shadeName),
-    }));
+    .map((product) => {
+      const defaultShade = pickDefaultCartShade(product.shades);
+      return {
+        brand: product.brand,
+        name: product.name,
+        imageFile: product.imageFile,
+        priceFrom: product.shades[0]?.priceIdr ?? 0,
+        shadeNames: product.shades.map((shade) => shade.shadeName),
+        defaultShadeName: defaultShade?.shadeName ?? null,
+        cartPayload: defaultShade
+          ? buildSingleItemCartPayload({ category: product.category, shadeId: defaultShade.id })
+          : null,
+      };
+    });
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+      <PendingCartAutoAdd />
       <HeroCarousel />
 
       <section className="mt-8 max-w-3xl">
@@ -116,7 +130,7 @@ export default async function HomePage() {
           {featuredProducts.map((product) => (
             <article
               key={product.name}
-              className="rounded-2xl border border-border bg-surface p-3 transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_16px_35px_-24px_rgba(233,30,120,0.5)]"
+              className="flex h-full flex-col rounded-2xl border border-border bg-surface p-3 transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_16px_35px_-24px_rgba(233,30,120,0.5)]"
             >
               <div className="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-white">
                 <ProductThumb productName={product.name} imageFile={product.imageFile} size="lg" fill />
@@ -128,6 +142,13 @@ export default async function HomePage() {
                 Shade: {product.shadeNames.slice(0, 3).join(", ")}
                 {product.shadeNames.length > 3 ? ` +${product.shadeNames.length - 3} lainnya` : ""}
               </p>
+              <div className="mt-auto flex justify-end pt-3">
+                <ProductCartButton
+                  payload={product.cartPayload}
+                  itemLabel={`${product.brand} ${product.name}`}
+                  shadeName={product.defaultShadeName}
+                />
+              </div>
             </article>
           ))}
         </div>

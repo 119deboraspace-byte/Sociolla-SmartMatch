@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
+import { ProductCartButton } from "@/app/ProductCartButton";
 import { ProductThumb } from "@/app/ProductThumb";
+import { PendingCartAutoAdd } from "@/app/bundle/PendingCartAutoAdd";
 import { CATEGORY_LABELS, type Category } from "@/lib/constants";
 import { formatIdr } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
+import { buildSingleItemCartPayload, pickDefaultCartShade } from "@/lib/product-cart";
 
 // Katalog membaca database per request (harga/stok bisa berubah dari admin).
 export const instant = false;
@@ -24,6 +27,7 @@ export default async function KatalogPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <PendingCartAutoAdd />
       <header className="max-w-3xl">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">Katalog produk</p>
         <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
@@ -33,6 +37,10 @@ export default async function KatalogPage() {
           {products.length} produk dengan {products.reduce((sum, product) => sum + product.shades.length, 0)} pilihan
           shade. Semua harga dalam Rupiah (IDR); harga USD dari data sumber sudah dikonversi memakai kurs di{" "}
           <code>.env</code>. Shade yang direkomendasikan untuk profil Anda tampil di halaman bundle setelah scan.
+        </p>
+        <p className="mt-2 text-sm text-accent sm:text-base">
+          Klik ikon keranjang pink di kanan bawah produk untuk langsung memasukkannya ke keranjang. Belum punya akun?
+          Anda akan diarahkan ke halaman masuk atau daftar.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <Link
@@ -56,6 +64,10 @@ export default async function KatalogPage() {
           const minPrice = prices.length > 0 ? Math.min(...prices) : 0;
           const maxPrice = prices.length > 0 ? Math.max(...prices) : 0;
           const categoryLabel = CATEGORY_LABELS[product.category as Category] ?? product.category;
+          const defaultShade = pickDefaultCartShade(product.shades);
+          const cartPayload = defaultShade
+            ? buildSingleItemCartPayload({ category: product.category, shadeId: defaultShade.id })
+            : null;
           return (
             <article
               key={product.id}
@@ -112,6 +124,14 @@ export default async function KatalogPage() {
                     ))}
                   </ul>
                 )}
+              </div>
+
+              <div className="mt-auto flex justify-end pt-4">
+                <ProductCartButton
+                  payload={cartPayload}
+                  itemLabel={`${product.brand} ${product.name}`}
+                  shadeName={defaultShade?.shadeName ?? null}
+                />
               </div>
             </article>
           );

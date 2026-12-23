@@ -155,6 +155,11 @@ const ID_EN: Record<string, string> = {
   // Keranjang / scan / hasil umum
   "Keranjang belanja Anda": "Your shopping cart",
   "Keranjang masih kosong": "Your cart is empty",
+  "Klik ikon keranjang pink di kanan bawah produk untuk langsung memasukkannya ke keranjang. Belum punya akun? Anda akan diarahkan ke halaman masuk atau daftar.":
+    "Click the pink cart icon at the bottom right of a product to add it straight to your cart. No account yet? You will be directed to the sign-in or sign-up page.",
+  "Tambah ke keranjang": "Add to cart",
+  "Stok habis": "Out of stock",
+  "Sudah masuk keranjang": "Added to cart",
   "Kurangi jumlah": "Decrease quantity",
   "Tambah jumlah": "Increase quantity",
   Hapus: "Remove",
@@ -190,6 +195,11 @@ const PATTERNS: Array<[RegExp, string]> = [
   [/^Hai, (.+)$/, "Hi, $1"],
   [/^Tampilkan banner (\d+): (.+)$/, "Show banner $1: $2"],
   [/^Banner (\d+) dari (\d+): (.+)$/, "Banner $1 of $2: $3"],
+  [/^Tambah ke keranjang: (.+)$/, "Add to cart: $1"],
+  [/^Tambah ke keranjang — (.+)$/, "Add to cart — $1"],
+  [/^Stok habis: (.+)$/, "Out of stock: $1"],
+  [/^(.+) sudah ditambahkan ke keranjang$/, "$1 has been added to your cart"],
+  [/^(.+) berhasil ditambahkan ke keranjang\.$/, "$1 was successfully added to your cart."],
 ];
 
 // Penggantian frasa untuk kalimat panjang yang dirender terpecah-pecah oleh JSX

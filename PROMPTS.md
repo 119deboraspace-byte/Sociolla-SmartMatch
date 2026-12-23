@@ -447,3 +447,21 @@ Tanpa kredensial/rahasia.
   - `app/HeroCarousel.tsx`: slide ke-5 (`id: judydoll`) memakai `src: "/banners/judydoll-spf-50-powder.jpg"` dan `alt` diperbarui sesuai isi gambar (SPF 50+ PA+++ Powder, 24-Hour Oil Control, #1 best-selling powder, 24-hour long-lasting, acne friendly).
   - `README.md`: catatan banner JUDYDOLL diperbarui.
   - **Uji:** `tsc --noEmit` lolos, `npm run lint` bersih, `npm test` 15 file / 157 test lulus, `npm run build` sukses; server lokal (port 3000 & 3443) dijalankan ulang; `/banners/judydoll-spf-50-powder.jpg` disajikan 200.
+---
+
+## Tombol keranjang pink di tampilan produk (katalog, beranda, bundle)
+
+- **Tanggal:** 2026-12-24
+- **Fase:** 6 (keranjang & tampilan produk)
+- **Isi prompt:** `Pada katalog atau disetiap tampilan produk di ujung bawah beri logo keranjang/cart warna pink yang kalau di click akan otomatis masuk keranjang (kalau belum ada akun langsung diarahkan login atau buat akun)`
+
+- **Hasil:**
+  - `lib/product-cart.ts` (baru): `pickDefaultCartShade` (shade tersedia dengan harga terendah lalu nama shade) dan `buildSingleItemCartPayload` (payload Add to Cart satu item valid untuk semua kategori produk, alasan default "Ditambahkan langsung dari tampilan produk.").
+  - `app/ProductCartButton.tsx` (baru): tombol bulat pink (`bg-accent`) dengan ikon keranjang putih di ujung kanan bawah kartu produk; klik → POST `/api/cart/items`; sukses → ikon centang + tautan **Lihat keranjang** + status sr-only; stok habis → tombol disabled; guest (401) → `savePendingCart` + diarahkan ke `/login?next=<halaman asal>` (halaman login menyediakan tautan daftar akun yang mempertahankan `next`); error (mis. akun admin 403) → pesan di bawah tombol.
+  - `app/katalog/page.tsx`: tombol keranjang pink di ujung bawah setiap dari 33 kartu produk (shade default dipilih otomatis) + `<PendingCartAutoAdd />` + teks petunjuk.
+  - `app/page.tsx`: tombol yang sama di 5 kartu "Sekilas produk pilihan" (query shade ditambah `id`, `stockQty`) + `<PendingCartAutoAdd />`.
+  - `app/bundle/page.tsx`: tombol yang sama di kartu item bundle (Bundle Utama, item opsional, dan kartu hasil rekomendasi) memakai `cartPayload(result, "MAIN", [item])`.
+  - `app/login/page.tsx`: teks diperbarui — guest dari Add to Cart / ikon keranjang diarahkan kembali ke halaman asal lalu item otomatis masuk keranjang.
+  - `lib/i18n.ts`: terjemahan EN untuk teks petunjuk katalog, label/title tombol keranjang, dan pola aria-label dinamis.
+  - `tests/product-cart.test.ts` (baru): uji pemilihan shade default dan validitas payload untuk semua kategori.
+  - **Uji:** `tsc --noEmit` lolos, `npm run lint` bersih, `npm test` 16 file / 161 test lulus, `npm run build` sukses. Render halaman: `/` 5 tombol, `/katalog` 33 tombol, `/bundle` 3 tombol keranjang. Uji browser end-to-end guest: klik ikon di `/katalog` → tersimpan pending → `/login?next=%2Fkatalog` → "Daftar sebagai customer" → `/register?next=%2Fkatalog` → daftar → kembali `/katalog` → banner auto-add tampil & pending bersih. Uji customer login: klik ikon produk lain → "Lihat keranjang" tampil, `/cart` berisi 2 item (total unit 2). Data uji dihapus. Screenshot memastikan posisi ikon di ujung kanan bawah kartu (beranda, katalog, bundle).
