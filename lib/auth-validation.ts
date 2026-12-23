@@ -81,3 +81,10 @@ export function sanitizeNextPath(value: string | null | undefined): string {
   if (/[\u0000-\u001f\u007f]/.test(trimmed)) return "/";
   return trimmed;
 }
+
+/** Redirect aman khusus admin: hanya path di bawah /admin (default /admin/dashboard). */
+export function sanitizeAdminNextPath(value: string | null | undefined): string {
+  const next = sanitizeNextPath(value);
+  if (!next.startsWith("/admin/") || next.startsWith("/admin/login")) return "/admin/dashboard";
+  return next;
+}

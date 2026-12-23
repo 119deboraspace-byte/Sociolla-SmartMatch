@@ -154,3 +154,37 @@ Tanpa kredensial/rahasia.
   3. `shade.shadeName` (bukan `shade.name`) di `getCartView` → diperbaiki setelah type-check.
   4. Peringatan ESLint `no-location-assign-relative-destination` pada tombol Keluar → diganti `router.push("/") + router.refresh() + setUser(null)`; directive eslint yang tidak perlu dihapus.
   5. Interpretasi yang didokumentasikan: dengan `cacheComponents`, `redirect()` di halaman dinamis (`/cart`) dialirkan sebagai `NEXT_REDIRECT` di payload RSC (status HTTP awal 200) lalu dieksekusi browser — bukan 307 HTTP; redirect tetap dianggap sah dan diuji lewat browser. Guest pending Add to Cart disimpan di localStorage (tanpa foto/kredensial) dan hanya diproses sekali di halaman bundle setelah login; item yang sama digabung quantity-nya dan dibatasi stok. `/login` hanya untuk CUSTOMER; akun admin ditolak di sini dan akan memakai `/admin/login` pada Fase 5. Peran admin tidak dapat memakai keranjang (403).
+
+---
+
+## Fase 5 — Admin: login, dashboard, katalog, tinjauan, audit log
+
+- **Tanggal:** 2026-12-23
+- **Fase:** 5
+- **Isi prompt:** `lanjut` (melanjutkan Tahap 5 sesuai prompt awal: Admin — dashboard, katalog, review koreksi, audit log).
+
+- **Hasil:**
+  - `lib/admin-guard.ts`: `requireAdminPage` (guest → `/admin/login?next=...`, customer → `/admin/ditolak`, peran salah → `/admin/ditolak?alasan=peran`) dan `requireAdminApi` (401 guest, 403 customer/peran salah).
+  - `lib/audit.ts`: `writeAuditLog` (append-only CREATE) + `serializeAuditValue` (JSON/potong 4000 karakter).
+  - `lib/admin-validation.ts`: validasi produk, shade, update stok, dan label tinjauan.
+  - `lib/admin-metrics.ts`: `computeDashboardMetrics` (override rate, budget fit rate, add-to-cart rate, low-stock reco rate; aman untuk penyebut nol).
+  - `lib/bundle-rules.ts`: `validateBundleRules`, `getBundleRules`, `saveBundleRules`, `DEFAULT_BUNDLE_RULES`; aturan admin disimpan di `data/bundle-rules.json` (diabaikan git, fallback ke `BUNDLE_CONFIG`).
+  - `lib/bundle-engine.ts`: `buildBundle`, `scoreShade`, helper internal menerima parameter opsional `rules: BundleRules = BUNDLE_CONFIG` (default tetap sama, semua test Fase 2 lulus). `/bundle` & `/cart` membaca `getBundleRules()` sehingga perubahan admin langsung berlaku (termasuk ambang stok menipis).
+  - `lib/auth-validation.ts`: `sanitizeAdminNextPath` (hanya path `/admin/...` non-login; default `/admin/dashboard`).
+  - API admin:
+    - `POST /api/admin/login` (hanya BEAUTY_ADVISOR / MERCHANDISER; customer 403; mencatat audit LOGIN).
+    - `GET/PUT /api/admin/rules` (PUT hanya Merchandiser).
+    - `POST /api/admin/products`, `PATCH`/`DELETE /api/admin/products/[id]`, `POST /api/admin/products/[id]/shades`, `PATCH`/`DELETE /api/admin/shades/[id]`, `PATCH /api/admin/shades/[id]/stock` (update stok untuk kedua peran admin).
+    - `POST /api/admin/reviews/[id]` (label benar + alasan; hanya Beauty Advisor; simpan `Correction` tipe `ADMIN_LABEL` untuk field berubah, update `ScanSession` ke `LABELED`/`needsReview=false`, audit LABEL).
+    - Semua mutasi katalog memvalidasi payload, menangani duplikat (409) & referensi bundle/keranjang (409), dan menulis audit dalam transaksi yang sama.
+  - UI admin (route group `app/admin/(protected)/`): layout navigasi Dashboard/Tinjauan/Katalog/Audit + `AdminHeader` (status admin & logout); `/admin/login` terpisah; `/admin/ditolak`; `/admin/dashboard` (4 kartu metrik + definisi, tabel shade paling sering direkomendasikan vs stok, tabel stok menipis); `/admin/catalog` + `CatalogClient` (Merchandiser: form tambah/edit/hapus produk & shade, editor aturan bundle; Beauty Advisor: form stok cepat per shade + ringkasan aturan read-only); `/admin/reviews` + `ReviewLabelForm` (histori koreksi/label, form label untuk Beauty Advisor, read-only untuk Merchandiser, tanpa foto); `/admin/audit` (tabel log terbaru, nilai lama/baru, alasan).
+  - `app/admin/(protected)/page.tsx`: `/admin` → redirect `/admin/dashboard`.
+  - `.gitignore`: menambahkan `/data/bundle-rules.json`.
+  - **Test:** `npm test` → 12 file, **132 test lulus** (14 test baru: validasi produk/shade/stok/label, aturan bundle + `buildBundle` dengan aturan kustom, metrik dashboard, `sanitizeAdminNextPath`, serialisasi audit).
+  - **Lint:** bersih (0 error, 0 warning). **Build:** sukses; route admin & API admin baru terdaftar.
+  - **Uji runtime:** `next start` + skrip integrasi HTTP (**50 cek lulus**) — guest/customer ditolak API admin (401/403), login admin seed (Merchandiser & Beauty Advisor) 200, password salah 401, customer di `/api/admin/login` 403; CRUD produk/shade (buat, duplikat 409, invalid 400, edit, hapus), BA hanya boleh update stok (403 untuk CRUD & aturan), aturan bundle invalid ditolak 400, perubahan aturan terbaca admin lain & `/bundle` tetap render, label tinjauan: guest 401/customer 403/Merchandiser 403/alasan pendek 400/BA 200 + 3 `Correction` ADMIN_LABEL + status `LABELED` + audit LABEL, halaman dashboard/katalog/reviews/audit 200 dengan konten sesuai peran. Uji browser (agent-browser): guest `/admin/dashboard` → `/admin/login?next=/admin/dashboard`; login admin uji → dashboard tampil; halaman katalog → buat produk via form → pesan sukses & produk muncul; halaman audit menampilkan entri "Buat" & "Login"; logout; login customer → `/admin/dashboard` → `/admin/ditolak`. Semua user/produk/audit uji dihapus dari `dev.db`.
+
+- **Perbaikan selama pengerjaan:**
+  1. TypeScript & ESLint: impor tipe yang tidak terpakai di `CatalogClient` dibersihkan setelah lint pertama.
+  2. Aturan bundle sebelumnya konstanta `BUNDLE_CONFIG`; karena skema tidak punya tabel pengaturan, aturan admin disimpan di `data/bundle-rules.json` (lokal, diabaikan git) dan `buildBundle` diberi parameter `rules` opsional agar kompatibel dengan seluruh test lama.
+  3. Interpretasi yang didokumentasikan: definisi metrik dashboard — override rate = sesi dengan koreksi customer ÷ total sesi scan; budget fit rate = bundle ber-budget dengan total ≤ budget ÷ total bundle ber-budget; add-to-cart rate = jumlah penambahan bundle ke keranjang ÷ total sesi scan; low-stock reco rate = item bundle pada shade dengan stok ≤ ambang ÷ total item bundle. Pemisahan peran: label tinjauan hanya Beauty Advisor (Merchandiser read-only); CRUD katalog/aturan hanya Merchandiser; update stok oleh kedua peran admin. Label admin dengan nilai sama tetap diizinkan sebagai konfirmasi (tercatat di audit LABEL) tanpa membuat baris `Correction` palsu.

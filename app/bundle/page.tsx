@@ -8,12 +8,12 @@ import {
   type BundleResult,
   type BundleShade,
 } from "@/lib/bundle-engine";
+import { getBundleRules } from "@/lib/bundle-rules";
 import type { CartAddPayload } from "@/lib/cart-payload";
 import { PendingCartAutoAdd } from "./PendingCartAutoAdd";
 import { SaveLookButton } from "./SaveLookButton";
 import {
   CATEGORY_LABELS,
-  LOW_STOCK_THRESHOLD,
   SKINTONES,
   SKINTONE_LABELS,
   STYLES,
@@ -80,8 +80,16 @@ function cartPayload(
   };
 }
 
-function ItemCard({ item, action }: { item: BundleItem; action?: ReactNode }) {
-  const lowStock = item.stockQty <= LOW_STOCK_THRESHOLD;
+function ItemCard({
+  item,
+  action,
+  lowStockThreshold,
+}: {
+  item: BundleItem;
+  action?: ReactNode;
+  lowStockThreshold: number;
+}) {
+  const lowStock = item.stockQty <= lowStockThreshold;
   return (
     <article className="flex h-full flex-col rounded-2xl border border-border bg-background p-4">
       <div className="flex items-start gap-3">
@@ -174,7 +182,7 @@ function AlternativeCard({
   );
 }
 
-function ResultView({ result }: { result: BundleResult }) {
+function ResultView({ result, lowStockThreshold }: { result: BundleResult; lowStockThreshold: number }) {
   if (result.status === "NO_CANDIDATES") {
     return (
       <div
@@ -248,7 +256,7 @@ function ResultView({ result }: { result: BundleResult }) {
         </div>
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
           {result.items.map((item) => (
-            <ItemCard key={item.shadeId} item={item} />
+            <ItemCard key={item.shadeId} item={item} lowStockThreshold={lowStockThreshold} />
           ))}
         </div>
         <div className="mt-5 flex flex-wrap items-start justify-between gap-3 border-t border-border pt-4">
@@ -296,6 +304,7 @@ function ResultView({ result }: { result: BundleResult }) {
               <ItemCard
                 key={item.shadeId}
                 item={item}
+                lowStockThreshold={lowStockThreshold}
                 action={
                   <AddToCartButton
                     payload={cartPayload(result, "MAIN", [item])}
@@ -382,7 +391,8 @@ export default async function BundlePage({ searchParams }: PageProps<"/bundle">)
     dupeGroup: shade.product.dupeGroup,
   }));
 
-  const result = buildBundle({ style, undertone, skintone, budgetIdr }, shades);
+  const rules = await getBundleRules();
+  const result = buildBundle({ style, undertone, skintone, budgetIdr }, shades, rules);
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
@@ -486,7 +496,7 @@ export default async function BundlePage({ searchParams }: PageProps<"/bundle">)
       </form>
 
       <div className="mt-8">
-        <ResultView result={result} />
+        <ResultView result={result} lowStockThreshold={rules.lowStockThreshold} />
       </div>
 
       <p className="mt-8 text-xs text-muted">

@@ -3,8 +3,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { getBundleRules } from "@/lib/bundle-rules";
 import { getCartView } from "@/lib/cart-service";
-import { CATEGORY_LABELS, LOW_STOCK_THRESHOLD, type Category } from "@/lib/constants";
+import { CATEGORY_LABELS, type Category } from "@/lib/constants";
 import { formatIdr } from "@/lib/format";
 import { canUseCart } from "@/lib/roles";
 import { CartItemControls } from "./CartItemControls";
@@ -40,7 +41,7 @@ export default async function CartPage() {
     );
   }
 
-  const cart = await getCartView(user.id);
+  const [cart, rules] = await Promise.all([getCartView(user.id), getBundleRules()]);
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
@@ -79,7 +80,7 @@ export default async function CartPage() {
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <section aria-label="Item keranjang" className="space-y-3">
             {cart.items.map((item) => {
-              const lowStock = item.stockQty > 0 && item.stockQty <= LOW_STOCK_THRESHOLD;
+              const lowStock = item.stockQty > 0 && item.stockQty <= rules.lowStockThreshold;
               const outOfStock = item.stockQty <= 0;
               const categoryLabel = CATEGORY_LABELS[item.category as Category] ?? item.category;
               const itemName = `${item.brand} ${item.productName} ${item.shadeName}`;

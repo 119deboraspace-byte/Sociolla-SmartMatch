@@ -1,3 +1,4 @@
+import type { BundleRules } from "./bundle-rules";
 import { BUNDLE_CONFIG } from "./config";
 import {
   CATEGORY_LABELS,
@@ -140,14 +141,15 @@ function round2(n: number): number {
 export function scoreShade(
   shade: BundleShade,
   input: Pick<BundleInput, "style" | "undertone" | "skintone">,
+  rules: BundleRules = BUNDLE_CONFIG,
 ): ScoredCandidate {
-  const w = BUNDLE_CONFIG.weights;
+  const w = rules.weights;
   const shadeMatch =
     (shade.undertones.includes(input.undertone) ? w.undertoneMatch : 0) +
     (shade.skintones.includes(input.skintone) ? w.skintoneMatch : 0);
   const styleMatch = shade.styleTags.includes(input.style) ? w.styleMatch : 0;
   const ratingScore = round2(shade.rating * w.ratingMultiplier);
-  const lowStockPenalty = shade.stockQty <= BUNDLE_CONFIG.lowStockThreshold ? BUNDLE_CONFIG.lowStockPenalty : 0;
+  const lowStockPenalty = shade.stockQty <= rules.lowStockThreshold ? rules.lowStockPenalty : 0;
   const score = round2(shadeMatch + styleMatch + ratingScore - lowStockPenalty);
   return {
     shade,
@@ -161,6 +163,7 @@ export function matchesProfile(
   shade: BundleShade,
   input: Pick<BundleInput, "style" | "undertone" | "skintone">,
 ): boolean {
+  // Filter profil tidak bergantung pada aturan bobot/ambang; parameter rules sengaja tidak dipakai.
   return (
     shade.stockQty > 0 &&
     shade.undertones.includes(input.undertone) &&
@@ -260,8 +263,8 @@ function matchDescription(
   ].join(", ");
 }
 
-function stockNote(shade: BundleShade): string {
-  return shade.stockQty <= BUNDLE_CONFIG.lowStockThreshold
+function stockNote(shade: BundleShade, rules: BundleRules): string {
+  return shade.stockQty <= rules.lowStockThreshold
     ? ` Stok menipis (sisa ${shade.stockQty}).`
     : "";
 }
@@ -312,6 +315,7 @@ function mainItem(
   catalog: readonly BundleShade[],
   mode: "budget" | "no-budget",
   budgetIdr: number | null,
+  rules: BundleRules,
 ): BundleItem {
   const shade = candidate.shade;
   const saving = dupeSaving(shade, catalog);
@@ -340,13 +344,14 @@ function mainItem(
     lead = `Skor tertinggi yang muat budget: ${matchDescription(candidate, input)}, skor ${candidate.score}.`;
   }
 
-  return itemFromCandidate(candidate, { badge, reason: lead + stockNote(shade) });
+  return itemFromCandidate(candidate, { badge, reason: lead + stockNote(shade, rules) });
 }
 
 function optionalItem(
   candidate: ScoredCandidate,
   input: BundleInput,
   leftoverIdr: number | null,
+  rules: BundleRules,
 ): BundleItem {
   const shade = candidate.shade;
   const prefix =
@@ -356,7 +361,7 @@ function optionalItem(
   return itemFromCandidate(candidate, {
     optional: true,
     badge: "Opsional",
-    reason: `${prefix} ${matchDescription(candidate, input)}, skor ${candidate.score}.${stockNote(shade)}`,
+    reason: `${prefix} ${matchDescription(candidate, input)}, skor ${candidate.score}.${stockNote(shade, rules)}`,
   });
 }
 
@@ -364,10 +369,14 @@ function optionalItem(
 // Fungsi utama (murni, tanpa I/O)
 // ---------------------------------------------------------------------------
 
-export function buildBundle(input: BundleInput, catalog: readonly BundleShade[]): BundleResult {
+export function buildBundle(
+  input: BundleInput,
+  catalog: readonly BundleShade[],
+  rules: BundleRules = BUNDLE_CONFIG,
+): BundleResult {
   const budget = input.budgetIdr;
   const requiredCategories = [
-    ...new Set(input.requiredCategories ?? BUNDLE_CONFIG.defaultRequiredCategories),
+    ...new Set(input.requiredCategories ?? rules.defaultRequiredCategories),
   ];
   const normalizedInput = {
     style: input.style,
@@ -397,7 +406,7 @@ export function buildBundle(input: BundleInput, catalog: readonly BundleShade[])
   for (const category of requiredCategories) {
     const candidates = catalog
       .filter((shade) => shade.category === category && matchesProfile(shade, input))
-      .map((shade) => scoreShade(shade, input))
+      .map((shade) => scoreShade(shade, input, rules))
       .sort(compareCandidates);
     candidatesByCategory.set(category, candidates);
   }
@@ -417,7 +426,7 @@ export function buildBundle(input: BundleInput, catalog: readonly BundleShade[])
   const optionalCandidates = (category: Category): ScoredCandidate[] =>
     catalog
       .filter((shade) => shade.category === category && matchesProfile(shade, input))
-      .map((shade) => scoreShade(shade, input))
+      .map((shade) => scoreShade(shade, input, rules))
       .sort(compareCandidates);
 
   // ---- Tanpa budget: hero products dengan skor & rating tertinggi ----------
@@ -428,13 +437,13 @@ export function buildBundle(input: BundleInput, catalog: readonly BundleShade[])
       return (heroes.length > 0 ? heroes : candidates)[0];
     });
     const items = picks.map((p) =>
-      mainItem(p, input, catalog, "no-budget", null),
+      mainItem(p, input, catalog, "no-budget", null, rules),
     );
     const optionals: BundleItem[] = [];
-    for (const category of BUNDLE_CONFIG.optionalCategories) {
+    for (const category of rules.optionalCategories) {
       const candidates = optionalCandidates(category);
       if (candidates.length > 0) {
-        optionals.push(optionalItem(candidates[0], input, null));
+        optionals.push(optionalItem(candidates[0], input, null, rules));
       }
     }
     return emptyResult("OK", {
@@ -482,18 +491,18 @@ export function buildBundle(input: BundleInput, catalog: readonly BundleShade[])
   }
 
   const mainCandidates = best.picks;
-  const items = mainCandidates.map((p) => mainItem(p, input, catalog, "budget", budget));
+  const items = mainCandidates.map((p) => mainItem(p, input, catalog, "budget", budget, rules));
   const totalIdr = items.reduce((sum, item) => sum + item.priceIdr, 0);
   const leftoverIdr = budget - totalIdr;
 
   // ---- Opsional bila sisa budget cukup -------------------------------------
   const optionals: BundleItem[] = [];
-  for (const category of BUNDLE_CONFIG.optionalCategories) {
+  for (const category of rules.optionalCategories) {
     const fitting = optionalCandidates(category).filter(
       (candidate) => candidate.shade.priceIdr <= leftoverIdr,
     );
     if (fitting.length > 0) {
-      optionals.push(optionalItem(fitting[0], input, leftoverIdr));
+      optionals.push(optionalItem(fitting[0], input, leftoverIdr, rules));
     }
   }
 
@@ -524,7 +533,7 @@ export function buildBundle(input: BundleInput, catalog: readonly BundleShade[])
       const isDupeBadge = dupeSaving(cheaper.shade, catalog) > 0 || sameGroup;
       return itemFromCandidate(cheaper, {
         badge: isDupeBadge ? "Dupe" : "Lebih Hemat",
-        reason: `Lebih hemat ${formatIdr(saving)} dari ${mainShade.brand} ${mainShade.productName} ${mainShade.shadeName} (${label}). ${matchDescription(cheaper, input)}, skor ${cheaper.score}.${stockNote(cheaper.shade)}`,
+        reason: `Lebih hemat ${formatIdr(saving)} dari ${mainShade.brand} ${mainShade.productName} ${mainShade.shadeName} (${label}). ${matchDescription(cheaper, input)}, skor ${cheaper.score}.${stockNote(cheaper.shade, rules)}`,
       });
     });
     if (replacedAny) {
@@ -546,7 +555,7 @@ export function buildBundle(input: BundleInput, catalog: readonly BundleShade[])
 
   // ---- Swap "Naik Kelas" (maks. 15% di atas budget, atas pilihan customer) --
   let upgrade: BundleAlternative | null = null;
-  const maxUpgradeCost = Math.floor(budget * (1 + BUNDLE_CONFIG.upgradeMaxOverBudgetRatio));
+  const maxUpgradeCost = Math.floor(budget * (1 + rules.upgradeMaxOverBudgetRatio));
   if (maxUpgradeCost > budget) {
     const upgradeBest = findBestCombination(
       candidatesByCategory,
@@ -562,7 +571,7 @@ export function buildBundle(input: BundleInput, catalog: readonly BundleShade[])
       const upgradeItems = upgradeBest.picks.map((pick) =>
         itemFromCandidate(pick, {
           badge: pick.shade.isHero ? "Hero" : "Naik Kelas",
-          reason: `Naik kelas: ${matchDescription(pick, input)}, skor ${pick.score}.${stockNote(pick.shade)}`,
+          reason: `Naik kelas: ${matchDescription(pick, input)}, skor ${pick.score}.${stockNote(pick.shade, rules)}`,
         }),
       );
       const upgradeTotal = upgradeItems.reduce((sum, item) => sum + item.priceIdr, 0);
@@ -574,7 +583,7 @@ export function buildBundle(input: BundleInput, catalog: readonly BundleShade[])
         totalIdr: upgradeTotal,
         differenceIdr: over,
         overBudgetRatio: budget > 0 ? over / budget : null,
-        note: `Melebihi budget ${formatIdr(over)} (${Math.round((over / budget) * 100)}%, maksimal 15%). Hanya dipilih jika Anda setuju — bundle utama tetap dalam budget.`,
+        note: `Melebihi budget ${formatIdr(over)} (${Math.round((over / budget) * 100)}%, maksimal ${Math.round(rules.upgradeMaxOverBudgetRatio * 100)}%). Hanya dipilih jika Anda setuju — bundle utama tetap dalam budget.`,
       };
     }
   }

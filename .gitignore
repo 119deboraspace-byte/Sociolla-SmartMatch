@@ -47,6 +47,9 @@ prisma/*.db-shm
 # data eksternal berlisensi / tidak untuk di-commit
 /data/sephora_kaggle.csv
 
+# aturan bundle hasil edit admin (state lokal, fallback ke default BUNDLE_CONFIG)
+/data/bundle-rules.json
+
 # file foto uji (privasi)
 *.test-photo.*
 /fixtures/photos/

@@ -43,7 +43,7 @@ npm run generate:undertone # buat ulang CSV dummy latih/uji undertone (determini
 - [x] Fase 2 — Bundle engine + unit test (`lib/bundle-engine.ts`, halaman `/bundle` dengan input manual)
 - [x] Fase 3 — Face scan (kamera/upload/preset sample/input manual), quality gate, classifier undertone k-NN, koreksi manual, halaman `/scan` `/result` `/style`
 - [x] Fase 4 — Membership (register/login email + password bcrypt, session cookie httpOnly), Add to Cart, `/cart` (ubah jumlah & hapus), simpan look di perangkat
-- [ ] Fase 5 — Admin: dashboard, katalog, review, audit log
+- [x] Fase 5 — Admin: login terpisah, dashboard, katalog (CRUD produk/shade + aturan bundle), tinjauan/label, audit log append-only
 - [ ] Fase 6 — Promo, evaluasi AI (/admin/eval), perapian UI, README
 
 ## Catatan Fase 3
@@ -61,6 +61,19 @@ npm run generate:undertone # buat ulang CSV dummy latih/uji undertone (determini
 - Akses: `POST /api/cart/items` menolak guest (401) dan peran admin (403); `/cart` mengarahkan guest ke `/login?next=/cart`. Helper RBAC `lib/roles.ts` (`canAccessAdmin`, `canUseCart`) disiapkan untuk halaman admin Fase 5.
 - **Simpan look** di `/bundle`: menyimpan maksimal 5 look terakhir di `localStorage` (`smartmatch:looks`) tanpa foto — bisa dipakai guest maupun customer.
 - Akun admin dari seed tidak dapat login lewat `/api/auth/login` (403); login admin terpisah dibuat pada Fase 5 di `/admin/login`.
+
+## Catatan Fase 5 (Admin)
+- `/admin/login` terpisah dari login customer; hanya akun seed dari `.env` (Beauty Advisor & Merchandiser). Tidak ada pendaftaran admin mandiri. Customer yang membuka halaman admin diarahkan ke `/admin/ditolak`; guest ke `/admin/login?next=...`.
+- Semua halaman & API admin divalidasi di server (`lib/admin-guard.ts`): `requireAdminPage` / `requireAdminApi` → 401 untuk guest, 403 untuk customer / peran yang tidak diizinkan.
+- **Matriks peran:**
+  - Dashboard & Audit: Beauty Advisor + Merchandiser.
+  - Tinjauan (`/admin/reviews`): keduanya bisa melihat; memberi label benar + alasan hanya **Beauty Advisor**.
+  - Katalog (`/admin/catalog`): CRUD produk, shade, harga, dupe group, dan aturan bundle hanya **Merchandiser**; **Beauty Advisor** hanya bisa update stok.
+- `/admin/dashboard`: shade paling sering direkomendasikan (dari `BundleItem`) vs stok, daftar stok menipis (≤ ambang aktif), override rate, budget fit rate, add-to-cart rate, low-stock reco rate. Definisi tiap rasio tertulis di kartu metrik & `lib/admin-metrics.ts`.
+- `/admin/catalog`: CRUD produk & shade, update stok cepat, editor aturan bundle (`BUNDLE_CONFIG`). Perubahan aturan disimpan ke `data/bundle-rules.json` (file lokal, diabaikan git; fallback ke default) dan langsung dipakai `/bundle` & `/cart` pada request berikutnya. Aturan dupe memakai `dupeGroup` tiap produk.
+- `/admin/reviews`: menampilkan kasus confidence < 0,70, cahaya buruk, atau dikoreksi customer; hanya hasil deteksi & sampel warna (tanpa foto). Label admin disimpan sebagai `Correction` tipe `ADMIN_LABEL`, status scan menjadi `LABELED`.
+- `/admin/audit`: membaca `AuditLog` append-only (aktor, waktu, objek, nilai lama, nilai baru, alasan); tidak ada endpoint ubah/hapus log.
+- Semua aksi tulis admin dicatat ke audit log: login admin, CRUD produk/shade, update stok, perubahan aturan bundle, dan label tinjauan.
 
 ## Data
 - `data/products.csv` — 52 baris contoh (15 produk, brand fiktif) siap diganti data kurasi.

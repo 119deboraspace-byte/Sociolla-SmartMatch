@@ -50,6 +50,9 @@ npm test                 # vitest run
 - `app/api/cart`, `app/api/cart/items`, `app/api/cart/items/[id]` — API keranjang (GET/POST/PATCH/DELETE)
 - `app/login`, `app/register`, `app/cart`, `app/HeaderUser.tsx`, `app/AddToCartButton.tsx` — UI login/register, keranjang, status login header, tombol Add to Cart
 - `app/bundle/PendingCartAutoAdd.tsx`, `app/bundle/SaveLookButton.tsx` — auto-add setelah login & simpan look di localStorage
+- `lib/admin-guard.ts`, `lib/admin-validation.ts`, `lib/admin-metrics.ts`, `lib/audit.ts`, `lib/bundle-rules.ts` — guard server admin, validasi katalog/review, metrik dashboard, audit append-only, aturan bundle yang dapat diubah
+- `app/api/admin/{login,rules,products,shades,reviews}` — API admin (login terpisah, CRUD katalog, stok, aturan bundle, label tinjauan)
+- `app/admin/login`, `app/admin/ditolak`, `app/admin/(protected)/{dashboard,catalog,reviews,audit}` — UI admin terpisah dengan validasi peran di server
 - `lib/format.ts` — helper format Rupiah/persen
 - `app/bundle/page.tsx` — UI Smart Budget Bundle (profil dari scan atau manual, Add to Cart, simpan look)
 
