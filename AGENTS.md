@@ -1,6 +1,6 @@
-# AGENTS.md — Sephora Smart-Match (Proyek Akademik UAS)
+# AGENTS.md — Sociolla Smart-Match (Proyek Akademik UAS)
 
-Prototipe akademik; **tidak berafiliasi resmi dengan Sephora**. Jangan memakai logo resmi Sephora.
+Prototipe akademik dengan konsep studi kasus beauty retail; **bukan aplikasi resmi Sociolla**. Jangan memakai logo resmi Sociolla.
 
 ## Stack
 - Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS 4
@@ -67,9 +67,9 @@ npm test                 # vitest run
 1. Kerjakan per fase sesuai `SPEC.md`. Setelah tiap fase: jalankan build dan test, catat di `PROMPTS.md`, commit dengan format `feat(fase-N): ringkasan` / `fix(fase-N): ringkasan`, lalu **berhenti dan tunggu "lanjut"**. Jangan `git push`, `git reset --hard`, atau mengubah riwayat.
 2. Jangan membuat fitur di luar spesifikasi. Jika ambigu, tanyakan.
 3. Jangan menaruh API key atau password di kode. Gunakan `.env` (diabaikan git) dan sediakan `.env.example`.
-4. Teks antarmuka berbahasa Indonesia. Desain mobile-first, bersih, hitam-putih dengan aksen merah. Jangan memakai logo resmi Sephora.
+4. Teks antarmuka berbahasa Indonesia. Desain mobile-first, bersih, pink magenta–putih–hitam plum (terinspirasi beauty retail) dengan aksen rose lembut. Jangan memakai logo resmi Sociolla.
 5. Foto wajah & landmark diproses di browser; tidak pernah dikirim ke server, disimpan, atau ditulis ke log. Jangan commit `.env`, kredensial, database, atau foto wajah/foto uji.
-6. Data produk/brand di `data/products.csv` adalah **dummy/fiktif**. Jangan mengklaim data asli. Jangan scraping sephora.com atau situs Sephora lain.
+6. Data produk/brand di `data/products.csv` adalah **dummy/fiktif**. Jangan mengklaim data asli. Jangan scraping sociolla.com atau situs Sociolla lain; foto produk hanya yang orisinal/generated, milik sendiri, atau berlisensi.
 7. Semua ambang batas analisis wajah diletakkan di satu file konfigurasi (`lib/config.ts`).
 
 ## Next.js agent rules (dihasilkan otomatis oleh Next.js)

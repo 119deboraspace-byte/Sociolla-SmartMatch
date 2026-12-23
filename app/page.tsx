@@ -34,7 +34,7 @@ export default function HomePage() {
         />
         <div className="relative max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-blush">
-            Smart-Match · Scan &amp; Rekomendasi
+            Sociolla Smart-Match · Scan &amp; Rekomendasi
           </p>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">
             Makeup yang cocok,{" "}

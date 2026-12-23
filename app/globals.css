@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  /* Palet terinspirasi vibe beauty retail: hitam pekat, putih bersih,
-     merah signature, dan blush lembut (tanpa logo/merek resmi). */
+  /* Palet terinspirasi vibe beauty retail Indonesia: pink magenta, putih,
+     hitam plum, dan rose lembut (tanpa logo/merek resmi). */
   --background: #ffffff;
-  --foreground: #0a0a0a;
-  --surface: #faf7f8;
-  --surface-strong: #f3ecef;
-  --muted: #6b6068;
-  --border: #e9dfe3;
-  --accent: #d5001c;
-  --accent-hover: #b00017;
-  --accent-soft: #fff0f2;
+  --foreground: #160e12;
+  --surface: #fdf7fa;
+  --surface-strong: #f7e9f0;
+  --muted: #6f5f67;
+  --border: #f0dfe6;
+  --accent: #d81b6a;
+  --accent-hover: #b41456;
+  --accent-soft: #fff0f6;
   --accent-foreground: #ffffff;
-  --blush: #f9dbe2;
+  --blush: #ffd3e3;
   --success: #0f7b4d;
   --warning: #9a5b00;
 }

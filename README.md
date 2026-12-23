@@ -1,6 +1,6 @@
-# Sephora Smart-Match — Proyek Akademik (UAS)
+# Sociolla Smart-Match — Proyek Akademik (UAS)
 
-> Prototipe akademik untuk UAS. **Tidak berafiliasi resmi dengan Sephora.** Semua brand, produk, harga, stok, dan penjualan adalah **data dummy/fiktif**.
+> Prototipe akademik untuk UAS dengan konsep studi kasus beauty retail. Bukan aplikasi resmi Sociolla dan tidak memakai logo resmi. Semua brand, produk, harga, stok, dan penjualan adalah **data dummy/fiktif**.
 
 Aplikasi web rekomendasi makeup: scan wajah di browser (privasi terjaga), koreksi hasil, rekomendasi gaya, dan **Smart Budget Bundle** dengan budget nominal atau tanpa budget.
 

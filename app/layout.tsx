@@ -4,7 +4,7 @@ import { HeaderUser } from "./HeaderUser";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Smart-Match — Proyek Akademik",
+  title: "Sociolla Smart-Match — Proyek Akademik",
   description:
     "Prototipe akademik rekomendasi makeup berbasis analisis wajah di browser.",
 };
@@ -17,7 +17,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
             <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight text-background">
               <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-accent" />
-              Smart-Match
+              Sociolla Smart-Match
             </Link>
             <nav aria-label="Navigasi utama" className="flex flex-wrap items-center justify-end gap-3 text-sm sm:gap-4">
               <Link href="/#persetujuan" className="font-medium text-background/85 hover:text-blush">

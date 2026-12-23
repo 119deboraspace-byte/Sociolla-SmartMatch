@@ -258,3 +258,20 @@ Tanpa kredensial/rahasia.
   - **Uji:** `tsc --noEmit`, `npm run lint`, `npm test` (14 file, 151 test), `npm run build` sukses; server HTTP 3000 & HTTPS 3443 dijalankan ulang dengan build baru.
 
 - **Catatan:** Jika pengguna menyediakan file data kurasi/ekspor resmi (mis. mengganti `data/products.csv` atau menaruh `data/sephora_kaggle.csv`), importer dapat dijalankan untuk memasukkannya ke database.
+
+---
+
+## Rebrand — Sociolla Smart-Match (palet & identitas)
+
+- **Tanggal:** 2026-12-23
+- **Fase:** 6 (rebrand)
+- **Isi prompt:** `Saya ingin pakai sociolla` (lanjutan diskusi rebranding perusahaan untuk demo tugas).
+
+- **Hasil:**
+  - `app/globals.css`: palet diubah ke pink magenta (`#d81b6a`), putih, hitam plum (`#160e12`), surface pink lembut (`#fdf7fa`), rose blush (`#ffd3e3`), border pink lembut (`#f0dfe6`).
+  - `app/layout.tsx`: judul metadata menjadi "Sociolla Smart-Match — Proyek Akademik"; wordmark header teks "Sociolla Smart-Match" (tanpa logo resmi).
+  - `app/page.tsx`: eyebrow hero menjadi "Sociolla Smart-Match · Scan & Rekomendasi".
+  - `README.md`, `AGENTS.md`: judul & aturan disesuaikan ke Sociolla Smart-Match (tetap prototype akademik; larangan memakai logo resmi, data dummy, tanpa scraping situs Sociolla, foto produk hanya orisinal/generated/berlisensi).
+  - `package.json` & `package-lock.json`: nama paket menjadi `sociolla-smart-match`.
+  - Data produk tetap 52 baris dummy di `data/products.csv`; tidak ada data/foto yang diambil dari situs Sociolla.
+  - **Uji:** `tsc --noEmit`, `npm run lint`, `npm test`, `npm run build` sukses; server HTTP 3000 & HTTPS 3443 dijalankan ulang.
