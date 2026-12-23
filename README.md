@@ -104,6 +104,7 @@ npm run convert:makeup   # olah ulang data/makeup_9_brand.csv → data/products.
 - `public/data/undertone_{train,test}.csv` — data latih/uji dummy classifier undertone.
 - Penjualan (`SalesRecord`), stok, rating, dan seed analitik `seed-analytics-*` selalu dummy.
 - `public/banners/*.jpg` — 5 banner hero carousel beranda (TIRTIR, espoir, Holika Holika, JUNG SAEM MOOL, JUDYDOLL) dari gambar yang diberikan pengguna untuk keperluan demo; komponen `app/HeroCarousel.tsx` (auto-slide 5,5 detik, jeda saat hover/fokus, tombol jeda/lanjut, panah, dot, keyboard ←/→, swipe sentuh, reduced-motion).
+- `public/brand/sociolla-wordmark.png` — wordmark Sociolla transparan hasil ekstrak dari gambar referensi `sociolla 3.jpe` yang diberikan pengguna; dipakai di header di sebelah teks "Smart-Match". Palet dasar web mengikuti gambar tersebut: pink pastel `#F8C4E1`, plum gelap `#1f141a`, aksen berry `#c91f70`.
 - Swatch warna `hex` tetap dipakai sebagai aksen varian shade di atas gambar produk.
 
 ## Ringkasan peran

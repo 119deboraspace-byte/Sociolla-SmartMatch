@@ -72,7 +72,7 @@ npm test                 # vitest run
 1. Kerjakan per fase sesuai `SPEC.md`. Setelah tiap fase: jalankan build dan test, catat di `PROMPTS.md`, commit dengan format `feat(fase-N): ringkasan` / `fix(fase-N): ringkasan`, lalu **berhenti dan tunggu "lanjut"**. Jangan `git push`, `git reset --hard`, atau mengubah riwayat.
 2. Jangan membuat fitur di luar spesifikasi. Jika ambigu, tanyakan.
 3. Jangan menaruh API key atau password di kode. Gunakan `.env` (diabaikan git) dan sediakan `.env.example`.
-4. Teks antarmuka berbahasa Indonesia. Desain mobile-first, bersih, pink magenta–putih–hitam plum (terinspirasi beauty retail) dengan aksen rose lembut. Jangan memakai logo resmi Sociolla.
+4. Teks antarmuka berbahasa Indonesia. Desain mobile-first, bersih, palet pink pastel `#F8C4E1` + putih + plum gelap (`#1f141a`) dengan aksen berry `#c91f70`. Wordmark Sociolla di header memakai aset yang diberikan pengguna (`public/brand/sociolla-wordmark.png`) khusus demo akademik; jangan mengklaim afiliasi resmi.
 5. Foto wajah & landmark diproses di browser; tidak pernah dikirim ke server, disimpan, atau ditulis ke log. Jangan commit `.env`, kredensial, database, atau foto wajah/foto uji.
 6. Data produk/brand di `data/products.csv` berasal dari `data/makeup_9_brand.csv` yang diberikan pengguna; kolom harga/stok/rating/atribut turunan adalah estimasi/placeholder demo. Jangan scraping situs merek; gambar produk diletakkan pengguna di folder `gambar/` (selama belum ada, tampilkan placeholder).
 7. Semua ambang batas analisis wajah diletakkan di satu file konfigurasi (`lib/config.ts`).

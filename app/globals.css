@@ -1,19 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  /* Palet terinspirasi vibe beauty commerce: pink magenta cerah, putih,
-     plum gelap, dan rose lembut (tanpa logo/merek resmi). */
-  --background: #ffffff;
-  --foreground: #23141c;
-  --surface: #fff7fb;
-  --surface-strong: #ffeaf3;
-  --muted: #75636d;
-  --border: #f3d9e6;
-  --accent: #e91e78;
-  --accent-hover: #c91563;
-  --accent-soft: #fff0f7;
+  /* Palet warna dasar dari gambar referensi pink pastel (#F8C4E1) + plum gelap. */
+  --background: #fffafd;
+  --foreground: #1f141a;
+  --surface: #fdf3f8;
+  --surface-strong: #f9deec;
+  --muted: #6b5562;
+  --border: #f2cfe1;
+  --accent: #c91f70;
+  --accent-hover: #a8175c;
+  --accent-soft: #fdeef5;
   --accent-foreground: #ffffff;
-  --blush: #ffd6e6;
+  --blush: #f8c4e1;
   --success: #0f7b4d;
   --warning: #9a5b00;
 }

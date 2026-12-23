@@ -362,3 +362,19 @@ Tanpa kredensial/rahasia.
   - **Beranda (`/`)**: kini dinamis membaca database untuk 5 produk pilihan — menampilkan harga (`priceFrom`) dan preview pilihan shade ("Shade: ... +N lainnya"), plus tautan "Lihat semua produk & shade" ke `/katalog`.
   - **`/bundle`**: setiap kartu item utama/opsional menampilkan label **Shade rekomendasi** + harga, lalu daftar chip **Pilihan shade (n)** untuk produk tersebut dengan shade rekomendasi disorot (✓) dan shade stok habis dicoret.
   - Test: `tsc --noEmit`, `npm run lint`, `npm test` (14 file, 153 test lulus), `npm run build` sukses; server HTTP 3000 & HTTPS 3443 dijalankan ulang. Verifikasi: semua baris CSV `mata_uang=IDR` tanpa harga kosong; `/katalog` memuat harga `Rp460.000` & shade `13C Cool Porcelain`; beranda memuat harga & "Shade:"; `/bundle` menampilkan "Shade rekomendasi" dan "Pilihan shade" (mis. profil cool/fair budget 1.500.000 menampilkan 2 shade pilihan).
+
+---
+
+## Palet warna dari gambar referensi + wordmark Sociolla di header
+
+- **Tanggal:** 2026-12-23
+- **Fase:** 6 (UI/branding)
+- **Isi prompt:** `Gunakan ini sebagai design warna base, ubah tulisan sociolla pada web sebelah kata "Smart-Match" dengan tulisan sociolla yang ada di gambar ter attach` (lampiran: `sociolla 3.jpe`).
+
+- **Hasil:**
+  - Gambar referensi 674×296 (latar pink pastel bertekstur bintang, wordmark serif hitam "sociolla") dianalisis: warna latar dominan `#F8C4E1`, teks gelap `#1E1019`.
+  - `public/brand/sociolla-wordmark.png` (247×72, transparan) dibuat dengan crop area wordmark dan color-key alpha dari latar pink agar bisa dipasang di header.
+  - `app/layout.tsx`: wordmark gambar Sociolla dipasang di header di sebelah kiri teks "Smart-Match" (ikon bulat "S" dihapus, ditambah pemisah tipis); strip pengumuman disesuaikan ke gradient berry; body memakai gradient lembut `background → accent-soft`.
+  - `app/globals.css`: palet dasar diperbarui mengikuti gambar — background `#fffafd`, foreground `#1f141a`, surface `#fdf3f8`, surface-strong `#f9deec`, muted `#6b5562`, border `#f2cfe1`, accent `#c91f70`, accent-hover `#a8175c`, accent-soft `#fdeef5`, blush `#f8c4e1`.
+  - README & AGENTS: dokumentasi wordmark dari aset pengguna untuk demo akademik dan palet warna barunya.
+  - **Uji:** `tsc --noEmit`, `npm run lint`, `npm test` (14 file, 153 test lulus), `npm run build` sukses; server HTTP 3000 & HTTPS 3443 dijalankan ulang.
