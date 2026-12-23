@@ -1,18 +1,21 @@
 @import "tailwindcss";
 
 :root {
+  /* Palet terinspirasi vibe beauty retail: hitam pekat, putih bersih,
+     merah signature, dan blush lembut (tanpa logo/merek resmi). */
   --background: #ffffff;
-  --foreground: #0b0b0c;
-  --surface: #f6f6f7;
-  --surface-strong: #ececee;
-  --muted: #5b6472;
-  --border: #e3e4e8;
-  --accent: #c8102e;
-  --accent-hover: #a60d26;
-  --accent-soft: #fdeef0;
+  --foreground: #0a0a0a;
+  --surface: #faf7f8;
+  --surface-strong: #f3ecef;
+  --muted: #6b6068;
+  --border: #e9dfe3;
+  --accent: #d5001c;
+  --accent-hover: #b00017;
+  --accent-soft: #fff0f2;
   --accent-foreground: #ffffff;
-  --success: #146c43;
-  --warning: #8a5a00;
+  --blush: #f9dbe2;
+  --success: #0f7b4d;
+  --warning: #9a5b00;
 }
 
 @theme inline {
@@ -26,6 +29,7 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
   --color-accent-foreground: var(--accent-foreground);
+  --color-blush: var(--blush);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
@@ -50,4 +54,15 @@ body {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }

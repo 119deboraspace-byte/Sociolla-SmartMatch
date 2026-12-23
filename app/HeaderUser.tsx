@@ -44,14 +44,14 @@ export function HeaderUser() {
   if (user) {
     return (
       <span className="flex items-center gap-2">
-        <span className="hidden max-w-32 truncate text-muted md:inline" title={user.email}>
+        <span className="hidden max-w-32 truncate text-background/70 md:inline" title={user.email}>
           Hai, {user.name}
         </span>
         <button
           type="button"
           onClick={() => void logout()}
           disabled={loggingOut}
-          className="rounded-full border border-border px-3 py-1 text-sm font-medium hover:border-foreground/40 disabled:opacity-60"
+          className="rounded-full border border-background/30 px-3 py-1 text-sm font-medium text-background hover:border-background hover:bg-background hover:text-foreground disabled:opacity-60"
         >
           {loggingOut ? "Keluar…" : "Keluar"}
         </button>
@@ -61,7 +61,7 @@ export function HeaderUser() {
 
   return (
     <span className="flex items-center gap-2">
-      <Link href="/login" className="font-medium hover:text-accent">
+      <Link href="/login" className="font-medium text-background/85 hover:text-blush">
         Masuk
       </Link>
       <Link

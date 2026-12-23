@@ -23,17 +23,28 @@ const steps = [
 export default function HomePage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
-      <section className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-          Smart-Match · Scan & Rekomendasi
-        </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">
-          Makeup yang cocok, dengan budget yang terkendali.
-        </h1>
-        <p className="mt-4 text-base text-muted sm:text-lg">
-          Smart-Match menganalisis wajah di perangkat Anda untuk memperkirakan bentuk wajah, undertone, dan
-          skintone, lalu menyusun bundle sesuai gaya dan anggaran. Semua analisis wajah berjalan di browser.
-        </p>
+      <section className="relative overflow-hidden rounded-3xl bg-foreground px-6 py-10 text-background sm:px-10 sm:py-14">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-accent/35 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-blush/20 blur-3xl"
+        />
+        <div className="relative max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-blush">
+            Smart-Match · Scan &amp; Rekomendasi
+          </p>
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">
+            Makeup yang cocok,{" "}
+            <span className="text-blush">dengan budget yang terkendali.</span>
+          </h1>
+          <p className="mt-4 text-base text-background/75 sm:text-lg">
+            Smart-Match menganalisis wajah di perangkat Anda untuk memperkirakan bentuk wajah, undertone, dan
+            skintone, lalu menyusun bundle sesuai gaya dan anggaran. Semua analisis wajah berjalan di browser.
+          </p>
+        </div>
       </section>
 
       <section className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Alur aplikasi">

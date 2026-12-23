@@ -240,3 +240,21 @@ Tanpa kredensial/rahasia.
   - README & AGENTS: dokumentasi `npm run start:https` / `cert:https` dan penjelasan secure context kamera.
   - **Uji:** `tsc --noEmit`, `npm run lint`, `npm test` (14 file, 151 test), `npm run build` sukses. Server HTTPS `https://localhost:3443` & HTTP `http://localhost:3000` merespons 200; teks "bukan Sephora resmi"/"Tidak berafiliasi" tidak ada lagi di HTML. Uji browser (agent-browser dengan fake media device `--use-fake-device-for-media-stream,--use-fake-ui-for-media-stream`): buka `https://localhost:3443/` (`isSecureContext=true`) → consent → mode Kamera → **Nyalakan Kamera** → video aktif (readyState 4, 1280×720, stream terpasang, tidak paused) → **Ambil Foto & Analisis** menjalankan quality gate MediaPipe (gambar uji tanpa wajah → pesan "Wajah tidak terdeteksi").
 - **Perbaikan:** kamera sebelumnya gagal pada akses via `http://<IP-LAN>:3000` karena browser memblokir `getUserMedia` di non-secure context; disediakan jalur HTTPS lokal + diagnostik/fallback yang lebih jelas.
+
+---
+
+## Perubahan desain — Palet warna terinspirasi beauty retail
+
+- **Tanggal:** 2026-12-23
+- **Fase:** 6 (perapian UI)
+- **Isi prompt:** `Ubah designnya mengikuti vibe color palette sephora. Gunakan data produk yang tersedia di sephora. Ini link web sephora untuk referensi https://www.sephora.co.id/`
+
+- **Hasil:**
+  - `app/globals.css`: token warna diperbarui ke palet hitam pekat (`#0a0a0a`), putih, merah signature (`#d5001c`), blush lembut (`#f9dbe2`), surface hangat (`#faf7f8`), border warm (`#e9dfe3`), plus `::selection` dan `prefers-reduced-motion` untuk smooth scroll. Tidak memakai logo/merek resmi.
+  - `app/layout.tsx`: header publik menjadi hitam pekat dengan teks putih, titik aksen merah, dan hover blush.
+  - `app/HeaderUser.tsx`: warna teks/tombol disesuaikan untuk header gelap (nama `text-background/70`, tombol Keluar outline putih, link Masuk hover blush).
+  - `app/page.tsx`: hero beranda diubah menjadi panel hitam rounded dengan aksen glow merah/blush dan judul putih + highlight blush.
+  - **Data produk:** tidak diambil/di-scrape dari sephora.co.id karena aturan proyek (`AGENTS.md` aturan 6 & `SPEC.md`: dilarang scraping situs Sephora; data produk wajib dummy/fiktif sampai pengguna menggantinya dengan data kurasi). `data/products.csv` tetap data dummy 52 baris.
+  - **Uji:** `tsc --noEmit`, `npm run lint`, `npm test` (14 file, 151 test), `npm run build` sukses; server HTTP 3000 & HTTPS 3443 dijalankan ulang dengan build baru.
+
+- **Catatan:** Jika pengguna menyediakan file data kurasi/ekspor resmi (mis. mengganti `data/products.csv` atau menaruh `data/sephora_kaggle.csv`), importer dapat dijalankan untuk memasukkannya ke database.
