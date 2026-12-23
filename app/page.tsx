@@ -1,14 +1,20 @@
 import Link from "next/link";
+import { connection } from "next/server";
+import { formatIdr } from "@/lib/format";
+import { prisma } from "@/lib/prisma";
 import { HeroCarousel } from "./HeroCarousel";
 import { HomeActions } from "./HomeActions";
 import { ProductThumb } from "./ProductThumb";
 
-const featuredProducts = [
-  { brand: "Laneige", name: "Neo Cushion The Glow", imageFile: "gambar/laneige-neo-cushion-the-glow.jpg" },
-  { brand: "TIRTIR", name: "Mask Fit Red Cushion 18g", imageFile: "gambar/tirtir-mask-fit-red-cushion-18g.jpg" },
-  { brand: "Maybelline", name: "Superstay Vinyl Ink", imageFile: "gambar/maybelline-superstay-vinyl-ink.jpg" },
-  { brand: "Rose All Day", name: "Forever Dew Lip Tint", imageFile: "gambar/rose-all-day-forever-dew-lip-tint.jpg" },
-  { brand: "Espoir", name: "Be Velvet Cover Cushion", imageFile: "gambar/espoir-be-velvet-cover-cushion.jpg" },
+// Beranda membaca katalog (harga & shade) dari database per request.
+export const instant = false;
+
+const featuredProductNames = [
+  "Neo Cushion The Glow",
+  "Mask Fit Red Cushion 18g",
+  "Superstay Vinyl Ink",
+  "Forever Dew Lip Tint",
+  "Be Velvet Cover Cushion",
 ];
 
 const steps = [
@@ -30,7 +36,25 @@ const steps = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  await connection();
+  const featuredRows = await prisma.product.findMany({
+    where: { name: { in: featuredProductNames } },
+    include: {
+      shades: { orderBy: [{ priceIdr: "asc" }, { shadeName: "asc" }], select: { shadeName: true, priceIdr: true } },
+    },
+  });
+  const featuredProducts = featuredProductNames
+    .map((name) => featuredRows.find((row) => row.name === name))
+    .filter((row): row is (typeof featuredRows)[number] => row !== undefined)
+    .map((product) => ({
+      brand: product.brand,
+      name: product.name,
+      imageFile: product.imageFile,
+      priceFrom: product.shades[0]?.priceIdr ?? 0,
+      shadeNames: product.shades.map((shade) => shade.shadeName),
+    }));
+
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
       <HeroCarousel />
@@ -80,9 +104,14 @@ export default function HomePage() {
               Sekilas produk pilihan
             </h2>
           </div>
-          <Link href="/bundle" className="text-sm font-semibold text-accent underline underline-offset-4">
-            Lihat rekomendasi bundle
-          </Link>
+          <div className="flex flex-wrap gap-4 text-sm font-semibold text-accent">
+            <Link href="/katalog" className="underline underline-offset-4">
+              Lihat semua produk &amp; shade
+            </Link>
+            <Link href="/bundle" className="underline underline-offset-4">
+              Lihat rekomendasi bundle
+            </Link>
+          </div>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {featuredProducts.map((product) => (
@@ -95,6 +124,11 @@ export default function HomePage() {
               </div>
               <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-accent">{product.brand}</p>
               <p className="mt-0.5 text-sm font-semibold leading-snug">{product.name}</p>
+              <p className="mt-1 text-sm font-bold text-accent">{formatIdr(product.priceFrom)}</p>
+              <p className="mt-1 line-clamp-2 text-xs text-muted" title={product.shadeNames.join(", ")}>
+                Shade: {product.shadeNames.slice(0, 3).join(", ")}
+                {product.shadeNames.length > 3 ? ` +${product.shadeNames.length - 3} lainnya` : ""}
+              </p>
             </article>
           ))}
         </div>

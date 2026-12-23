@@ -346,3 +346,19 @@ Tanpa kredensial/rahasia.
   - **Uji lain:** `tsc --noEmit`, `npm run lint`, `npm run build` sukses; route `/gambar/laneige-neo-cushion-the-glow.jpg` mengembalikan placeholder SVG saat file belum ada dan `image/jpeg` saat file uji sementara ditaruh di `gambar/`; beranda menampilkan 5 gambar placeholder (naturalWidth 512); `/bundle` default menampilkan brand baru dari data 9 brand. Server HTTP 3000 & HTTPS 3443 dijalankan ulang.
 
 - **Catatan:** Harga promotional (`harga_promo`) dan kolom `catatan` dari data sumber tetap tersimpan di `data/makeup_9_brand.csv` tetapi belum dipakai sebagai harga promo terpisah di aplikasi (harga utama memakai `harga_normal`/estimasi). File JPG cukup diletakkan di folder root `gambar/` sesuai nama di kolom `file_gambar`; tidak perlu build ulang.
+
+---
+
+## Konversi CSV ke IDR + tampilkan harga & pilihan shade di web
+
+- **Tanggal:** 2026-12-23
+- **Fase:** 6 (data & UI)
+- **Isi prompt:** `Coba ubah mata uang csv ke IDR semua, lalu cantumkan harga dan pilihan shade (sesuai rekomendasi) pada web`
+
+- **Hasil:**
+  - `scripts/convert-makeup-csv.ts`: normalisasi sekarang mengonversi **semua** baris `data/makeup_9_brand.csv` ke `mata_uang=IDR` — `harga_normal` & `harga_promo` USD dikali `USD_TO_IDR_RATE` (16.000), baris tanpa harga diisi estimasi rata-rata kategori (Espoir Couture Lip Tint Velvet 185.000; Espoir Real Eye Palette 294.000; Maybelline Sunkisser 228.000; Rose All Day AiryFit Matte 319.000) dan catatan sumber ditambah keterangan estimasi. `data/products.csv` memakai harga IDR tersebut.
+  - DB di-seed ulang (`npm run db:seed`) sehingga semua `Shade.priceIdr` dan `SalesRecord` memakai nominal IDR hasil konversi (119 shade, 315 baris penjualan dummy).
+  - **Halaman baru `/katalog`** (`app/katalog/page.tsx`): 33 produk, harga IDR (atau rentang bila berbeda), daftar **Pilihan shade** tiap produk dengan swatch & stok habis dicoret, badge Hero product; tautan "Katalog" ditambahkan di navigasi header.
+  - **Beranda (`/`)**: kini dinamis membaca database untuk 5 produk pilihan — menampilkan harga (`priceFrom`) dan preview pilihan shade ("Shade: ... +N lainnya"), plus tautan "Lihat semua produk & shade" ke `/katalog`.
+  - **`/bundle`**: setiap kartu item utama/opsional menampilkan label **Shade rekomendasi** + harga, lalu daftar chip **Pilihan shade (n)** untuk produk tersebut dengan shade rekomendasi disorot (✓) dan shade stok habis dicoret.
+  - Test: `tsc --noEmit`, `npm run lint`, `npm test` (14 file, 153 test lulus), `npm run build` sukses; server HTTP 3000 & HTTPS 3443 dijalankan ulang. Verifikasi: semua baris CSV `mata_uang=IDR` tanpa harga kosong; `/katalog` memuat harga `Rp460.000` & shade `13C Cool Porcelain`; beranda memuat harga & "Shade:"; `/bundle` menampilkan "Shade rekomendasi" dan "Pilihan shade" (mis. profil cool/fair budget 1.500.000 menampilkan 2 shade pilihan).

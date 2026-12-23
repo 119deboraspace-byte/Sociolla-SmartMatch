@@ -161,32 +161,67 @@ function main() {
     trim: true,
   }) as SourceRow[];
 
-  // 1) Hitung rata-rata harga IDR per kategori untuk produk yang harganya kosong.
-  const knownByCategory = new Map<Category, number[]>();
-  for (const row of rows) {
+  // 1) Konversi SEMUA harga di sumber ke IDR (USD memakai USD_TO_IDR_RATE;
+  //    baris tanpa harga memakai estimasi rata-rata kategori dalam IDR).
+  const preliminary = rows.map((row) => {
     const category = mapCategory(row.kategori);
-    const price = Number((row.harga_normal || "").trim());
-    const isIdr = (row.mata_uang || "").trim().toUpperCase() === "IDR";
-    if (isIdr && Number.isFinite(price) && price > 0) {
-      const list = knownByCategory.get(category) ?? [];
-      list.push(price);
-      knownByCategory.set(category, list);
+    const currency = (row.mata_uang || "").trim().toUpperCase();
+    const normal = Number((row.harga_normal || "").trim());
+    const promo = Number((row.harga_promo || "").trim());
+    const toIdr = (value: number): number => (currency === "USD" ? Math.round(value * USD_RATE) : Math.round(value));
+    const idrNormal = Number.isFinite(normal) && normal > 0 ? toIdr(normal) : null;
+    const idrPromo = Number.isFinite(promo) && promo > 0 ? toIdr(promo) : null;
+    return { row, category, idrNormal, idrPromo };
+  });
+
+  const knownByCategory = new Map<Category, number[]>();
+  for (const item of preliminary) {
+    if (item.idrNormal !== null) {
+      const list = knownByCategory.get(item.category) ?? [];
+      list.push(item.idrNormal);
+      knownByCategory.set(item.category, list);
     }
   }
   const categoryAverage = new Map<Category, number>();
   for (const [category, list] of knownByCategory) {
-    categoryAverage.set(category, list.reduce((a, b) => a + b, 0) / list.length);
+    categoryAverage.set(
+      category,
+      Math.round(list.reduce((a, b) => a + b, 0) / list.length / 1000) * 1000,
+    );
   }
 
-  // 2) Tulis ulang data/makeup_9_brand.csv dengan kolom file_gambar sesuai aturan.
+  const estimatedPriceProducts: string[] = [];
   const sourceHeader = Object.keys(rows[0]);
-  const normalizedSource: SourceRow[] = rows.map((row) => ({
-    ...row,
-    file_gambar: `gambar/${slugify(`${row.brand} ${row.nama_produk}`)}.jpg`,
-  }));
+  const normalizedSource: SourceRow[] = preliminary.map(({ row, category, idrNormal, idrPromo }) => {
+    let hargaNormal = idrNormal;
+    let catatan = (row.catatan || "").trim();
+    if (hargaNormal === null) {
+      hargaNormal = idrPromo ?? categoryAverage.get(category) ?? 150000;
+      if (idrPromo === null) {
+        estimatedPriceProducts.push(`${row.brand} — ${row.nama_produk}`);
+        if (!/estimasi/i.test(catatan)) {
+          catatan = catatan
+            ? `${catatan}; Harga normal estimasi rata-rata kategori`
+            : "Harga normal estimasi rata-rata kategori";
+        }
+      }
+    }
+    return {
+      ...row,
+      harga_normal: String(hargaNormal),
+      harga_promo: idrPromo !== null ? String(idrPromo) : "",
+      mata_uang: "IDR",
+      catatan,
+      file_gambar: `gambar/${slugify(`${row.brand} ${row.nama_produk}`)}.jpg`,
+    };
+  });
+
+  // 2) Tulis ulang data/makeup_9_brand.csv: semua harga & mata_uang dalam IDR.
   const sourceCsv = [
     csvLine(sourceHeader),
-    ...normalizedSource.map((row) => csvLine(sourceHeader.map((key) => (row as unknown as Record<string, string>)[key] ?? ""))),
+    ...normalizedSource.map((row) =>
+      csvLine(sourceHeader.map((key) => (row as unknown as Record<string, string>)[key] ?? "")),
+    ),
   ].join("\n");
   writeFileSync(SOURCE_PATH, `${sourceCsv}\n`, "utf8");
 
@@ -222,27 +257,17 @@ function main() {
     "file_gambar",
   ];
   const outLines: string[] = [productHeader.join(",")];
-  const estimatedPriceProducts: string[] = [];
   let heroProducts = 0;
 
   for (const row of normalizedSource) {
     const brand = row.brand.trim();
     const productName = row.nama_produk.trim();
     const category = mapCategory(row.kategori);
-    const currency = (row.mata_uang || "").trim().toUpperCase();
     const normal = Number((row.harga_normal || "").trim());
-    const promo = Number((row.harga_promo || "").trim());
-
-    let priceIdr: number;
-    if (Number.isFinite(normal) && normal > 0) {
-      priceIdr = currency === "USD" ? Math.round(normal * USD_RATE) : Math.round(normal);
-    } else if (Number.isFinite(promo) && promo > 0) {
-      priceIdr = currency === "USD" ? Math.round(promo * USD_RATE) : Math.round(promo);
-    } else {
-      const fallback = categoryAverage.get(category) ?? 150000;
-      priceIdr = Math.round(fallback / 1000) * 1000;
-      estimatedPriceProducts.push(`${brand} — ${productName}`);
-    }
+    const priceIdr =
+      Number.isFinite(normal) && normal > 0
+        ? Math.round(normal)
+        : (categoryAverage.get(category) ?? 150000);
 
     const isHero = HERO_PRODUCTS.has(`${brand}||${productName}`);
     if (isHero) heroProducts += 1;
@@ -289,11 +314,11 @@ function main() {
 
   writeFileSync(OUTPUT_PATH, `${outLines.join("\n")}\n`, "utf8");
 
-  console.log(`Sumber dinormalisasi: ${normalizedSource.length} produk (data/makeup_9_brand.csv)`);
+  console.log(`Sumber dinormalisasi (semua IDR): ${normalizedSource.length} produk (data/makeup_9_brand.csv)`);
   console.log(`data/products.csv: ${outLines.length - 1} baris shade, ${heroProducts} produk hero`);
   console.log(`Kurs USD→IDR: ${USD_RATE}`);
   if (estimatedPriceProducts.length > 0) {
-    console.log("Harga kosong memakai estimasi rata-rata kategori:");
+    console.log("Harga kosong diisi estimasi rata-rata kategori (IDR):");
     for (const item of estimatedPriceProducts) console.log(`  - ${item}`);
   }
   void UNDERTONES;

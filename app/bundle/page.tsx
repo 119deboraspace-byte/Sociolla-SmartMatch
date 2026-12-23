@@ -83,14 +83,23 @@ function cartPayload(
   };
 }
 
+type ShadeOption = {
+  shadeId: string;
+  shadeName: string;
+  priceIdr: number;
+  stockQty: number;
+};
+
 function ItemCard({
   item,
   action,
   lowStockThreshold,
+  shadeOptions,
 }: {
   item: BundleItem;
   action?: ReactNode;
   lowStockThreshold: number;
+  shadeOptions?: ShadeOption[];
 }) {
   const lowStock = item.stockQty <= lowStockThreshold;
   return (
@@ -114,7 +123,8 @@ function ItemCard({
           </div>
           <h3 className="font-semibold leading-snug">{item.productName}</h3>
           <p className="text-sm text-muted">
-            {item.shadeName} · {CATEGORY_LABELS[item.category]}
+            <span className="font-medium text-foreground">Shade rekomendasi: {item.shadeName}</span> ·{" "}
+            {CATEGORY_LABELS[item.category]}
           </p>
         </div>
       </div>
@@ -126,6 +136,39 @@ function ItemCard({
       </div>
       {lowStock ? (
         <p className="mt-1 text-xs font-medium text-warning">Stok menipis</p>
+      ) : null}
+      {shadeOptions && shadeOptions.length > 1 ? (
+        <div className="mt-3">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+            Pilihan shade ({shadeOptions.length})
+          </p>
+          <div className="mt-1.5 flex flex-wrap gap-1">
+            {shadeOptions.map((option) => {
+              const selected = option.shadeId === item.shadeId;
+              const out = option.stockQty <= 0;
+              return (
+                <span
+                  key={option.shadeId}
+                  title={
+                    selected
+                      ? `Rekomendasi · ${formatIdr(option.priceIdr)}`
+                      : `${formatIdr(option.priceIdr)}${out ? " · stok habis" : ""}`
+                  }
+                  className={`rounded-full px-2 py-0.5 text-[11px] ${
+                    selected
+                      ? "bg-accent font-semibold text-accent-foreground"
+                      : out
+                        ? "border border-border text-muted line-through"
+                        : "border border-border bg-background text-muted"
+                  }`}
+                >
+                  {option.shadeName}
+                  {selected ? " ✓" : ""}
+                </span>
+              );
+            })}
+          </div>
+        </div>
       ) : null}
       <p className="mt-2 text-xs leading-relaxed text-muted">{item.reason}</p>
       {action ? <div className="mt-3">{action}</div> : null}
@@ -189,7 +232,15 @@ function AlternativeCard({
   );
 }
 
-function ResultView({ result, lowStockThreshold }: { result: BundleResult; lowStockThreshold: number }) {
+function ResultView({
+  result,
+  lowStockThreshold,
+  shadeOptionsByProduct,
+}: {
+  result: BundleResult;
+  lowStockThreshold: number;
+  shadeOptionsByProduct: ReadonlyMap<string, ShadeOption[]>;
+}) {
   if (result.status === "NO_CANDIDATES") {
     return (
       <div
@@ -263,7 +314,12 @@ function ResultView({ result, lowStockThreshold }: { result: BundleResult; lowSt
         </div>
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
           {result.items.map((item) => (
-            <ItemCard key={item.shadeId} item={item} lowStockThreshold={lowStockThreshold} />
+            <ItemCard
+              key={item.shadeId}
+              item={item}
+              lowStockThreshold={lowStockThreshold}
+              shadeOptions={shadeOptionsByProduct.get(item.productId)}
+            />
           ))}
         </div>
         <div className="mt-5 flex flex-wrap items-start justify-between gap-3 border-t border-border pt-4">
@@ -312,6 +368,7 @@ function ResultView({ result, lowStockThreshold }: { result: BundleResult; lowSt
                 key={item.shadeId}
                 item={item}
                 lowStockThreshold={lowStockThreshold}
+                shadeOptions={shadeOptionsByProduct.get(item.productId)}
                 action={
                   <AddToCartButton
                     payload={cartPayload(result, "MAIN", [item])}
@@ -502,6 +559,18 @@ export default async function BundlePage({ searchParams }: PageProps<"/bundle">)
   const rules = await getBundleRules();
   const result = buildBundle({ style, undertone, skintone, budgetIdr }, shades, rules);
 
+  const shadeOptionsByProduct = new Map<string, ShadeOption[]>();
+  for (const shade of shades) {
+    const options = shadeOptionsByProduct.get(shade.productId) ?? [];
+    options.push({
+      shadeId: shade.shadeId,
+      shadeName: shade.shadeName,
+      priceIdr: shade.priceIdr,
+      stockQty: shade.stockQty,
+    });
+    shadeOptionsByProduct.set(shade.productId, options);
+  }
+
   const approvedPromoRows = await prisma.promoBundle.findMany({
     where: { status: "APPROVED" },
     orderBy: [{ decidedAt: "desc" }, { createdAt: "desc" }],
@@ -617,7 +686,11 @@ export default async function BundlePage({ searchParams }: PageProps<"/bundle">)
       </form>
 
       <div className="mt-8">
-        <ResultView result={result} lowStockThreshold={rules.lowStockThreshold} />
+        <ResultView
+          result={result}
+          lowStockThreshold={rules.lowStockThreshold}
+          shadeOptionsByProduct={shadeOptionsByProduct}
+        />
       </div>
 
       {promoOffers.length > 0 ? <PromoSection promos={promoOffers} profile={result.input} /> : null}

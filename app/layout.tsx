@@ -33,6 +33,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link href="/#persetujuan" className="font-medium text-foreground/80 hover:text-accent">
                 Scan
               </Link>
+              <Link href="/katalog" className="font-medium text-foreground/80 hover:text-accent">
+                Katalog
+              </Link>
               <Link href="/bundle" className="font-medium text-foreground/80 hover:text-accent">
                 Bundle
               </Link>
