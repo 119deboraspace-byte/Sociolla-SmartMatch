@@ -95,6 +95,9 @@ model Product {
   sourceUrl String?
   /// Nama file gambar relatif, mis. "gambar/laneige-neo-cushion-the-glow.jpg"
   imageFile String?
+  /// Gambar hasil upload admin (disimpan di database agar persisten di serverless).
+  imageData     Bytes?
+  imageMimeType String?
   isDummy   Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

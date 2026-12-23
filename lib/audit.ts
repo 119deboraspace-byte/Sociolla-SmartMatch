@@ -1,9 +1,10 @@
 // Audit log append-only: hanya operasi CREATE (tidak ada update/delete).
 // Dipakai route admin untuk mencatat aktor, waktu, objek, nilai lama, nilai baru, alasan.
 
-import type { Prisma, PrismaClient } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
+import type { prisma as appPrisma } from "./prisma";
 
-type AuditDb = PrismaClient | Prisma.TransactionClient;
+type AuditDb = Prisma.TransactionClient | typeof appPrisma;
 
 export type AuditActor = { id: string; email: string; role: string };
 

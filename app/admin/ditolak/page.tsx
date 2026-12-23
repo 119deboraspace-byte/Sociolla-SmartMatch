@@ -23,10 +23,10 @@ export default function AdminDeniedPage() {
             Kembali ke beranda
           </Link>
           <Link
-            href="/admin/login"
+            href="/login"
             className="inline-flex h-10 items-center rounded-full border border-border bg-background px-5 text-sm font-semibold hover:border-foreground/40"
           >
-            Login admin
+            Ke Halaman Masuk
           </Link>
         </div>
       </div>

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { ProductThumb } from "@/app/ProductThumb";
 import type { BundleRules } from "@/lib/bundle-rules";
+import { ProductImageUploader } from "./ProductImageUploader";
 import {
   CATEGORIES,
   CATEGORY_LABELS,
@@ -37,6 +38,7 @@ export type ProductDto = {
   isHero: boolean;
   dupeGroup: string | null;
   imageFile: string | null;
+  imageVersion: number;
   shades: ShadeDto[];
 };
 
@@ -426,6 +428,7 @@ export function CatalogClient({ role, products, rules }: Props) {
                   <ProductThumb
                     productName={product.name}
                     imageFile={product.imageFile}
+                    imageVersion={product.imageVersion}
                     shadeHex={product.shades[0]?.hex}
                     size="md"
                   />
@@ -471,28 +474,33 @@ export function CatalogClient({ role, products, rules }: Props) {
               </div>
 
               {isMerchant && editingProductId === product.id ? (
-                <form
-                  onSubmit={(event) => submitEditProduct(event, product.id)}
-                  className="mt-4 space-y-3 rounded-xl border border-border bg-surface p-3"
-                >
-                  <ProductFields product={product} />
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="submit"
-                      disabled={busy}
-                      className="inline-flex h-9 items-center rounded-full bg-accent px-4 text-sm font-semibold text-accent-foreground hover:bg-accent-hover disabled:opacity-60"
-                    >
-                      Simpan Perubahan
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setEditingProductId(null)}
-                      className="inline-flex h-9 items-center rounded-full border border-border px-4 text-sm font-semibold hover:border-foreground/40"
-                    >
-                      Batal
-                    </button>
-                  </div>
-                </form>
+                <div className="mt-4 space-y-3 rounded-xl border border-border bg-surface p-3">
+                  <form onSubmit={(event) => submitEditProduct(event, product.id)} className="space-y-3">
+                    <ProductFields product={product} />
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="submit"
+                        disabled={busy}
+                        className="inline-flex h-9 items-center rounded-full bg-accent px-4 text-sm font-semibold text-accent-foreground hover:bg-accent-hover disabled:opacity-60"
+                      >
+                        Simpan Perubahan
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingProductId(null)}
+                        className="inline-flex h-9 items-center rounded-full border border-border px-4 text-sm font-semibold hover:border-foreground/40"
+                      >
+                        Batal
+                      </button>
+                    </div>
+                  </form>
+                  <ProductImageUploader
+                    productId={product.id}
+                    productName={product.name}
+                    imageFile={product.imageFile}
+                    imageVersion={product.imageVersion}
+                  />
+                </div>
               ) : null}
 
               {isMerchant && addingShadeFor === product.id ? (

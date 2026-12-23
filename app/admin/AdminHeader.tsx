@@ -37,7 +37,7 @@ export function AdminHeader() {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
     } finally {
-      router.push("/admin/login");
+      router.push("/login");
       router.refresh();
     }
   }
@@ -45,7 +45,7 @@ export function AdminHeader() {
   if (user === undefined) return null;
   if (!user) {
     return (
-      <Link href="/admin/login" className="font-medium text-accent underline underline-offset-2">
+      <Link href="/login" className="font-medium text-accent underline underline-offset-2">
         Masuk admin
       </Link>
     );

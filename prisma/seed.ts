@@ -19,6 +19,15 @@ function requireEnv(name: string): string {
   return value;
 }
 
+/** Email admin wajib berformat (name)@smartmatch.local. */
+function requireAdminEmail(name: string): string {
+  const value = requireEnv(name).trim().toLowerCase();
+  if (!/^[a-z0-9][a-z0-9._-]*@smartmatch\.local$/.test(value)) {
+    throw new Error(`Variabel ${name} harus berformat (name)@smartmatch.local, contoh: merchandiser@smartmatch.local.`);
+  }
+  return value;
+}
+
 async function seedAdmin(email: string, password: string, name: string, role: string) {
   const passwordHash = await bcrypt.hash(password, 12);
   const user = await prisma.user.upsert({
@@ -90,9 +99,9 @@ async function seedAnalyticsDummy() {
 }
 
 async function main() {
-  const merchandiserEmail = requireEnv("MERCHANDISER_EMAIL");
+  const merchandiserEmail = requireAdminEmail("MERCHANDISER_EMAIL");
   const merchandiserPassword = requireEnv("MERCHANDISER_PASSWORD");
-  const advisorEmail = requireEnv("BEAUTY_ADVISOR_EMAIL");
+  const advisorEmail = requireAdminEmail("BEAUTY_ADVISOR_EMAIL");
   const advisorPassword = requireEnv("BEAUTY_ADVISOR_PASSWORD");
 
   // 1. Produk dummy dari data/products.csv (impor idempoten)

@@ -413,3 +413,24 @@ Tanpa kredensial/rahasia.
   - `app/LanguageProvider.tsx`: hook `useLanguage` (localStorage `smartmatch:lang` + event) dan penerjemah DOM berbasis MutationObserver — teks asli Indonesia disimpan & dipulihkan saat kembali ke ID, konten baru hasil navigasi/dinamis otomatis diterjemahkan saat EN aktif; atribut `placeholder`/`aria-label`/`title`/`alt` ikut diterjemahkan; elemen `data-no-translate` dikecualikan.
   - `app/LanguageToggle.tsx`: tombol segmented **ID / EN** di pojok kanan atas sebelah tombol Daftar/Masuk.
   - **Uji:** `tsc --noEmit`, `npm run lint`, `npm test` (14 file, 153 test lulus), `npm run build` sukses (font Google terunduh saat build); server HTTP 3000 & HTTPS 3443 dijalankan ulang. Verifikasi browser (agent-browser, viewport 1440×900): header menampilkan wordmark Sociolla + "Smart-Match" pink Playfair, ornamen sparkle terlihat di sisi kiri/kanan, judul & deskripsi baru tampil; klik **EN** mengubah header ("Catalog", "Cart", "Log In", "Sign Up"), judul ("The right Make-Up, made for you."), deskripsi, langkah, katalog ("Prices & shade options from 9 brands"); klik **ID** mengembalikan seluruh teks ke Indonesia.
+---
+
+## Login terpadu customer/admin + upload gambar produk di katalog admin
+
+- **Tanggal:** 2026-12-24
+- **Fase:** 6 (auth & admin katalog)
+- **Isi prompt:** `Buat login user dan admin tidak pisah page. username admin selalu menggunakan (name)@smartmatch.local, jika inputan email nya pakai @smartmatch.local sistem otomatis membaca bahwa admin yang coba masuk dan jika password sesuai langsung arahkan ke halaman dashboard admin. Lalu pada dashboard admin, buat fitur dimana pada edit katalog admin bisa upload gambar produk`
+
+- **Hasil:**
+  - `lib/auth-validation.ts`: tambah `ADMIN_EMAIL_DOMAIN` / `isAdminEmail`; registrasi dengan email `@smartmatch.local` ditolak.
+  - `app/api/auth/login/route.ts`: login terpadu — email `@smartmatch.local` otomatis jalur admin (verifikasi password + role admin, set cookie, audit LOGIN, respons `redirectTo: "/admin/dashboard"`); email lain jalur customer (`redirectTo: null`).
+  - `app/login/LoginForm.tsx` & `app/login/page.tsx`: teks diperbarui untuk login terpadu; setelah sukses mengikuti `redirectTo` dari API (admin → dashboard) atau `next` untuk customer.
+  - `/admin/login` (`app/admin/login/page.tsx`) kini redirect ke `/login`; `AdminLoginForm.tsx` dihapus. `lib/admin-guard.ts`, `app/admin/AdminHeader.tsx`, `app/admin/ditolak/page.tsx` diarahkan ke `/login`. `HeaderUser` menampilkan tautan **Dashboard Admin** untuk user ber-role admin.
+  - `prisma/seed.ts`: validasi email admin wajib `(name)@smartmatch.local`.
+  - `prisma/schema.prisma`: `Product.imageData Bytes?` & `Product.imageMimeType String?`; `lib/prisma.ts` memakai `omit: { product: { imageData: true } }` secara global (bytes hanya diambil eksplisit di route gambar/upload).
+  - `lib/product-image-upload.ts`: helper slug nama file `gambar/<merek>-<nama-produk>.jpg`, batas 3 MB, tipe JPG/PNG/WebP.
+  - API baru `POST/DELETE /api/admin/products/[id]/image`: upload gambar multipart (khusus Merchandiser, validasi MIME + signature file, simpan `imageFile`, `imageData`, `imageMimeType`, audit log); DELETE menghapus gambar upload.
+  - `app/gambar/[filename]/route.ts`: urutan penyajian — gambar upload dari DB (`no-store`) → file di folder `gambar/` → placeholder SVG.
+  - `app/ProductThumb.tsx`: prop `imageVersion` untuk cache-busting gambar setelah upload; `app/admin/(protected)/catalog/ProductImageUploader.tsx` + integrasi di panel **Edit Produk** (`CatalogClient`) dengan preview, tombol upload/ganti, pesan sukses/error, `router.refresh()`.
+  - DB Neon di-push untuk kolom baru (`prisma db push`); test: `tests/auth-validation.test.ts` (domain admin & penolakan register) + `tests/product-image.test.ts` (nama file & validasi tipe/ukuran).
+  - **Uji:** `tsc --noEmit`, `npm run lint`, `npm test` (15 file, 157 test lulus), `npm run build` sukses. Integrasi runtime (Neon): login admin via `/api/auth/login` 200 + redirect `/admin/dashboard` + cookie; login advisor → dashboard; password salah 401; login customer 200 redirectTo null; register `@smartmatch.local` 400; `/admin/login` redirect `/login`; upload gambar: guest 401, advisor 403, tipe salah 400, merchandiser 200 (nama file sesuai aturan), tersimpan di DB, disajikan `/gambar` sebagai `image/jpeg`, audit log tercatat; data uji dibersihkan. Browser: login `merchandiser@smartmatch.local` di `/login` → otomatis masuk `/admin/dashboard`.

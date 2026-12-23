@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { prisma } from "@/lib/prisma";
 
 const IMAGE_TYPES: Record<string, string> = {
   ".jpg": "image/jpeg",
@@ -55,6 +56,26 @@ export async function GET(_request: Request, ctx: { params: Promise<{ filename: 
   const ext = decoded.slice(decoded.lastIndexOf(".")).toLowerCase();
   const contentType = IMAGE_TYPES[ext] ?? "application/octet-stream";
 
+  // 1) Gambar hasil upload admin (disimpan di database; persisten di serverless).
+  try {
+    const product = await prisma.product.findFirst({
+      where: { imageFile: `gambar/${decoded}`, imageData: { not: null } },
+      select: { imageData: true, imageMimeType: true },
+    });
+    if (product?.imageData) {
+      return new Response(new Uint8Array(product.imageData), {
+        status: 200,
+        headers: {
+          "Content-Type": product.imageMimeType ?? "image/jpeg",
+          "Cache-Control": "no-store",
+        },
+      });
+    }
+  } catch {
+    // abaikan error DB, coba file lokal di folder gambar/
+  }
+
+  // 2) File gambar yang diletakkan pengguna di folder root gambar/.
   try {
     const buffer = await readFile(join(process.cwd(), "gambar", decoded));
     return new Response(new Uint8Array(buffer), {
@@ -65,6 +86,7 @@ export async function GET(_request: Request, ctx: { params: Promise<{ filename: 
       },
     });
   } catch {
+    // 3) Placeholder bila file belum ada.
     return new Response(placeholderSvg(), {
       status: 200,
       headers: {

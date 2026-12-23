@@ -6,6 +6,7 @@ import {
   verifySessionToken,
 } from "@/lib/auth-token";
 import {
+  isAdminEmail,
   normalizeEmail,
   sanitizeNextPath,
   validateLoginPayload,
@@ -85,6 +86,20 @@ describe("validasi register & login", () => {
       validateRegisterPayload({ name: "Siti", email: "a@b.co", password: "x".repeat(AUTH_CONFIG.passwordMaxLength + 1) })
         .ok,
     ).toBe(false);
+  });
+
+  it("mengenali domain admin @smartmatch.local dan menolak pendaftaran domain tersebut", () => {
+    expect(isAdminEmail("Merchandiser@SmartMatch.local")).toBe(true);
+    expect(isAdminEmail("merchandiser@smartmatch.local ")).toBe(true);
+    expect(isAdminEmail("customer@example.com")).toBe(false);
+    expect(isAdminEmail("admin@smartmatch.local.evil.com")).toBe(false);
+    const result = validateRegisterPayload({
+      name: "Admin Palsu",
+      email: "admin@smartmatch.local",
+      password: "rahasia123",
+    });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toMatch(/admin/i);
   });
 
   it("validasi login memberi pesan generik untuk input kosong", () => {

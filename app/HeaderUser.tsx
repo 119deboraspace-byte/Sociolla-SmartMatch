@@ -42,11 +42,20 @@ export function HeaderUser() {
   if (user === undefined) return null;
 
   if (user) {
+    const isAdmin = user.role === "BEAUTY_ADVISOR" || user.role === "MERCHANDISER";
     return (
       <span className="flex items-center gap-2">
         <span className="hidden max-w-32 truncate text-muted md:inline" title={user.email}>
           Hai, {user.name}
         </span>
+        {isAdmin ? (
+          <Link
+            href="/admin/dashboard"
+            className="rounded-full border border-accent/40 bg-accent-soft px-3 py-1 text-xs font-semibold text-accent hover:bg-accent hover:text-accent-foreground"
+          >
+            Dashboard Admin
+          </Link>
+        ) : null}
         <button
           type="button"
           onClick={() => void logout()}

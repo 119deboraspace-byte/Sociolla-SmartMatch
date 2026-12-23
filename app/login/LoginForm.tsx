@@ -26,13 +26,18 @@ export function LoginForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
-      const data = (await response.json().catch(() => null)) as { error?: string } | null;
+      const data = (await response.json().catch(() => null)) as {
+        error?: string;
+        redirectTo?: string | null;
+      } | null;
       if (!response.ok) {
         setError(data?.error ?? "Gagal masuk. Coba lagi.");
         setSubmitting(false);
         return;
       }
-      window.location.assign(nextPath);
+      const redirectTo =
+        typeof data?.redirectTo === "string" && data.redirectTo.startsWith("/") ? data.redirectTo : nextPath;
+      window.location.assign(redirectTo);
     } catch {
       setError("Tidak dapat terhubung ke server. Coba lagi.");
       setSubmitting(false);
@@ -41,9 +46,10 @@ export function LoginForm() {
 
   return (
     <form onSubmit={(event) => void handleSubmit(event)} className="max-w-md rounded-2xl border border-border p-5 sm:p-6">
-      <h2 className="text-lg font-semibold">Masuk sebagai customer</h2>
+      <h2 className="text-lg font-semibold">Masuk ke akun Anda</h2>
       <p className="mt-1 text-sm text-muted">
-        Gunakan email dan password akun Anda. Setelah masuk Anda dapat menambah bundle ke keranjang.
+        Gunakan email dan password akun customer Anda. Khusus admin, gunakan email berakhiran{" "}
+        <code>@smartmatch.local</code> — sistem otomatis mengenali akun admin dan mengarahkan ke dashboard admin.
       </p>
 
       <div className="mt-4 space-y-4">
@@ -94,7 +100,8 @@ export function LoginForm() {
         </Link>
       </p>
       <p className="mt-2 text-xs text-muted">
-        Akun admin tidak dapat masuk di halaman ini; admin memakai halaman login admin terpisah.
+        Akun admin selalu menggunakan format <code>(name)@smartmatch.local</code> (contoh:{" "}
+        <code>merchandiser@smartmatch.local</code>) dan langsung diarahkan ke dashboard admin setelah berhasil masuk.
       </p>
     </form>
   );

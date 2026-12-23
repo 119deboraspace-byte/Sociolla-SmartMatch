@@ -15,6 +15,7 @@ const SIZE_CLASS: Record<Size, string> = {
 export function ProductThumb({
   productName,
   imageFile,
+  imageVersion,
   shadeHex,
   size = "md",
   className = "",
@@ -22,6 +23,8 @@ export function ProductThumb({
 }: {
   productName: string;
   imageFile?: string | null;
+  /** Versi/cache-buster (mis. updatedAt) agar gambar hasil upload langsung berubah */
+  imageVersion?: string | number;
   shadeHex?: string;
   size?: Size;
   className?: string;
@@ -30,7 +33,11 @@ export function ProductThumb({
 }) {
   const dimension = fill ? "h-full w-full" : SIZE_CLASS[size];
   const shape = fill ? "rounded-xl border-0" : "rounded-2xl border border-border";
-  const src = imageFile ? `/${imageFile.replace(/^\/+/, "")}` : null;
+  const baseSrc = imageFile ? `/${imageFile.replace(/^\/+/, "")}` : null;
+  const src =
+    baseSrc && imageVersion !== undefined
+      ? `${baseSrc}?v=${encodeURIComponent(String(imageVersion))}`
+      : baseSrc;
 
   if (src) {
     return (

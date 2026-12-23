@@ -13,7 +13,7 @@ export async function requireAdminPage(
 ): Promise<PublicUser> {
   const user = await getCurrentUser();
   if (!user) {
-    redirect(`/admin/login?next=${encodeURIComponent(nextPath)}`);
+    redirect(`/login?next=${encodeURIComponent(nextPath)}`);
   }
   if (!canAccessAdmin(user.role)) {
     redirect("/admin/ditolak");

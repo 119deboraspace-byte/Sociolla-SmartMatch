@@ -6,6 +6,13 @@ export type AuthValidationResult<T> = { ok: true; data: T } | { ok: false; error
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** Domain email khusus akun admin (name@smartmatch.local). */
+export const ADMIN_EMAIL_DOMAIN = "@smartmatch.local";
+
+export function isAdminEmail(email: string): boolean {
+  return normalizeEmail(email).endsWith(ADMIN_EMAIL_DOMAIN);
+}
+
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value !== null && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -36,6 +43,9 @@ export function validateRegisterPayload(value: unknown): AuthValidationResult<Re
   const email = normalizeEmail(record.email);
   if (email.length > AUTH_CONFIG.emailMaxLength || !EMAIL_PATTERN.test(email)) {
     return { ok: false, error: "Format email tidak valid." };
+  }
+  if (isAdminEmail(email)) {
+    return { ok: false, error: "Domain @smartmatch.local khusus akun admin dan tidak dapat didaftarkan." };
   }
 
   if (typeof record.password !== "string") return { ok: false, error: "Password wajib diisi." };
