@@ -34,7 +34,9 @@ Perintah lain:
 npm test               # unit test (Vitest)
 npm run lint           # ESLint
 npm run build          # build produksi
-npm run start          # jalankan hasil build
+npm run start          # jalankan hasil build (http://localhost:3000)
+npm run start:https    # preview HTTPS lokal (self-signed) untuk akses kamera, default https://localhost:3443
+npm run cert:https     # buat ulang sertifikat self-signed lokal di .cert/ (opsional: -- --force)
 npm run import:products # impor ulang data/products.csv (aman diulang)
 npm run generate:undertone # buat ulang CSV dummy latih/uji undertone (deterministik)
 ```
@@ -107,3 +109,8 @@ npm run generate:undertone # buat ulang CSV dummy latih/uji undertone (determini
 ## Akses halaman
 - Customer: `/`, `/scan`, `/result`, `/style`, `/bundle`, `/cart`, `/login`, `/register`.
 - Admin (login `/admin/login`): `/admin/dashboard`, `/admin/reviews`, `/admin/catalog`, `/admin/promo`, `/admin/eval`, `/admin/audit`.
+
+## Akses kamera & preview HTTPS
+- Browser hanya mengizinkan kamera (`getUserMedia`) di **secure context**: `http://localhost:3000` atau halaman **HTTPS**. Membuka `http://<IP-LAN>:3000` dari perangkat lain akan memblokir kamera (aplikasi menampilkan petunjuk untuk membuka versi HTTPS atau localhost).
+- Untuk menguji kamera dari perangkat lain satu jaringan, jalankan `npm run build` lalu `npm run start:https` (default port 3443). Sertifikat self-signed lokal dibuat otomatis di `.cert/` (diabaikan git, mencakup `localhost`, `127.0.0.1`, dan IP LAN mesin). Buka `https://<IP-LAN>:3443` lalu terima peringatan sertifikat di browser ("Lanjutkan ke situs"). Setelah itu izinkan kamera saat browser meminta.
+- Di halaman `/scan` mode Kamera: tombol **Nyalakan Kamera** mencoba constraint ideal (kamera depan, 1280×720) lalu otomatis mencoba ulang dengan `{ video: true }` bila perangkat menolak constraint; pesan kesalahan dibedakan untuk izin ditolak, bukan secure context, kamera tidak ditemukan, kamera dipakai aplikasi lain, dan constraint tidak didukung.

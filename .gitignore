@@ -50,6 +50,9 @@ prisma/*.db-shm
 # aturan bundle hasil edit admin (state lokal, fallback ke default BUNDLE_CONFIG)
 /data/bundle-rules.json
 
+# sertifikat HTTPS lokal (self-signed, hanya untuk preview kamera)
+/.cert/
+
 # file foto uji (privasi)
 *.test-photo.*
 /fixtures/photos/

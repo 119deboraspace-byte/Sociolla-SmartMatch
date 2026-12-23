@@ -6,6 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "cert:https": "node scripts/generate-cert.mjs",
+    "start:https": "node scripts/generate-cert.mjs && node scripts/start-https.mjs",
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",

@@ -221,3 +221,22 @@ Tanpa kredensial/rahasia.
   3. Satu asersi test awal memakai budget 400.000 padahal total promo 430.000 → nilai uji diperbaiki menjadi 450.000 (perilaku kode benar).
   4. Teks tombol diskon di HTML terpecah oleh komentar React sehingga cek string `"Promo −15%"` gagal → skrip uji memeriksa `"15%"` terpisah; tampilan UI sudah benar.
   5. Interpretasi yang didokumentasikan: (a) segmentasi promo memakai undertone+skintone dari `ScanSession` karena `ScanSession` tidak menyimpan gaya; gaya ditentukan dari tag gaya shade slow-moving saat menyusun bundle promo; (b) slow-moving memakai rumus sell-through = terjual 30 hari ÷ (terjual + stok); (c) persetujuan analitik disimpan sebagai baris `Consent` baru setiap perubahan status, status terbaru per guestKey/userId yang dipakai, pencabutan mengisi `revokedAt`; (d) harga promo diterapkan di keranjang hanya untuk PromoBundle berstatus APPROVED dan item harus sama persis dengan config; (e) importer `data/sephora_kaggle.csv` tidak dibuat karena berkas tidak tersedia (sesuai sifat kondisional spesifikasi).
+
+---
+
+## Perbaikan — Akses kamera & hapus teks "bukan situs resmi"
+
+- **Tanggal:** 2026-12-23
+- **Fase:** 6 (perbaikan)
+- **Isi prompt:** `Kamera tidak bisa diakses, buat kamera bisa diakses. Hapus tulisan bukan situs resmi.`
+
+- **Hasil:**
+  - `app/layout.tsx`: badge header "Proyek akademik · bukan Sephora resmi" dihapus; kalimat "Tidak berafiliasi dengan Sephora." di metadata description dihapus.
+  - `app/scan/ScanClient.tsx`: 
+    - Deteksi secure context: bila `window.isSecureContext` false (mis. `http://<IP-LAN>:3000`), tampil pesan jelas bahwa kamera butuh HTTPS/localhost beserta tautan `https://<host>:3443/scan?mode=camera`.
+    - `getUserMedia` mencoba constraint `{ facingMode: { ideal: "user" }, width: { ideal: 1280 }, height: { ideal: 720 } }` lalu otomatis fallback ke `{ video: true }` bila `OverconstrainedError`/`ConstraintNotSatisfiedError`/`TypeError`.
+    - Pesan error dibedakan untuk izin ditolak (`NotAllowedError`), halaman tidak aman (`SecurityError`), kamera tidak ditemukan (`NotFoundError`), kamera dipakai aplikasi lain (`NotReadableError`), constraint tidak didukung, dan `AbortError`; `<video>` diberi atribut `autoPlay`.
+  - `scripts/generate-cert.mjs` + `scripts/start-https.mjs` + `package.json` (`cert:https`, `start:https`): server preview HTTPS lokal self-signed di port 3443 (SAN `localhost`, `127.0.0.1`, IP LAN) di atas build produksi; sertifikat di `.cert/` (ditambahkan ke `.gitignore`). Memungkinkan kamera diakses dari perangkat lain satu jaringan lewat `https://<IP-LAN>:3443` setelah menerima peringatan sertifikat.
+  - README & AGENTS: dokumentasi `npm run start:https` / `cert:https` dan penjelasan secure context kamera.
+  - **Uji:** `tsc --noEmit`, `npm run lint`, `npm test` (14 file, 151 test), `npm run build` sukses. Server HTTPS `https://localhost:3443` & HTTP `http://localhost:3000` merespons 200; teks "bukan Sephora resmi"/"Tidak berafiliasi" tidak ada lagi di HTML. Uji browser (agent-browser dengan fake media device `--use-fake-device-for-media-stream,--use-fake-ui-for-media-stream`): buka `https://localhost:3443/` (`isSecureContext=true`) → consent → mode Kamera → **Nyalakan Kamera** → video aktif (readyState 4, 1280×720, stream terpasang, tidak paused) → **Ambil Foto & Analisis** menjalankan quality gate MediaPipe (gambar uji tanpa wajah → pesan "Wajah tidak terdeteksi").
+- **Perbaikan:** kamera sebelumnya gagal pada akses via `http://<IP-LAN>:3000` karena browser memblokir `getUserMedia` di non-secure context; disediakan jalur HTTPS lokal + diagnostik/fallback yang lebih jelas.

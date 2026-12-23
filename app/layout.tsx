@@ -6,7 +6,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Smart-Match — Proyek Akademik",
   description:
-    "Prototipe akademik rekomendasi makeup berbasis analisis wajah di browser. Tidak berafiliasi dengan Sephora.",
+    "Prototipe akademik rekomendasi makeup berbasis analisis wajah di browser.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -30,9 +30,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 Keranjang
               </Link>
               <HeaderUser />
-              <span className="hidden rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-muted lg:inline">
-                Proyek akademik · bukan Sephora resmi
-              </span>
             </nav>
           </div>
         </header>

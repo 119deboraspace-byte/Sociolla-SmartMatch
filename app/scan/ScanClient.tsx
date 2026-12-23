@@ -262,29 +262,80 @@ export function ScanClient() {
 
   async function startCamera() {
     setCameraError(null);
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setCameraError("Browser tidak mendukung akses kamera. Gunakan unggah foto atau preset sample.");
+    if (typeof window !== "undefined" && !window.isSecureContext) {
+      const httpsPage = `https://${window.location.hostname}:3443/scan?mode=camera`;
+      setCameraError(
+        `Kamera browser hanya dapat diakses lewat HTTPS atau http://localhost. Halaman ini dibuka lewat ${window.location.protocol}//${window.location.hostname}. Buka versi HTTPS (${httpsPage}) lalu terima peringatan sertifikat, atau gunakan http://localhost:3000. Sementara itu Anda tetap bisa memakai unggah foto atau preset sample.`,
+      );
+      return;
+    }
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
+      setCameraError(
+        "Browser ini tidak menyediakan akses kamera (getUserMedia). Gunakan browser terbaru, atau unggah foto / preset sample.",
+      );
       return;
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: { ideal: 960 }, height: { ideal: 720 } },
-        audio: false,
-      });
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "user" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false,
+        });
+      } catch (firstError) {
+        const firstName = firstError instanceof DOMException ? firstError.name : "";
+        if (
+          firstName === "OverconstrainedError" ||
+          firstName === "ConstraintNotSatisfiedError" ||
+          firstName === "TypeError"
+        ) {
+          // Coba ulang dengan constraint paling sederhana agar kamera tetap bisa dipakai.
+          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        } else {
+          throw firstError;
+        }
+      }
       streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play().catch(() => undefined);
+      const video = videoRef.current;
+      if (video) {
+        video.srcObject = stream;
+        try {
+          await video.play();
+        } catch {
+          // Atribut autoPlay akan mencoba lagi setelah elemen terlihat.
+        }
       }
       setCameraOn(true);
     } catch (err) {
-      const name = err instanceof DOMException ? err.name : "";
-      if (name === "NotAllowedError" || name === "SecurityError") {
-        setCameraError("Izin kamera ditolak. Izinkan akses kamera di browser, atau gunakan unggah foto / preset sample.");
-      } else if (name === "NotFoundError" || name === "OverconstrainedError") {
-        setCameraError("Kamera tidak ditemukan. Gunakan unggah foto atau preset sample.");
+      const rawName =
+        err instanceof DOMException ? err.name : err instanceof Error ? err.name : "";
+      const name = rawName || "";
+      if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+        setCameraError(
+          "Izin kamera ditolak. Klik ikon kamera/kunci di bilah alamat browser, pilih Izinkan untuk kamera, lalu muat ulang halaman atau tekan Nyalakan Kamera lagi.",
+        );
+      } else if (name === "SecurityError") {
+        setCameraError(
+          "Akses kamera diblokir karena halaman tidak dianggap aman. Gunakan HTTPS atau http://localhost:3000.",
+        );
+      } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+        setCameraError(
+          "Kamera tidak ditemukan di perangkat ini. Pastikan kamera terpasang/aktif, lalu coba lagi — atau gunakan unggah foto / preset sample.",
+        );
+      } else if (name === "NotReadableError" || name === "TrackStartError") {
+        setCameraError(
+          "Kamera sedang dipakai aplikasi lain atau tidak dapat dibaca. Tutup aplikasi lain yang memakai kamera, lalu coba lagi.",
+        );
+      } else if (name === "OverconstrainedError" || name === "ConstraintNotSatisfiedError") {
+        setCameraError(
+          "Kamera tidak mendukung pengaturan yang diminta. Coba lagi atau gunakan unggah foto / preset sample.",
+        );
+      } else if (name === "AbortError") {
+        setCameraError("Akses kamera dibatalkan. Coba nyalakan kamera lagi.");
       } else {
-        setCameraError("Kamera tidak dapat diakses. Gunakan unggah foto atau preset sample.");
+        setCameraError(
+          `Kamera tidak dapat diakses${name ? ` (${name})` : ""}. Coba lagi, atau gunakan unggah foto / preset sample.`,
+        );
       }
     }
   }
@@ -420,6 +471,7 @@ export function ScanClient() {
               ) : (
                 <video
                   ref={videoRef}
+                  autoPlay
                   muted
                   playsInline
                   aria-label="Pratinjau kamera langsung"
