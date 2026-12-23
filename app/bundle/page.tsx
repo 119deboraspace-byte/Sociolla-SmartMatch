@@ -1,4 +1,6 @@
 import { connection } from "next/server";
+import type { ReactNode } from "react";
+import { AddToCartButton } from "@/app/AddToCartButton";
 import {
   buildBundle,
   type BundleAlternative,
@@ -6,6 +8,9 @@ import {
   type BundleResult,
   type BundleShade,
 } from "@/lib/bundle-engine";
+import type { CartAddPayload } from "@/lib/cart-payload";
+import { PendingCartAutoAdd } from "./PendingCartAutoAdd";
+import { SaveLookButton } from "./SaveLookButton";
 import {
   CATEGORY_LABELS,
   LOW_STOCK_THRESHOLD,
@@ -57,7 +62,25 @@ function badgeClass(badge: string): string {
   }
 }
 
-function ItemCard({ item }: { item: BundleItem }) {
+function cartPayload(
+  result: BundleResult,
+  mode: "MAIN" | "SAVER" | "UPGRADE",
+  items: BundleItem[],
+): CartAddPayload {
+  return {
+    style: result.input.style,
+    budgetIdr: result.input.budgetIdr,
+    mode,
+    items: items.map((item) => ({
+      shadeId: item.shadeId,
+      role: item.role,
+      optional: item.optional,
+      reason: item.reason,
+    })),
+  };
+}
+
+function ItemCard({ item, action }: { item: BundleItem; action?: ReactNode }) {
   const lowStock = item.stockQty <= LOW_STOCK_THRESHOLD;
   return (
     <article className="flex h-full flex-col rounded-2xl border border-border bg-background p-4">
@@ -92,11 +115,18 @@ function ItemCard({ item }: { item: BundleItem }) {
         <p className="mt-1 text-xs font-medium text-warning">Stok menipis</p>
       ) : null}
       <p className="mt-2 text-xs leading-relaxed text-muted">{item.reason}</p>
+      {action ? <div className="mt-3">{action}</div> : null}
     </article>
   );
 }
 
-function AlternativeCard({ alternative }: { alternative: BundleAlternative }) {
+function AlternativeCard({
+  alternative,
+  action,
+}: {
+  alternative: BundleAlternative;
+  action?: ReactNode;
+}) {
   const isUpgrade = alternative.mode === "UPGRADE";
   return (
     <article
@@ -139,6 +169,7 @@ function AlternativeCard({ alternative }: { alternative: BundleAlternative }) {
           </li>
         ))}
       </ul>
+      {action ? <div className="mt-4">{action}</div> : null}
     </article>
   );
 }
@@ -220,7 +251,34 @@ function ResultView({ result }: { result: BundleResult }) {
             <ItemCard key={item.shadeId} item={item} />
           ))}
         </div>
+        <div className="mt-5 flex flex-wrap items-start justify-between gap-3 border-t border-border pt-4">
+          <p className="max-w-md text-xs text-muted">
+            Tambahkan bundle utama ke keranjang. Guest akan diarahkan ke halaman masuk/daftar lalu otomatis
+            kembali ke bundle ini dan item langsung masuk keranjang.
+          </p>
+          <AddToCartButton
+            payload={cartPayload(result, "MAIN", result.items)}
+            label="Add to Cart — Bundle Utama"
+          />
+        </div>
       </section>
+
+      <SaveLookButton
+        look={{
+          styleLabel: STYLE_LABELS[result.input.style],
+          profileLabel: `${UNDERTONE_LABELS[result.input.undertone]} · ${SKINTONE_LABELS[result.input.skintone]}`,
+          budgetLabel:
+            result.input.budgetIdr === null ? "Tanpa budget" : `Budget ${formatIdr(result.input.budgetIdr)}`,
+          totalIdr: result.totalIdr,
+          items: result.items.map((item) => ({
+            brand: item.brand,
+            productName: item.productName,
+            shadeName: item.shadeName,
+            hex: item.hex,
+            priceIdr: item.priceIdr,
+          })),
+        }}
+      />
 
       {result.optionals.length > 0 ? (
         <section aria-labelledby="optional-heading">
@@ -235,7 +293,17 @@ function ResultView({ result }: { result: BundleResult }) {
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {result.optionals.map((item) => (
-              <ItemCard key={item.shadeId} item={item} />
+              <ItemCard
+                key={item.shadeId}
+                item={item}
+                action={
+                  <AddToCartButton
+                    payload={cartPayload(result, "MAIN", [item])}
+                    label="Tambah Opsional ke Keranjang"
+                    variant="outline"
+                  />
+                }
+              />
             ))}
           </div>
         </section>
@@ -247,8 +315,30 @@ function ResultView({ result }: { result: BundleResult }) {
             Opsi Swap
           </h2>
           <div className="grid gap-4 lg:grid-cols-2">
-            {result.saver ? <AlternativeCard alternative={result.saver} /> : null}
-            {result.upgrade ? <AlternativeCard alternative={result.upgrade} /> : null}
+            {result.saver ? (
+              <AlternativeCard
+                alternative={result.saver}
+                action={
+                  <AddToCartButton
+                    payload={cartPayload(result, "SAVER", result.saver.items)}
+                    label="Add to Cart — Lebih Hemat"
+                    variant="outline"
+                  />
+                }
+              />
+            ) : null}
+            {result.upgrade ? (
+              <AlternativeCard
+                alternative={result.upgrade}
+                action={
+                  <AddToCartButton
+                    payload={cartPayload(result, "UPGRADE", result.upgrade.items)}
+                    label="Add to Cart — Naik Kelas"
+                    variant="outline"
+                  />
+                }
+              />
+            ) : null}
           </div>
         </section>
       ) : null}
@@ -309,6 +399,10 @@ export default async function BundlePage({ searchParams }: PageProps<"/bundle">)
           budget, plus opsi Lebih Hemat dan Naik Kelas.
         </p>
       </header>
+
+      <div className="mt-6">
+        <PendingCartAutoAdd />
+      </div>
 
       <form
         action="/bundle"

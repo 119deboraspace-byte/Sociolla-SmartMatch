@@ -44,8 +44,14 @@ npm test                 # vitest run
 - `public/data/undertone_{train,test}.csv` — data latih/uji dummy classifier undertone (`scripts/generate-undertone-data.ts`)
 - `app/api/consent`, `app/api/scan`, `app/api/scan/[id]/corrections` — API consent, simpan hasil scan, koreksi manual
 - `app/scan`, `app/result`, `app/style` — UI scan, hasil & koreksi, pilih gaya & budget
+- `lib/auth-token.ts`, `lib/auth-validation.ts`, `lib/password.ts`, `lib/auth.ts`, `lib/roles.ts` — token sesi HMAC, validasi auth, bcrypt, session cookie, RBAC
+- `app/api/auth/{register,login,logout,me}` — API membership customer (cookie httpOnly `sm_session`)
+- `lib/cart-payload.ts`, `lib/cart-service.ts`, `lib/cart-storage.ts`, `lib/use-location-search.ts` — validasi & layanan keranjang, aksi Add to Cart guest tertunda, hook query string
+- `app/api/cart`, `app/api/cart/items`, `app/api/cart/items/[id]` — API keranjang (GET/POST/PATCH/DELETE)
+- `app/login`, `app/register`, `app/cart`, `app/HeaderUser.tsx`, `app/AddToCartButton.tsx` — UI login/register, keranjang, status login header, tombol Add to Cart
+- `app/bundle/PendingCartAutoAdd.tsx`, `app/bundle/SaveLookButton.tsx` — auto-add setelah login & simpan look di localStorage
 - `lib/format.ts` — helper format Rupiah/persen
-- `app/bundle/page.tsx` — UI Smart Budget Bundle (profil dari scan atau manual)
+- `app/bundle/page.tsx` — UI Smart Budget Bundle (profil dari scan atau manual, Add to Cart, simpan look)
 
 ## Aturan kerja (wajib)
 1. Kerjakan per fase sesuai `SPEC.md`. Setelah tiap fase: jalankan build dan test, catat di `PROMPTS.md`, commit dengan format `feat(fase-N): ringkasan` / `fix(fase-N): ringkasan`, lalu **berhenti dan tunggu "lanjut"**. Jangan `git push`, `git reset --hard`, atau mengubah riwayat.

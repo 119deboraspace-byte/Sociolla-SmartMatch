@@ -99,6 +99,34 @@ export const FACE_CONFIG = {
   },
 } as const;
 
+/** Aturan autentikasi email + password (bcrypt + session cookie httpOnly). */
+export const AUTH_CONFIG = {
+  sessionCookieName: "sm_session",
+  /** AUTH_SECRET minimal sekian karakter (HMAC-SHA256). */
+  minSecretLength: 32,
+  /** Lama sesi default (jam) bila SESSION_TTL_HOURS tidak diisi. */
+  defaultSessionTtlHours: 168,
+  bcryptRounds: 12,
+  passwordMinLength: 8,
+  /** bcrypt hanya memakai 72 byte pertama password. */
+  passwordMaxLength: 72,
+  nameMinLength: 2,
+  nameMaxLength: 60,
+  emailMaxLength: 254,
+  maxBodyBytes: 4000,
+} as const;
+
+/** Aturan keranjang (tanpa checkout/pembayaran). */
+export const CART_CONFIG = {
+  minQuantity: 1,
+  maxQuantity: 99,
+  maxItemsPerAdd: 10,
+  maxReasonLength: 300,
+  /** localStorage key untuk aksi Add to Cart guest yang tertunda sampai login. */
+  pendingStorageKey: "smartmatch:pending-cart",
+  pendingMaxAgeMs: 24 * 60 * 60 * 1000,
+} as const;
+
 /** Aturan "AI Style Match" berbasis aturan yang dapat dijelaskan (bukan API berbayar). */
 export const STYLE_MATCH_CONFIG = {
   weights: { faceShape: 2, undertone: 1.5, skintone: 1 },

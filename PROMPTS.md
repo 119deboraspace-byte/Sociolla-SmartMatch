@@ -124,3 +124,33 @@ Tanpa kredensial/rahasia.
   4. ESLint memindai file WASM loader MediaPipe di `public/mediapipe/` (8 error) → ditambahkan ke `globalIgnores`; warning `no-img-element`/hooks dibereskan (preview lokal tetap memakai `<img>` dengan disable sebaris).
   5. Aturan React 19 `set-state-in-effect` pada halaman client → membaca sessionStorage/localStorage/query lewat `useSyncExternalStore` (`useStoredScan`, `useLocalConsent`) sehingga bebas setState sinkron di effect dan aman hidrasi.
   6. Interpretasi yang didokumentasikan: quality gate memblokir wajah tidak terdeteksi/lebih dari satu/terlalu kecil/blur; kecerahan & color cast menjadi peringatan yang bisa dikonfirmasi di `/result` sekaligus mengantrekan kasus ke admin. Preset sample memakai data sintetis karena aturan proyek melarang commit foto wajah. Skor confidence keseluruhan = rata-rata berbobot (undertone 0,5; skintone 0,2; bentuk wajah 0,3).
+
+---
+
+## Fase 4 — Membership, login, add to cart
+
+- **Tanggal:** 2026-12-23
+- **Fase:** 4
+- **Isi prompt:** `oke lanjut` (melanjutkan Tahap 4 sesuai prompt awal: Membership, login, add to cart).
+
+- **Hasil:**
+  - `lib/config.ts`: ditambahkan `AUTH_CONFIG` (nama cookie sesi, panjang minimum `AUTH_SECRET`, TTL default 168 jam, bcrypt rounds 12, batas panjang password 8–72, nama/email, batas body) dan `CART_CONFIG` (quantity 1–99, maks. 10 item per add, kunci & umur aksi tertunda 24 jam).
+  - `lib/auth-token.ts`: token sesi HMAC-SHA256 `base64url(payload).signature` (`sub`, `role`, `iat`, `exp`), `verifySessionToken` dengan perbandingan `timingSafeEqual` + cek kedaluwarsa; `getSessionTtlSeconds` dari `SESSION_TTL_HOURS`.
+  - `lib/auth-validation.ts`: validasi register/login (email dinormalkan lowercase, nama dirapikan, password tidak di-trim), `sanitizeNextPath` mencegah open redirect (`//`, `https://`, `\`, karakter kontrol).
+  - `lib/password.ts`: `hashPassword`/`verifyPassword` dengan `bcryptjs` (dipisah agar mudah diuji tanpa Next/DB).
+  - `lib/auth.ts`: `setSessionCookie`/`clearSessionCookie` (cookie `sm_session` httpOnly, sameSite lax, path /) dan `getCurrentUser` (verifikasi token + ambil user & peran dari database).
+  - `lib/roles.ts`: `canAccessAdmin` (hanya BEAUTY_ADVISOR & MERCHANDISER) dan `canUseCart` (hanya CUSTOMER) untuk validasi server.
+  - API auth: `POST /api/auth/register` (khusus CUSTOMER, hash bcrypt, langsung set sesi, email duplikat 409), `POST /api/auth/login` (customer; akun admin ditolak 403), `POST /api/auth/logout`, `GET /api/auth/me`.
+  - Keranjang: `lib/cart-payload.ts` (validasi whitelist payload & quantity), `lib/cart-service.ts` (harga/stok dihitung ulang dari DB, merge quantity per shade, batas stok, catat `Bundle` + `BundleItem` + `CartItem`/`Cart`, ubah jumlah, hapus, cek kepemilikan item), API `GET /api/cart`, `POST /api/cart/items`, `PATCH`/`DELETE /api/cart/items/[id]` (guest 401, admin 403, item milik user lain 404).
+  - UI: `/login` & `/register` (form customer, `next` aman, link silang mempertahankan `next`), header `HeaderUser` (status login via `/api/auth/me`, tombol Keluar, link Masuk/Daftar) + link Keranjang, `/bundle` dengan tombol Add to Cart (Bundle Utama, swap Lebih Hemat, swap Naik Kelas, dan item opsional), `PendingCartAutoAdd` (guest → login/register → kembali ke bundle yang sama → item otomatis masuk cart), `/cart` (server component dinamis: daftar item, ubah jumlah ±, hapus, ringkasan total, tanpa checkout), `SaveLookButton` (simpan maks. 5 look di `localStorage` `smartmatch:looks`, tanpa foto).
+  - `app/bundle/page.tsx`: tombol Add to Cart memakai payload hasil bundle; `PendingCartAutoAdd` banner; `SaveLookButton`.
+  - **Test:** `npm test` → 11 file, **118 test lulus** (20 test baru: token HMAC/kedaluwarsa/tamper, validasi register/login, `sanitizeNextPath`, RBAC, hash bcrypt, validasi payload cart & quantity).
+  - **Lint:** bersih (0 error, 0 warning). **Build:** sukses; route baru `/login`, `/register`, `/cart` (dinamis) dan 8 API route auth/cart.
+  - **Uji runtime:** `next start` + skrip integrasi HTTP (24 cek lulus) — guest add to cart 401, guest `/cart` → redirect ke `/login?next=/cart` (terverifikasi di browser), register valid 201 + cookie httpOnly, email duplikat 409, login salah 401, akun admin via `/api/auth/login` 403, logout menghapus cookie, add bundle 201 + total dari harga DB, add ulang menggabungkan quantity, shade tidak ada 404, stok 0 409, PATCH quantity 3 → total sesuai, quantity 100 → 400, melebihi stok → 409, guest PATCH 401, DELETE item → sisa benar, `/cart` login menampilkan item. Uji browser (agent-browser): guest klik Add to Cart di `/bundle` → `/login?next=...` → daftar → kembali ke bundle yang sama → banner "otomatis ditambahkan ke keranjang" → `/cart` → tombol `+` mengubah subtotal/total → Hapus item → Keluar → kembali ke beranda dengan header Masuk/Daftar. Data uji dihapus dari `dev.db`.
+
+- **Perbaikan selama pengerjaan:**
+  1. `connection` diimpor dari `next/server` (bukan `next/navigation`) agar tipe & build sesuai Next 16.
+  2. `hashPassword`/`verifyPassword` dipisah ke `lib/password.ts` karena route handler mengimpor dari modul password, bukan dari `lib/auth.ts` (yang bergantung `next/headers`).
+  3. `shade.shadeName` (bukan `shade.name`) di `getCartView` → diperbaiki setelah type-check.
+  4. Peringatan ESLint `no-location-assign-relative-destination` pada tombol Keluar → diganti `router.push("/") + router.refresh() + setUser(null)`; directive eslint yang tidak perlu dihapus.
+  5. Interpretasi yang didokumentasikan: dengan `cacheComponents`, `redirect()` di halaman dinamis (`/cart`) dialirkan sebagai `NEXT_REDIRECT` di payload RSC (status HTTP awal 200) lalu dieksekusi browser — bukan 307 HTTP; redirect tetap dianggap sah dan diuji lewat browser. Guest pending Add to Cart disimpan di localStorage (tanpa foto/kredensial) dan hanya diproses sekali di halaman bundle setelah login; item yang sama digabung quantity-nya dan dibatasi stok. `/login` hanya untuk CUSTOMER; akun admin ditolak di sini dan akan memakai `/admin/login` pada Fase 5. Peran admin tidak dapat memakai keranjang (403).

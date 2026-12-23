@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HeaderUser } from "./HeaderUser";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -18,14 +19,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-accent" />
               Smart-Match
             </Link>
-            <nav aria-label="Navigasi utama" className="flex items-center gap-4 text-sm">
+            <nav aria-label="Navigasi utama" className="flex flex-wrap items-center justify-end gap-3 text-sm sm:gap-4">
               <Link href="/#persetujuan" className="font-medium hover:text-accent">
                 Scan
               </Link>
               <Link href="/bundle" className="font-medium hover:text-accent">
                 Bundle
               </Link>
-              <span className="hidden rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-muted sm:inline">
+              <Link href="/cart" className="font-medium hover:text-accent">
+                Keranjang
+              </Link>
+              <HeaderUser />
+              <span className="hidden rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-muted lg:inline">
                 Proyek akademik · bukan Sephora resmi
               </span>
             </nav>

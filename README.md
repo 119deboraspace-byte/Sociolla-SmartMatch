@@ -42,7 +42,7 @@ npm run generate:undertone # buat ulang CSV dummy latih/uji undertone (determini
 - [x] Fase 1 — Setup proyek, skema database, importer CSV, seed
 - [x] Fase 2 — Bundle engine + unit test (`lib/bundle-engine.ts`, halaman `/bundle` dengan input manual)
 - [x] Fase 3 — Face scan (kamera/upload/preset sample/input manual), quality gate, classifier undertone k-NN, koreksi manual, halaman `/scan` `/result` `/style`
-- [ ] Fase 4 — Membership, login, cart
+- [x] Fase 4 — Membership (register/login email + password bcrypt, session cookie httpOnly), Add to Cart, `/cart` (ubah jumlah & hapus), simpan look di perangkat
 - [ ] Fase 5 — Admin: dashboard, katalog, review, audit log
 - [ ] Fase 6 — Promo, evaluasi AI (/admin/eval), perapian UI, README
 
@@ -53,6 +53,14 @@ npm run generate:undertone # buat ulang CSV dummy latih/uji undertone (determini
 - Semua ambang batas (quality gate, skintone, k-NN, bentuk wajah, confidence, style match) ada di `lib/config.ts`.
 - Hasil scan yang dikirim ke server hanya: bentuk wajah, undertone, skintone, confidence, flag cahaya, dan sampel warna CIELAB (JSON) — lihat `POST /api/scan` dan `POST /api/scan/[id]/corrections`.
 - Evaluasi AI di `/admin/eval` (precision/recall/F1, confusion matrix) dijadwalkan pada Fase 6; fungsi evaluasi sudah tersedia di `lib/undertone-knn.ts`.
+
+## Catatan Fase 4
+- Auth customer: `/register` (khusus CUSTOMER, tanpa pendaftaran admin mandiri), `/login`, logout dari header. Password di-hash `bcryptjs`; sesi memakai token HMAC-SHA256 bertanda tangan `AUTH_SECRET` di cookie `httpOnly` `sm_session` (lama sesi dari `SESSION_TTL_HOURS`, default 168 jam). Tidak ada tabel Session tambahan.
+- `/bundle`: tombol **Add to Cart** untuk Bundle Utama, opsi swap (Lebih Hemat / Naik Kelas), dan tiap item opsional. Guest yang menekan Add to Cart diarahkan ke `/login` (atau `/register`) dengan parameter `next`, lalu kembali ke bundle yang sama dan item otomatis masuk keranjang (aksi tertunda disimpan sementara di `localStorage`, kedaluwarsa 24 jam).
+- `/cart`: ubah jumlah (1–99 dan tidak melebihi stok) dan hapus item; **tanpa checkout/pembayaran**. Harga & stok selalu dihitung ulang di server dari database.
+- Akses: `POST /api/cart/items` menolak guest (401) dan peran admin (403); `/cart` mengarahkan guest ke `/login?next=/cart`. Helper RBAC `lib/roles.ts` (`canAccessAdmin`, `canUseCart`) disiapkan untuk halaman admin Fase 5.
+- **Simpan look** di `/bundle`: menyimpan maksimal 5 look terakhir di `localStorage` (`smartmatch:looks`) tanpa foto — bisa dipakai guest maupun customer.
+- Akun admin dari seed tidak dapat login lewat `/api/auth/login` (403); login admin terpisah dibuat pada Fase 5 di `/admin/login`.
 
 ## Data
 - `data/products.csv` — 52 baris contoh (15 produk, brand fiktif) siap diganti data kurasi.
