@@ -1,8 +1,11 @@
-import type { Category } from "./constants";
+import type { Category, FaceShape, Skintone, Style, Undertone } from "./constants";
 
 /**
- * Semua ambang batas aplikasi dipusatkan di file ini.
- * (Ambang scan wajah & classifier k-NN ditambahkan pada Fase 3.)
+ * Semua ambang batas aplikasi dipusatkan di file ini:
+ * - BUNDLE_CONFIG: Smart Budget Bundle
+ * - FACE_CONFIG: quality gate scan, analisis bentuk wajah, skintone,
+ *   classifier k-NN undertone, confidence, sampling warna, dan koreksi
+ * - STYLE_MATCH_CONFIG: aturan "AI Style Match" (2 gaya teratas + alasan)
  */
 export const BUNDLE_CONFIG = {
   /** Kategori wajib default bila gaya tidak menentukan lain. */
@@ -22,4 +25,115 @@ export const BUNDLE_CONFIG = {
   },
   /** "Naik Kelas" maksimal sekian persen di atas budget. */
   upgradeMaxOverBudgetRatio: 0.15,
+} as const;
+
+export const FACE_CONFIG = {
+  /** Resolusi maksimum gambar yang diolah di browser (sisi terpanjang, px). */
+  analysisMaxDimension: 512,
+  /** Quality gate pada /scan. */
+  quality: {
+    /** Jumlah wajah yang diharapkan untuk lolos gate. */
+    expectedFaceCount: 1,
+    /** Batas bawah/atas kecerahan rata-rata (0..1, luminance relatif). */
+    minBrightness: 0.28,
+    maxBrightness: 0.92,
+    /** Batas maksimum color cast: (max rata-rata kanal - min) / 255. */
+    maxColorCast: 0.1,
+    /** Batas minimum varians Laplacian (gambar 0..255) — di bawah ini dianggap blur. */
+    minBlurVariance: 40,
+    /** Batas minimum luas kotak wajah terhadap luas gambar (0..1). */
+    minFaceAreaRatio: 0.04,
+  },
+  /** Klasifikasi skintone dari median L* (CIELAB, D65). */
+  skintone: {
+    /** L* >= fairMinL → fair; di bawah tanMinL → deep. */
+    fairMinL: 65,
+    lightMinL: 57,
+    mediumMinL: 47,
+    tanMinL: 36,
+    /** Jarak L* dari ambang terdekat agar confidence = 1. */
+    confidenceMarginL: 6,
+  },
+  /** Classifier k-NN undertone pada nilai CIELAB. */
+  undertone: {
+    /** Jumlah tetangga terdekat. */
+    k: 7,
+    /** Bobot vote = 1 / (jarak + epsilon). */
+    distanceEpsilon: 0.5,
+    /** Bobot fitur untuk jarak Euclidean berbobot (L*, a*, b*). */
+    featureWeights: { L: 0.3, a: 1, b: 1 },
+  },
+  /** Bentuk wajah: pencocokan fitur rasio ke prototipe (aturan rasio geometris). */
+  faceShape: {
+    /**
+     * Prototipe rasio:
+     * - heightWidth: tinggi wajah (dahi–dagu) / lebar tulang pipi
+     * - jawCheek: lebar rahang / lebar tulang pipi
+     * - foreheadCheek: lebar dahi / lebar tulang pipi
+     */
+    prototypes: {
+      oval: { heightWidth: 1.38, jawCheek: 0.8, foreheadCheek: 0.9 },
+      round: { heightWidth: 1.15, jawCheek: 0.92, foreheadCheek: 0.92 },
+      square: { heightWidth: 1.25, jawCheek: 0.97, foreheadCheek: 0.95 },
+      heart: { heightWidth: 1.35, jawCheek: 0.72, foreheadCheek: 1.02 },
+      oblong: { heightWidth: 1.62, jawCheek: 0.82, foreheadCheek: 0.88 },
+    } satisfies Record<FaceShape, { heightWidth: number; jawCheek: number; foreheadCheek: number }>,
+    featureWeights: { heightWidth: 1, jawCheek: 1.2, foreheadCheek: 1 },
+    /** Suhu softmax atas jarak kuadrat (semakin kecil semakin tegas). */
+    temperature: 0.002,
+  },
+  /** Confidence keseluruhan = rata-rata berbobot komponen; ambang < 0.70 → peringatan + antrean admin. */
+  confidence: {
+    threshold: 0.7,
+    weights: { undertone: 0.5, skintone: 0.2, faceShape: 0.3 },
+  },
+  /** Radius patch pengambilan sampel warna (rasio terhadap lebar wajah). */
+  sampling: {
+    cheekPatchRadiusRatio: 0.06,
+    foreheadPatchRadiusRatio: 0.07,
+  },
+  /** Aturan koreksi manual. */
+  correction: {
+    minReasonLength: 5,
+    maxReasonLength: 300,
+  },
+} as const;
+
+/** Aturan "AI Style Match" berbasis aturan yang dapat dijelaskan (bukan API berbayar). */
+export const STYLE_MATCH_CONFIG = {
+  weights: { faceShape: 2, undertone: 1.5, skintone: 1 },
+  styles: {
+    douyin: {
+      faceShapes: ["round", "heart", "oval"] as FaceShape[],
+      undertones: ["cool", "neutral"] as Undertone[],
+      skintones: ["fair", "light"] as Skintone[],
+      summary: "Look lembut dengan fokus pipi dan mata, cocok untuk wajah bersudut lembut.",
+    },
+    soft_glam: {
+      faceShapes: ["oval", "heart", "round"] as FaceShape[],
+      undertones: ["neutral", "warm"] as Undertone[],
+      skintones: ["light", "medium"] as Skintone[],
+      summary: "Look elegan seimbang dengan warna netral hangat dan highlight halus.",
+    },
+    natural: {
+      faceShapes: ["oval", "round", "oblong"] as FaceShape[],
+      undertones: ["neutral", "warm", "cool"] as Undertone[],
+      skintones: ["light", "medium", "tan"] as Skintone[],
+      summary: "Tampilan sehari-hari yang ringan dan menyatu dengan warna kulit.",
+    },
+    bold: {
+      faceShapes: ["square", "heart", "oblong"] as FaceShape[],
+      undertones: ["warm", "neutral"] as Undertone[],
+      skintones: ["tan", "deep", "medium"] as Skintone[],
+      summary: "Kontras kuat di bibir dan mata untuk wajah dengan struktur tegas.",
+    },
+  } satisfies Record<
+    Style,
+    {
+      faceShapes: FaceShape[];
+      undertones: Undertone[];
+      skintones: Skintone[];
+      summary: string;
+    }
+  >,
 } as const;

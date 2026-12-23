@@ -30,10 +30,22 @@ npm test                 # vitest run
 - `lib/import-products.ts` — upsert produk/shade ke database
 - `lib/sales-seed.ts` — generator penjualan dummy deterministik
 - `lib/constants.ts` — kategori, undertone, skintone, gaya, peran
-- `lib/config.ts` — semua ambang batas (saat ini `BUNDLE_CONFIG`)
+- `lib/config.ts` — semua ambang batas (`BUNDLE_CONFIG`, `FACE_CONFIG`, `STYLE_MATCH_CONFIG`)
 - `lib/bundle-engine.ts` — fungsi murni Smart Budget Bundle (`buildBundle`, `scoreShade`, `matchesProfile`)
+- `lib/color.ts` — konversi sRGB ↔ CIELAB (D65), median CIELAB, ΔE76
+- `lib/undertone-knn.ts` — parser CSV + classifier k-NN undertone + evaluasi (confusion matrix, F1)
+- `lib/image-metrics.ts` — kecerahan, color cast, varians Laplacian, sampling warna patch kulit
+- `lib/face-analysis.ts` — quality gate, bentuk wajah dari rasio landmark, skintone, confidence
+- `lib/face-client.ts` — pipeline MediaPipe Face Landmarker di browser (tanpa kirim foto)
+- `lib/preset-samples.ts` — 4 preset sample **sintetis dummy** (demo tanpa kamera)
+- `lib/style-match.ts` — aturan "AI Style Match" (2 gaya teratas + alasan)
+- `lib/scan-storage.ts`, `lib/use-scan-storage.ts`, `lib/scan-api.ts`, `lib/scan-payload.ts` — penyimpanan lokal hasil scan (tanpa foto) + validasi API
+- `public/mediapipe/` — model Face Landmarker + WASM (disalin dari `@mediapipe/tasks-vision`)
+- `public/data/undertone_{train,test}.csv` — data latih/uji dummy classifier undertone (`scripts/generate-undertone-data.ts`)
+- `app/api/consent`, `app/api/scan`, `app/api/scan/[id]/corrections` — API consent, simpan hasil scan, koreksi manual
+- `app/scan`, `app/result`, `app/style` — UI scan, hasil & koreksi, pilih gaya & budget
 - `lib/format.ts` — helper format Rupiah/persen
-- `app/bundle/page.tsx` — UI uji manual bundle engine (gaya, undertone, skintone, budget)
+- `app/bundle/page.tsx` — UI Smart Budget Bundle (profil dari scan atau manual)
 
 ## Aturan kerja (wajib)
 1. Kerjakan per fase sesuai `SPEC.md`. Setelah tiap fase: jalankan build dan test, catat di `PROMPTS.md`, commit dengan format `feat(fase-N): ringkasan` / `fix(fase-N): ringkasan`, lalu **berhenti dan tunggu "lanjut"**. Jangan `git push`, `git reset --hard`, atau mengubah riwayat.

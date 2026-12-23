@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Aset MediaPipe (WASM loader) disalin dari node_modules, bukan kode aplikasi.
+    "public/mediapipe/**",
   ]),
 ]);
 

@@ -19,6 +19,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               Smart-Match
             </Link>
             <nav aria-label="Navigasi utama" className="flex items-center gap-4 text-sm">
+              <Link href="/#persetujuan" className="font-medium hover:text-accent">
+                Scan
+              </Link>
               <Link href="/bundle" className="font-medium hover:text-accent">
                 Bundle
               </Link>

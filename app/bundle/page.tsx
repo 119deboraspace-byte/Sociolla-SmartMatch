@@ -304,9 +304,9 @@ export default async function BundlePage({ searchParams }: PageProps<"/bundle">)
           Susun bundle sesuai profil dan budget
         </h1>
         <p className="mt-2 text-sm text-muted sm:text-base">
-          Pada tahap ini profil diisi manual. Mesin rekomendasi memilih satu produk per kategori
-          wajib (base, blush, lip) dengan total tidak melebihi budget, plus opsi Lebih Hemat dan
-          Naik Kelas.
+          Profil dapat berasal dari hasil scan (halaman Gaya &amp; Budget) atau diubah manual di sini. Mesin
+          rekomendasi memilih satu produk per kategori wajib (base, blush, lip) dengan total tidak melebihi
+          budget, plus opsi Lebih Hemat dan Naik Kelas.
         </p>
       </header>
 

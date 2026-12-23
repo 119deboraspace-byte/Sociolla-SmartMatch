@@ -50,6 +50,13 @@ export const STYLE_LABELS: Record<Style, string> = {
 
 export const FACE_SHAPES = ["oval", "round", "square", "heart", "oblong"] as const;
 export type FaceShape = (typeof FACE_SHAPES)[number];
+export const FACE_SHAPE_LABELS: Record<FaceShape, string> = {
+  oval: "Oval",
+  round: "Bulat",
+  square: "Kotak",
+  heart: "Hati",
+  oblong: "Memanjang",
+};
 
 export const USER_ROLES = ["CUSTOMER", "BEAUTY_ADVISOR", "MERCHANDISER"] as const;
 export type UserRole = (typeof USER_ROLES)[number];

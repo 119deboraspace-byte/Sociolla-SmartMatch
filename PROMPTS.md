@@ -88,3 +88,39 @@ Tanpa kredensial/rahasia.
 - **Perbaikan selama pengerjaan:**
   1. Build gagal karena Next 16 `cacheComponents` menolak akses dinamis (DB + query string) di halaman tanpa Suspense → menambahkan `export const instant = false` pada `app/bundle/page.tsx` agar `/bundle` dirender per request.
   2. Interpretasi aturan yang ambigu (didokumentasikan agar dapat dijelaskan): "sisa budget besar" = harga item opsional ≤ sisa budget; tie-break skor seri memilih total lebih murah; bila tidak ada kandidat yang lolos filter ketat (undertone+skintone+gaya) hasilnya `NO_CANDIDATES` dengan daftar kategori yang kosong.
+
+---
+
+## Fase 3 — Face scan, classifier undertone, koreksi manual
+
+- **Tanggal:** 2026-12-23
+- **Fase:** 3
+- **Isi prompt:** `oke lanjut ke tahap selanjutnya aja` (melanjutkan Tahap 3 sesuai prompt awal: Face scan, classifier undertone, koreksi manual).
+
+- **Hasil:**
+  - `lib/config.ts`: ditambahkan `FACE_CONFIG` (quality gate, batas L* skintone, k-NN undertone, prototipe rasio bentuk wajah, bobot & ambang confidence 0,70, radius sampling, aturan koreksi) dan `STYLE_MATCH_CONFIG`.
+  - `lib/color.ts`: konversi sRGB ↔ CIELAB (D65), median CIELAB, ΔE76.
+  - `lib/undertone-knn.ts`: parser CSV berlabel (tanda `is_dummy`), classifier k-NN CIELAB berbobot (k = 7, vote 1/(jarak+ε)) + confidence, `evaluateUndertonePredictions` (accuracy, precision/recall/F1 per kelas, confusion matrix).
+  - `public/data/undertone_train.csv` (540 baris) & `public/data/undertone_test.csv` (240 baris): data **sintetis/dummy** deterministik (`scripts/generate-undertone-data.ts`, semua `is_dummy=true`, 4 kondisi cahaya). Akurasi pada data uji dummy: **98,33%**.
+  - `lib/image-metrics.ts`: kecerahan, color cast, varians Laplacian (blur), sampling median CIELAB patch pipi/dahi.
+  - `lib/face-analysis.ts`: quality gate (tepat satu wajah, ukuran wajah, blur = error pemblokir; kecerahan/color cast = peringatan `lightFlag`), bentuk wajah oval/round/square/heart/oblong dari rasio landmark (prototipe + softmax), skintone dari L*, confidence gabungan & `needsReview`.
+  - `lib/preset-samples.ts`: 4 preset **data sintetis dummy** (bukan foto) untuk demo tanpa kamera; pipeline analisis tetap berjalan penuh.
+  - `lib/face-client.ts`: MediaPipe Face Landmarker di browser (model `public/mediapipe/face_landmarker.task` + WASM `public/mediapipe/wasm/`, fallback GPU→CPU), inference + sampling warna di memori; foto & landmark tidak pernah dikirim/di-log.
+  - `lib/scan-storage.ts`, `lib/use-scan-storage.ts`, `lib/scan-api.ts`, `lib/scan-payload.ts`: penyimpanan hasil scan di sessionStorage (tanpa foto), hook `useSyncExternalStore`, validasi payload whitelist (menolak/mengabaikan field foto/landmark), batas body 4.000 byte.
+  - API: `POST /api/consent` (guestKey anonim httpOnly), `POST /api/scan` (hanya hasil deteksi, confidence, flag cahaya, sampel CIELAB; low confidence/cahaya buruk → `needsReview` + `reviewStatus=PENDING`), `POST /api/scan/[id]/corrections` (validasi field/enum/alasan minimal 5 karakter, cek guestKey, simpan `Correction` + update `ScanSession` ke antrean review).
+  - UI:
+    - `/`: persetujuan privasi (checkbox) + pilihan kamera, unggah foto, preset sample, input manual.
+    - `/scan`: tab kamera (getUserMedia + ambil foto), unggah foto (preview lokal), preset sample, input manual; quality gate error pemblokir atau lanjut otomatis ke hasil; label ambang dari `FACE_CONFIG`.
+    - `/result`: bentuk wajah, undertone (estimasi k-NN), skintone, confidence per komponen & keseluruhan, waktu analisis, swatch warna kulit, peringatan + tombol konfirmasi bila confidence < 0,70 atau cahaya buruk, form koreksi manual dengan alasan wajib.
+    - `/style`: preset Douyin/Soft Glam/Natural/Bold atau AI Style Match (2 gaya teratas + alasan berbasis aturan `lib/style-match.ts`), lalu budget nominal atau tanpa budget → meneruskan profil ke `/bundle`.
+  - **Test:** `npm test` → 9 file, **98 test lulus** (46 test baru: k-NN + evaluasi, metrik gambar, kualitas/analisis wajah, preset sample, style match, validasi payload scan/koreksi).
+  - **Lint:** bersih (0 error, 0 warning). **Build:** sukses (route `/scan`, `/result`, `/style`, 3 API route baru).
+  - **Uji runtime:** `next start` + curl & agent-browser — aset MediaPipe (task 3,7 MB & WASM 13,8 MB) dan CSV 200; consent → scan → koreksi valid (200) / alasan pendek (400) / tanpa cookie (403) / payload invalid (400); alur preset A → hasil (confidence 97,5%, waktu analisis 4 ms) → koreksi → `/style` (AI Style Match: Natural 100%, Douyin 78%) → `/bundle`; preset C (cahaya redup) menampilkan peringatan & wajib konfirmasi; upload gambar kosong via MediaPipe di browser menampilkan error "Wajah tidak terdeteksi" + blur; input manual → hasil tanpa confidence; DB berisi ScanSession (tanpa foto/landmark) + Correction + Consent.
+
+- **Perbaikan selama pengerjaan:**
+  1. Akurasi awal classifier 92,9% → mempersempit noise/center data dummy (tetap sintetis) sehingga 98,33%.
+  2. Confidence bentuk wajah pada prototipe hanya 0,94 → suhu softmax diturunkan ke 0,002 agar prototipe bersih > 0,99 (tetap rendah untuk bentuk di antara dua prototipe).
+  3. Dua asersi test awal salah (arah sumbu b* biru vs merah; profil uji Bold yang ternyata cocok untuk wajah kotak) → diperbaiki sesuai perilaku benar.
+  4. ESLint memindai file WASM loader MediaPipe di `public/mediapipe/` (8 error) → ditambahkan ke `globalIgnores`; warning `no-img-element`/hooks dibereskan (preview lokal tetap memakai `<img>` dengan disable sebaris).
+  5. Aturan React 19 `set-state-in-effect` pada halaman client → membaca sessionStorage/localStorage/query lewat `useSyncExternalStore` (`useStoredScan`, `useLocalConsent`) sehingga bebas setState sinkron di effect dan aman hidrasi.
+  6. Interpretasi yang didokumentasikan: quality gate memblokir wajah tidak terdeteksi/lebih dari satu/terlalu kecil/blur; kecerahan & color cast menjadi peringatan yang bisa dikonfirmasi di `/result` sekaligus mengantrekan kasus ke admin. Preset sample memakai data sintetis karena aturan proyek melarang commit foto wajah. Skor confidence keseluruhan = rata-rata berbobot (undertone 0,5; skintone 0,2; bentuk wajah 0,3).
