@@ -278,6 +278,23 @@ Tanpa kredensial/rahasia.
 
 ---
 
+## Ilustrasi produk dummy (gambar orisinal)
+
+- **Tanggal:** 2026-12-23
+- **Fase:** 6 (aset visual)
+- **Isi prompt:** `coba buatkan dulu` (lanjutan tawaran membuat gambar produk generated/orisinal untuk 15 produk dummy).
+
+- **Hasil:**
+  - Percobaan memakai tool `generate_image` gagal (`Invalid credential`), sehingga dibuat **ilustrasi vektor SVG orisinal** secara programatik.
+  - `scripts/generate-product-illustrations.mjs` + `npm run generate:product-images`: menghasilkan 15 file `public/products/<slug>.svg` (botol foundation/tint, dropper, compact cushion/blush/highlighter, tube BB cream, jar cream/powder, lipstick, lip tint/matte, stick highlighter) dengan palet pink–blush–plum sesuai tema, gradasi, bayangan lembut, tanpa logo/teks merek.
+  - `lib/product-images.ts`: pemetaan nama produk dummy → file ilustrasi (fallback swatch hex untuk produk tanpa gambar).
+  - `app/ProductThumb.tsx`: komponen thumbnail (ukuran xs/sm/md/lg atau fill) dengan titik swatch shade di sudut; fallback bulat swatch hex.
+  - Integrasi: beranda (bagian "Sekilas produk pilihan" 5 produk), `/bundle` (item bundle utama, opsi swap, item promo), `/cart`, dan `/admin/catalog` (header produk).
+  - README & AGENTS: dokumentasi perintah dan aset ilustrasi.
+  - **Uji:** `tsc --noEmit`, `npm run lint`, `npm test` (14 file, 151 test), `npm run build` sukses; server HTTP 3000 & HTTPS 3443 dijalankan ulang.
+
+---
+
 ## Perapian UI/UX — Vibe beauty commerce
 
 - **Tanggal:** 2026-12-23

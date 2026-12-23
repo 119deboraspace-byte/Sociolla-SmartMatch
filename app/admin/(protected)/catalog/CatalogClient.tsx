@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { ProductThumb } from "@/app/ProductThumb";
 import type { BundleRules } from "@/lib/bundle-rules";
 import {
   CATEGORIES,
@@ -420,17 +421,20 @@ export function CatalogClient({ role, products, rules }: Props) {
           {products.map((product) => (
             <article key={product.id} className="rounded-2xl border border-border bg-background p-4 sm:p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs uppercase tracking-wide text-muted">
-                    {product.brand} · {CATEGORY_LABELS[product.category as Category] ?? product.category}
-                  </p>
-                  <h3 className="font-semibold">{product.name}</h3>
-                  <p className="mt-1 text-xs text-muted">
-                    Rating {product.rating.toFixed(1)}
-                    {product.isHero ? " · Hero" : ""}
-                    {product.dupeGroup ? ` · Dupe group: ${product.dupeGroup}` : " · Tanpa dupe group"} ·{" "}
-                    {product.shades.length} shade
-                  </p>
+                <div className="flex items-start gap-3">
+                  <ProductThumb productName={product.name} shadeHex={product.shades[0]?.hex} size="md" />
+                  <div>
+                    <p className="text-xs uppercase tracking-wide text-muted">
+                      {product.brand} · {CATEGORY_LABELS[product.category as Category] ?? product.category}
+                    </p>
+                    <h3 className="font-semibold">{product.name}</h3>
+                    <p className="mt-1 text-xs text-muted">
+                      Rating {product.rating.toFixed(1)}
+                      {product.isHero ? " · Hero" : ""}
+                      {product.dupeGroup ? ` · Dupe group: ${product.dupeGroup}` : " · Tanpa dupe group"} ·{" "}
+                      {product.shades.length} shade
+                    </p>
+                  </div>
                 </div>
                 {isMerchant ? (
                   <div className="flex flex-wrap gap-2">

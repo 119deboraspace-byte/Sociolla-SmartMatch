@@ -1,5 +1,14 @@
 import Link from "next/link";
 import { HomeActions } from "./HomeActions";
+import { ProductThumb } from "./ProductThumb";
+
+const featuredProducts = [
+  { brand: "Auralis", name: "Silk Veil Foundation" },
+  { brand: "Sekar Studio", name: "Petal Blush" },
+  { brand: "Monika Atelier", name: "Satin Kiss Lipstick" },
+  { brand: "Sekar Studio", name: "Moon Glow Highlighter" },
+  { brand: "Mirae Beauty", name: "Cloud Cushion" },
+];
 
 const steps = [
   {
@@ -72,6 +81,37 @@ export default function HomePage() {
             <p className="mt-1 text-sm text-muted">{step.body}</p>
           </article>
         ))}
+      </section>
+
+      <section className="mt-10" aria-labelledby="featured-products-heading">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">Katalog dummy</p>
+            <h2 id="featured-products-heading" className="mt-1 text-xl font-bold">
+              Sekilas produk pilihan
+            </h2>
+          </div>
+          <Link href="/bundle" className="text-sm font-semibold text-accent underline underline-offset-4">
+            Lihat rekomendasi bundle
+          </Link>
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {featuredProducts.map((product) => (
+            <article
+              key={product.name}
+              className="rounded-2xl border border-border bg-surface p-3 transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_16px_35px_-24px_rgba(233,30,120,0.5)]"
+            >
+              <div className="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-white">
+                <ProductThumb productName={product.name} size="lg" fill />
+              </div>
+              <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-accent">{product.brand}</p>
+              <p className="mt-0.5 text-sm font-semibold leading-snug">{product.name}</p>
+            </article>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-muted">
+          Ilustrasi produk orisinal (generated) untuk data dummy — bukan foto produk dari situs lain.
+        </p>
       </section>
 
       <div className="mt-10">

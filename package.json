@@ -16,6 +16,7 @@
     "db:setup": "prisma db push && tsx prisma/seed.ts",
     "import:products": "tsx scripts/import-products.ts",
     "generate:undertone": "tsx scripts/generate-undertone-data.ts",
+    "generate:product-images": "node scripts/generate-product-illustrations.mjs",
     "postinstall": "prisma generate"
   },
   "prisma": {

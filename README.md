@@ -39,6 +39,7 @@ npm run start:https    # preview HTTPS lokal (self-signed) untuk akses kamera, d
 npm run cert:https     # buat ulang sertifikat self-signed lokal di .cert/ (opsional: -- --force)
 npm run import:products # impor ulang data/products.csv (aman diulang)
 npm run generate:undertone # buat ulang CSV dummy latih/uji undertone (deterministik)
+npm run generate:product-images # buat ulang 15 ilustrasi produk dummy (SVG orisinal di public/products/)
 ```
 
 ## Status fase
@@ -98,7 +99,8 @@ npm run generate:undertone # buat ulang CSV dummy latih/uji undertone (determini
 - `public/data/undertone_{train,test}.csv` — data latih/uji dummy classifier undertone.
 - `data/sephora_kaggle.csv` — opsional, diabaikan git; tidak disertakan.
 - Stok dan penjualan (`SalesRecord`) selalu dummy. Sesi scan analitik seed (`seed-analytics-*`) juga dummy.
-- Swatch produk memakai warna `hex`, bukan foto produk.
+- `public/products/*.svg` — 15 ilustrasi produk orisinal (generated lewat `scripts/generate-product-illustrations.mjs`) yang dipetakan ke produk dummy oleh `lib/product-images.ts`; ditampilkan di beranda, `/bundle`, `/cart`, dan katalog admin. Bukan foto produk dari situs lain. Produk tanpa gambar memakai fallback swatch `hex`.
+- Swatch warna `hex` tetap dipakai sebagai aksen varian shade di atas gambar produk.
 
 ## Ringkasan peran
 - **Guest:** scan, koreksi beralasan, rekomendasi gaya & bundle, simpan look di perangkat, memberi/mencabut persetujuan analitik; Add to Cart diarahkan ke login/register lalu item otomatis masuk keranjang.

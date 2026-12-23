@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Ilustrasi produk dummy">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff5f9"/>
+      <stop offset="1" stop-color="#ffe1eb"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="36%" r="58%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-35%" y="-35%" width="170%" height="170%">
+      <feDropShadow dx="0" dy="16" stdDeviation="14" flood-color="#7a2148" flood-opacity="0.2"/>
+    </filter>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7f2"/><stop offset="1" stop-color="#f2cbb4"/></linearGradient>
+    <linearGradient id="cap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd0de"/><stop offset="1" stop-color="#e91e78"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#halo)"/>
+  <circle cx="438" cy="78" r="118" fill="#ffffff" opacity="0.38"/>
+  <circle cx="68" cy="438" r="96" fill="#e91e78" opacity="0.14"/>
+  <circle cx="410" cy="420" r="34" fill="none" stroke="#e91e78" stroke-opacity="0.25" stroke-width="3"/>
+  <ellipse cx="256" cy="424" rx="152" ry="28" fill="#7d2b50" opacity="0.14" filter="url(#soft)"/>
+  <g filter="url(#shadow)">
+      <rect x="248" y="92" width="26" height="34" rx="8" fill="url(#cap)"/>
+      <rect x="212" y="118" width="98" height="46" rx="12" fill="url(#cap)"/>
+      <rect x="222" y="132" width="14" height="20" rx="7" fill="#ffffff" opacity="0.4"/>
+      <rect x="190" y="156" width="142" height="250" rx="30" fill="url(#glass)"/>
+      <rect x="204" y="190" width="114" height="186" rx="22" fill="#f6c7a8" opacity="0.28"/>
+      <rect x="210" y="214" width="102" height="112" rx="12" fill="#ffffff" opacity="0.8"/>
+      <rect x="228" y="238" width="62" height="9" rx="4.5" fill="#e91e78"/>
+      <rect x="228" y="262" width="40" height="6" rx="3" fill="#9b6a4a" opacity="0.35"/>
+      <rect x="228" y="280" width="52" height="5" rx="2.5" fill="#9b6a4a" opacity="0.22"/>
+      <rect x="204" y="176" width="14" height="208" rx="7" fill="#ffffff" opacity="0.4"/>
+    </g>
+</svg>

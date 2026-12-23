@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { ProductThumb } from "@/app/ProductThumb";
 import { getCurrentUser } from "@/lib/auth";
 import { getBundleRules } from "@/lib/bundle-rules";
 import { getCartView } from "@/lib/cart-service";
@@ -87,11 +88,7 @@ export default async function CartPage() {
               return (
                 <article key={item.id} className="rounded-2xl border border-border bg-background p-4">
                   <div className="flex items-start gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="mt-0.5 h-12 w-12 shrink-0 rounded-full border border-border"
-                      style={{ backgroundColor: item.hex }}
-                    />
+                    <ProductThumb productName={item.productName} shadeHex={item.hex} size="md" className="mt-0.5" />
                     <div className="min-w-0 flex-1">
                       <p className="text-xs uppercase tracking-wide text-muted">{item.brand}</p>
                       <h2 className="font-semibold leading-snug">{item.productName}</h2>

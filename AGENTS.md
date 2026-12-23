@@ -20,6 +20,7 @@ npm run build            # build produksi
 npm run start            # jalankan hasil build (http://localhost:3000)
 npm run start:https      # preview HTTPS lokal self-signed (default https://localhost:3443) — kamera di LAN
 npm run cert:https       # buat sertifikat self-signed .cert/ (opsional)
+npm run generate:product-images # buat ulang ilustrasi produk dummy SVG di public/products/
 npm run lint             # eslint
 npm test                 # vitest run
 ```
@@ -45,6 +46,7 @@ npm test                 # vitest run
 - `public/mediapipe/` — model Face Landmarker + WASM (disalin dari `@mediapipe/tasks-vision`)
 - `public/data/undertone_{train,test}.csv` — data latih/uji dummy classifier undertone (`scripts/generate-undertone-data.ts`)
 - `scripts/start-https.mjs`, `scripts/generate-cert.mjs` — server preview HTTPS lokal & sertifikat self-signed `.cert/` (diabaikan git)
+- `scripts/generate-product-illustrations.mjs`, `public/products/*.svg`, `lib/product-images.ts`, `app/ProductThumb.tsx` — ilustrasi produk dummy orisinal & komponen thumbnail (fallback swatch hex)
 - `app/api/consent`, `app/api/scan`, `app/api/scan/[id]/corrections` — API consent, simpan hasil scan, koreksi manual
 - `app/scan`, `app/result`, `app/style` — UI scan, hasil & koreksi, pilih gaya & budget
 - `lib/auth-token.ts`, `lib/auth-validation.ts`, `lib/password.ts`, `lib/auth.ts`, `lib/roles.ts` — token sesi HMAC, validasi auth, bcrypt, session cookie, RBAC
