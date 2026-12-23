@@ -36,9 +36,9 @@ const SLIDES: readonly Slide[] = [
   },
   {
     id: "judydoll",
-    src: "/banners/judydoll-bedak-spf.jpg",
+    src: "/banners/judydoll-spf-50-powder.jpg",
     brand: "JUDYDOLL",
-    alt: "Banner JUDYDOLL Bedak SPF 50+ PA+++: bedak tabur dan compact bernuansa pink.",
+    alt: "Banner JUDYDOLL SPF 50+ PA+++ Powder 24-Hour Oil Control: dua model dengan compact powder pink, bedak tabur, dan klaim #1 best-selling powder, 24-hour long-lasting, acne friendly.",
   },
 ];
 

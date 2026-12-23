@@ -434,3 +434,16 @@ Tanpa kredensial/rahasia.
   - `app/ProductThumb.tsx`: prop `imageVersion` untuk cache-busting gambar setelah upload; `app/admin/(protected)/catalog/ProductImageUploader.tsx` + integrasi di panel **Edit Produk** (`CatalogClient`) dengan preview, tombol upload/ganti, pesan sukses/error, `router.refresh()`.
   - DB Neon di-push untuk kolom baru (`prisma db push`); test: `tests/auth-validation.test.ts` (domain admin & penolakan register) + `tests/product-image.test.ts` (nama file & validasi tipe/ukuran).
   - **Uji:** `tsc --noEmit`, `npm run lint`, `npm test` (15 file, 157 test lulus), `npm run build` sukses. Integrasi runtime (Neon): login admin via `/api/auth/login` 200 + redirect `/admin/dashboard` + cookie; login advisor → dashboard; password salah 401; login customer 200 redirectTo null; register `@smartmatch.local` 400; `/admin/login` redirect `/login`; upload gambar: guest 401, advisor 403, tipe salah 400, merchandiser 200 (nama file sesuai aturan), tersimpan di DB, disajikan `/gambar` sebagai `image/jpeg`, audit log tercatat; data uji dibersihkan. Browser: login `merchandiser@smartmatch.local` di `/login` → otomatis masuk `/admin/dashboard`.
+---
+
+## Ganti gambar banner carousel slide ke-5 (JUDYDOLL)
+
+- **Tanggal:** 2026-12-24
+- **Fase:** 6 (UI beranda)
+- **Isi prompt:** `Ada foto pada banner carousel di slide ke 5 (judy doll), ubah pakai gambar yang ini` (lampiran: `Gemini_Generated_Image_f4762cd74f062e1f.jpeg`, 1935×480)
+
+- **Hasil:**
+  - Gambar lampiran pengguna disalin ke `public/banners/judydoll-spf-50-powder.jpg` (435 KB, 1935×480, rasio 4,03 sama dengan slide lain); file lama `public/banners/judydoll-bedak-spf.jpg` dihapus agar tidak ada aset ganda.
+  - `app/HeroCarousel.tsx`: slide ke-5 (`id: judydoll`) memakai `src: "/banners/judydoll-spf-50-powder.jpg"` dan `alt` diperbarui sesuai isi gambar (SPF 50+ PA+++ Powder, 24-Hour Oil Control, #1 best-selling powder, 24-hour long-lasting, acne friendly).
+  - `README.md`: catatan banner JUDYDOLL diperbarui.
+  - **Uji:** `tsc --noEmit` lolos, `npm run lint` bersih, `npm test` 15 file / 157 test lulus, `npm run build` sukses; server lokal (port 3000 & 3443) dijalankan ulang; `/banners/judydoll-spf-50-powder.jpg` disajikan 200.
