@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  /* Palet terinspirasi vibe beauty retail Indonesia: pink magenta, putih,
-     hitam plum, dan rose lembut (tanpa logo/merek resmi). */
+  /* Palet terinspirasi vibe beauty commerce: pink magenta cerah, putih,
+     plum gelap, dan rose lembut (tanpa logo/merek resmi). */
   --background: #ffffff;
-  --foreground: #160e12;
-  --surface: #fdf7fa;
-  --surface-strong: #f7e9f0;
-  --muted: #6f5f67;
-  --border: #f0dfe6;
-  --accent: #d81b6a;
-  --accent-hover: #b41456;
-  --accent-soft: #fff0f6;
+  --foreground: #23141c;
+  --surface: #fff7fb;
+  --surface-strong: #ffeaf3;
+  --muted: #75636d;
+  --border: #f3d9e6;
+  --accent: #e91e78;
+  --accent-hover: #c91563;
+  --accent-soft: #fff0f7;
   --accent-foreground: #ffffff;
-  --blush: #ffd3e3;
+  --blush: #ffd6e6;
   --success: #0f7b4d;
   --warning: #9a5b00;
 }
@@ -49,6 +49,25 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.015em;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  opacity: 0.5;
 }
 
 :focus-visible {

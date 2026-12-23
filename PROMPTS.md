@@ -275,3 +275,20 @@ Tanpa kredensial/rahasia.
   - `package.json` & `package-lock.json`: nama paket menjadi `sociolla-smart-match`.
   - Data produk tetap 52 baris dummy di `data/products.csv`; tidak ada data/foto yang diambil dari situs Sociolla.
   - **Uji:** `tsc --noEmit`, `npm run lint`, `npm test`, `npm run build` sukses; server HTTP 3000 & HTTPS 3443 dijalankan ulang.
+
+---
+
+## Perapian UI/UX — Vibe beauty commerce
+
+- **Tanggal:** 2026-12-23
+- **Fase:** 6 (UI/UX)
+- **Isi prompt:** `Buat design ui/ux nya senada dengan milik sociolla, ini preferensi nya https://www.sociolla.com/`
+
+- **Hasil:**
+  - `app/globals.css`: palet diperbarui ke pink magenta lebih cerah (`#e91e78`), foreground plum (`#23141c`), surface pink (`#fff7fb`), border pink lembut (`#f3d9e6`), blush (`#ffd6e6`); heading letter-spacing dirapatkan; tap-highlight transparan; spinner number input lebih lembut.
+  - `app/layout.tsx`: ditambahkan strip pengumuman gradient pink di atas header; header kembali terang (putih transparan, border pink, shadow pink lembut); wordmark "Sociolla Smart-Match" (Sociolla berwarna accent, ikon bulat gradient S).
+  - `app/HeaderUser.tsx`: warna disesuaikan untuk header terang (nama muted, tombol Keluar outline pink saat hover, link Masuk hover accent, tombol Daftar pill pink dengan shadow lembut).
+  - `app/page.tsx`: hero diubah menjadi kartu gradient pink lembut dengan aksen blur pink/putih, badge pill, judul hitam plum dengan highlight gradient pink, chip fitur; kartu langkah dengan nomor bulat pink dan hover lift/shadow.
+  - `app/HomeActions.tsx`: kartu pilihan dengan efek hover lift, border pink, dan shadow lembut.
+  - Catatan: tidak melakukan scraping terhadap sociolla.com; perubahan mengikuti pola umum beauty commerce (putih–pink magenta, kartu rounded, pill button, soft shadow) tanpa logo/resource resmi.
+  - **Uji:** `tsc --noEmit`, `npm run lint`, `npm test`, `npm run build` sukses; server HTTP 3000 & HTTPS 3443 dijalankan ulang.

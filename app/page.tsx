@@ -23,35 +23,52 @@ const steps = [
 export default function HomePage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
-      <section className="relative overflow-hidden rounded-3xl bg-foreground px-6 py-10 text-background sm:px-10 sm:py-14">
+      <section className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-accent-soft via-surface to-blush/70 px-6 py-10 sm:px-10 sm:py-14">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-accent/35 blur-3xl"
+          className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-accent/25 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-blush/20 blur-3xl"
+          className="pointer-events-none absolute -bottom-24 -left-10 h-56 w-56 rounded-full bg-white/80 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-8 top-8 hidden h-24 w-24 rotate-12 rounded-[2rem] border border-white/70 bg-white/40 shadow-[0_20px_50px_-24px_rgba(233,30,120,0.6)] backdrop-blur sm:block"
         />
         <div className="relative max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-blush">
+          <p className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-accent shadow-sm">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
             Sociolla Smart-Match · Scan &amp; Rekomendasi
           </p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">
+          <h1 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
             Makeup yang cocok,{" "}
-            <span className="text-blush">dengan budget yang terkendali.</span>
+            <span className="bg-gradient-to-r from-accent to-[#ff5ea8] bg-clip-text text-transparent">
+              dengan budget yang terkendali.
+            </span>
           </h1>
-          <p className="mt-4 text-base text-background/75 sm:text-lg">
+          <p className="mt-4 text-base text-muted sm:text-lg">
             Smart-Match menganalisis wajah di perangkat Anda untuk memperkirakan bentuk wajah, undertone, dan
             skintone, lalu menyusun bundle sesuai gaya dan anggaran. Semua analisis wajah berjalan di browser.
           </p>
+          <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
+            <span className="rounded-full bg-white/85 px-3 py-1.5 text-foreground shadow-sm">Scan di browser</span>
+            <span className="rounded-full bg-white/85 px-3 py-1.5 text-foreground shadow-sm">Privasi terjaga</span>
+            <span className="rounded-full bg-white/85 px-3 py-1.5 text-foreground shadow-sm">Smart Budget Bundle</span>
+          </div>
         </div>
       </section>
 
       <section className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Alur aplikasi">
         {steps.map((step, index) => (
-          <article key={step.title} className="rounded-2xl border border-border bg-surface p-5">
-            <span className="text-xs font-semibold text-accent">0{index + 1}</span>
-            <h2 className="mt-2 font-semibold">{step.title}</h2>
+          <article
+            key={step.title}
+            className="rounded-2xl border border-border bg-surface p-5 transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_16px_35px_-24px_rgba(233,30,120,0.5)]"
+          >
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">
+              0{index + 1}
+            </span>
+            <h2 className="mt-3 font-semibold">{step.title}</h2>
             <p className="mt-1 text-sm text-muted">{step.body}</p>
           </article>
         ))}

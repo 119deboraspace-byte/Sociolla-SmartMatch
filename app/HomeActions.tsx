@@ -88,8 +88,8 @@ export function HomeActions() {
             onClick={() => void choose(option.mode)}
             className={`rounded-2xl border p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-50 ${
               option.primary
-                ? "border-accent bg-accent-soft/50 hover:bg-accent-soft"
-                : "border-border bg-background hover:border-foreground/40"
+                ? "border-accent bg-accent-soft/70 shadow-[0_10px_24px_-18px_rgba(233,30,120,0.7)] hover:bg-accent-soft"
+                : "border-border bg-background hover:-translate-y-0.5 hover:border-accent/50 hover:shadow-[0_10px_24px_-18px_rgba(233,30,120,0.45)]"
             }`}
           >
             <span className="block font-semibold">{option.title}</span>
