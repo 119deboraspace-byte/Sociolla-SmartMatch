@@ -526,3 +526,16 @@ Tanpa kredensial/rahasia.
   - `app/globals.css`: animasi `sparkle-twinkle` opasitas diturunkan dari 0,58–1 menjadi **0,36–0,78** (skala 0,88–1,12); reduced-motion opasitas 0,72 (sebelumnya 1); drop-shadow dasar sedikit dilembutkan.
   - `README.md` & `PROMPTS.md` diperbarui.
   - **Uji:** `tsc --noEmit` lolos, `npm run lint` bersih, `npm test` (181 test) lulus, `npm run build` sukses. Verifikasi browser pada viewport 1258 px: `contentLeft=53`, rail kiri 0–49 (10 sparkle, `maxR=47`, overflow 0); `contentRight=1205`, rail kanan 1209–1258 (10 sparkle, `minL=1210`, overflow 0) — tidak ada sparkle yang masuk area konten; screenshot `/katalog` mengonfirmasi ornamen hanya di tepi kiri/kanan dengan opacity lebih lembut.
+---
+
+## Ornamen sparkle disebar sebagai background & opacity diturunkan lagi
+
+- **Tanggal:** 2026-12-25
+- **Fase:** 6 (perapian UI)
+- **Isi prompt:** `Buat ornament menyebar tapi sebagai background, jadi tetap menghiasi tanpa menutupi tulisan, kurangi lagi opacitynya`
+
+- **Hasil:**
+  - `app/SideSparkles.tsx`: rail gutter kiri/kanan diganti dengan sebaran **39 sparkle** (12–28 px; bintang, cross, dot; tint silver/pink/white) pada koordinat persen kiri 4–95% dan atas 6–93% sehingga ornamen menyebar di seluruh background. Setiap sparkle diposisikan dengan wrapper `-translate-x-1/2 -translate-y-1/2` (animasi pada elemen dalam) agar tidak terpotong di tepi. Lapisan tetap `pointer-events-none fixed inset-0 z-0` — konten utama `z-10`, header `z-20` — sehingga sparkle berada di belakang konten/tulisan. Warna & outline dilembutkan, glow sisi diturunkan ke 0,28, tampil mulai `lg`.
+  - `app/globals.css`: animasi `sparkle-twinkle` opacity diturunkan lagi dari 0,36–0,78 menjadi **0,14–0,38** (skala 0,9–1,08, rotasi 8°); reduced-motion opacity 0,3; drop-shadow dasar 0,16.
+  - `README.md` & `PROMPTS.md` diperbarui.
+  - **Uji:** `tsc --noEmit` lolos, `npm run lint` bersih, `npm test` (181 test) lulus, `npm run build` sukses. Verifikasi browser: 39 `.sparkle-star`, `z-index` sparkle 0 vs `<main>` 10, `pointer-events: none`; screenshot `/katalog` & beranda menunjukkan sparkle tersebar halus di belakang konten dan teks tetap jelas terbaca.
