@@ -316,7 +316,8 @@ export function ResultClient() {
           <div>
             <h2 className="font-semibold">Langkah berikutnya</h2>
             <p className="mt-1 text-sm text-muted">
-              Pilih gaya (preset atau AI Style Match) lalu tentukan budget nominal atau tanpa budget.
+              Tulis gaya makeup yang kamu inginkan (open type), tentukan budget atau kosongkan untuk unlimited, lalu
+              lihat rekomendasi produk makeup yang cocok dengan hasil analisis wajah.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -325,7 +326,7 @@ export function ResultClient() {
               onClick={() => router.push("/style")}
               className="inline-flex h-10 items-center rounded-full bg-accent px-5 text-sm font-semibold text-accent-foreground hover:bg-accent-hover"
             >
-              Pilih Gaya &amp; Budget
+              Atur Gaya &amp; Budget
             </button>
             <Link
               href="/scan?mode=preset"

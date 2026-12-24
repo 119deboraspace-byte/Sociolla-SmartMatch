@@ -100,6 +100,12 @@ export function labToHex(lab: Lab): string {
   return rgbToHex(labToRgb(lab));
 }
 
+/** Hex sRGB (#RRGGBB) → CIELAB D65; null bila format hex tidak valid. */
+export function hexToLab(hex: string): Lab | null {
+  const rgb = hexToRgb(hex);
+  return rgb ? rgbToLab(rgb) : null;
+}
+
 /** Median dari daftar angka (mengembalikan 0 untuk daftar kosong). */
 export function median(values: readonly number[]): number {
   if (values.length === 0) return 0;

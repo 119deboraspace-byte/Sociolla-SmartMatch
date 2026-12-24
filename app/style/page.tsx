@@ -11,11 +11,12 @@ export default function StylePage() {
       <header className="max-w-2xl">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">Gaya &amp; budget</p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-          Pilih gaya, lalu tentukan budget
+          Tulis gaya makeup impianmu, tentukan budget
         </h1>
         <p className="mt-2 text-sm text-muted sm:text-base">
-          Preset Douyin, Soft Glam, Natural, Bold, atau AI Style Match (2 gaya teratas + alasan). Setelah ini Anda
-          diarahkan ke Smart Budget Bundle sesuai profil hasil scan.
+          Gaya makeup sekarang open type: tulis deskripsi bebas sesuai seleramu, AI Style Match tetap menyarankan tren
+          yang cocok dengan profil wajah. Budget boleh dikosongkan untuk unlimited — sistem merekomendasikan produk
+          terbaik mulai dari base, bedak, lip, eyeshadow, dan lainnya. Bundle hemat hadir sebagai pilihan sekunder.
         </p>
       </header>
       <div className="mt-6">

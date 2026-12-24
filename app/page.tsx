@@ -30,12 +30,12 @@ const steps = [
     body: "Tepat satu wajah, kecerahan, color cast, dan blur diperiksa. Bentuk wajah, skintone, dan estimasi undertone (k-NN) tampil dengan confidence.",
   },
   {
-    title: "Koreksi, gaya & promo",
-    body: "Koreksi hasil dengan alasan wajib, pilih gaya (termasuk AI Style Match), dan lihat bundle promo yang sudah disetujui Merchandiser.",
+    title: "Gaya terbuka & budget",
+    body: "Koreksi hasil bila perlu, tulis gaya makeup impianmu (open type) — AI Style Match menyarankan tren yang cocok dengan profil wajah. Budget boleh kosong untuk unlimited.",
   },
   {
-    title: "Simpan & keranjang",
-    body: "Simpan look di perangkat atau masuk/daftar sebagai customer untuk Add to Cart, ubah jumlah, dan hapus item di keranjang.",
+    title: "Rekomendasi & keranjang",
+    body: "Rekomendasi produk per kategori (base, bedak/powder, lip, eyeshadow, blush) plus bundle hemat opsional dari produk stok lama. Add to Cart lalu masuk/daftar sebagai customer untuk keranjang.",
   },
 ];
 
@@ -122,7 +122,7 @@ export default async function HomePage() {
               Lihat semua produk &amp; shade
             </Link>
             <Link href="/bundle" className="underline underline-offset-4">
-              Lihat rekomendasi bundle
+              Lihat rekomendasi makeup
             </Link>
           </div>
         </div>
@@ -165,7 +165,8 @@ export default async function HomePage() {
       <section className="mt-6 rounded-2xl border border-border p-5 sm:p-6">
         <h2 className="font-semibold">Sudah punya hasil scan?</h2>
         <p className="mt-1 text-sm text-muted">
-          Lanjut langsung ke pemilihan gaya atau uji mesin Smart Budget Bundle dengan profil manual.
+          Lanjut langsung ke pemilihan gaya terbuka &amp; budget, lalu lihat rekomendasi makeup yang cocok dengan profil
+          dan hasil analisis wajah.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <Link
@@ -179,7 +180,7 @@ export default async function HomePage() {
             id="status"
             className="inline-flex items-center rounded-full border border-border px-4 py-2 text-sm font-semibold hover:border-foreground/40"
           >
-            Coba Smart Budget Bundle
+            Coba Rekomendasi Makeup
           </Link>
         </div>
       </section>

@@ -27,7 +27,16 @@ export async function PATCH(request: Request, ctx: RouteContext) {
 
   const old = await prisma.product.findUnique({
     where: { id },
-    select: { id: true, brand: true, name: true, category: true, rating: true, isHero: true, dupeGroup: true },
+    select: {
+      id: true,
+      brand: true,
+      name: true,
+      category: true,
+      rating: true,
+      isHero: true,
+      isBundleable: true,
+      dupeGroup: true,
+    },
   });
   if (!old) return NextResponse.json({ error: "Produk tidak ditemukan." }, { status: 404 });
 
@@ -36,7 +45,16 @@ export async function PATCH(request: Request, ctx: RouteContext) {
       const updated = await tx.product.update({
         where: { id },
         data: parsed.data,
-        select: { id: true, brand: true, name: true, category: true, rating: true, isHero: true, dupeGroup: true },
+        select: {
+          id: true,
+          brand: true,
+          name: true,
+          category: true,
+          rating: true,
+          isHero: true,
+          isBundleable: true,
+          dupeGroup: true,
+        },
       });
       await writeAuditLog(tx, {
         actor: auth.user,
@@ -72,6 +90,7 @@ export async function DELETE(_request: Request, ctx: RouteContext) {
       category: true,
       rating: true,
       isHero: true,
+      isBundleable: true,
       dupeGroup: true,
       shades: { select: { id: true, shadeName: true, stockQty: true, priceIdr: true } },
     },

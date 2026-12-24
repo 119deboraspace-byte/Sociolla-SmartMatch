@@ -49,6 +49,29 @@ function errorMessage(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback;
 }
 
+/** Himbauan pencahayaan sebelum unggah/ambil foto agar analisis AI akurat. */
+function LightingAdvice() {
+  return (
+    <aside
+      role="note"
+      aria-label="Himbauan pencahayaan sebelum foto"
+      className="mt-3 rounded-2xl border border-accent/40 bg-accent-soft/40 p-4 text-sm"
+    >
+      <p className="font-semibold text-accent">Himbauan pencahayaan sebelum foto</p>
+      <p className="mt-1 text-xs leading-relaxed text-foreground/80">
+        Supaya hasil analisis AI cam akurat (undertone, skintone, dan shade rekomendasi), pastikan pencahayaan baik
+        sebelum mengambil atau mengunggah foto:
+      </p>
+      <ul className="mt-2 space-y-1 text-xs leading-relaxed text-foreground/80">
+        <li>• Hadapkan wajah ke sumber cahaya putih/netral yang cukup (jendela siang hari atau lampu putih).</li>
+        <li>• Hindari cahaya redup, lampu berwarna, atau cahaya dari belakang (backlight) yang membuat wajah gelap.</li>
+        <li>• Tampilkan wajah polos tanpa filter/kacamata, satu wajah di frame, dan posisi kamera stabil.</li>
+        <li>• Cahaya buruk akan memicu peringatan dan hasil warna kulit bisa kurang tepat.</li>
+      </ul>
+    </aside>
+  );
+}
+
 function subscribeNoop(): () => void {
   return () => undefined;
 }
@@ -460,6 +483,7 @@ export function ScanClient() {
             <p className="mt-1 text-sm text-muted">
               Posisikan wajah menghadap kamera dengan cahaya cukup. Gambar hanya diproses di browser ini.
             </p>
+            <LightingAdvice />
             <div className="mt-4 overflow-hidden rounded-2xl border border-border bg-surface">
               {previewSrc && !cameraOn ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -526,6 +550,7 @@ export function ScanClient() {
             <p className="mt-1 text-sm text-muted">
               Gunakan foto dengan tepat satu wajah, cahaya cukup, dan tidak blur. Foto tidak diunggah ke server.
             </p>
+            <LightingAdvice />
             <label className="mt-4 inline-flex h-10 cursor-pointer items-center rounded-full bg-accent px-5 text-sm font-semibold text-accent-foreground hover:bg-accent-hover focus-within:outline focus-within:outline-2 focus-within:outline-accent">
               <span>Pilih Foto</span>
               <input

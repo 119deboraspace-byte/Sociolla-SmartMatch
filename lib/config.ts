@@ -127,6 +127,34 @@ export const CART_CONFIG = {
   pendingMaxAgeMs: 24 * 60 * 60 * 1000,
 } as const;
 
+/** Rekomendasi produk utama & input budget (bukan bundle). */
+export const RECOMMENDATION_CONFIG = {
+  /** Urutan kategori yang direkomendasikan (satu produk per kategori bila tersedia). */
+  categories: ["base", "setting_powder", "lip", "eyeshadow", "blush", "highlighter"] as Category[],
+  /** Kelipatan praktis pilihan cepat budget (Rp). */
+  budgetStepIdr: 50_000,
+  budgetSuggestionsIdr: [300_000, 500_000, 700_000, 1_000_000, 1_500_000, 2_000_000],
+  descriptionMaxLength: 300,
+  /** Bobot tambahan kedekatan warna base dengan tone kulit hasil scan (rasio dari bobot skintone). */
+  colorFitWeightRatio: 0.75,
+  /** ΔE di atas nilai ini dianggap tidak dekat (bonus kedekatan warna = 0). */
+  colorFitDeltaEMax: 35,
+  heroBonus: 4,
+} as const;
+
+/**
+ * Bundle sekunder "Ambil Bundle Lebih Hemat": hanya produk yang dicentang
+ * bundle-able oleh admin DAN kurang laku (sell-through rendah) atau stok lama (stok besar).
+ */
+export const CLEARANCE_CONFIG = {
+  maxSellThrough: 0.2,
+  minStock: 5,
+  /** Stok di atas/ sama dengan nilai ini dianggap stok lama (proxy umur stok). */
+  highStockThreshold: 30,
+  /** Jumlah hari jendela penjualan untuk menghitung sell-through. */
+  windowDays: 30,
+} as const;
+
 /** Aturan promo produk kurang laku (slow-moving) & evaluasi AI. */
 export const PROMO_CONFIG = {
   /** Jendela penjualan (hari) untuk menghitung sell-through. */

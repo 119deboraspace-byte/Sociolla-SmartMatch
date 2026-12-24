@@ -35,7 +35,16 @@ export async function POST(request: Request) {
     const product = await prisma.$transaction(async (tx) => {
       const created = await tx.product.create({
         data: { ...parsed.data, isDummy: true },
-        select: { id: true, brand: true, name: true, category: true, rating: true, isHero: true, dupeGroup: true },
+        select: {
+          id: true,
+          brand: true,
+          name: true,
+          category: true,
+          rating: true,
+          isHero: true,
+          isBundleable: true,
+          dupeGroup: true,
+        },
       });
       await writeAuditLog(tx, {
         actor: auth.user,

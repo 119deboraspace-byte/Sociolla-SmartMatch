@@ -91,6 +91,8 @@ model Product {
   category  String // base | blush | lip | setting_powder | highlighter
   rating    Float    @default(0)
   isHero    Boolean  @default(false)
+  /// Dicentang admin: produk boleh masuk bundle sekunder "Ambil Bundle Lebih Hemat" (stok lama/kurang laku).
+  isBundleable Boolean @default(false)
   dupeGroup String?
   sourceUrl String?
   /// Nama file gambar relatif, mis. "gambar/laneige-neo-cushion-the-glow.jpg"

@@ -55,7 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 Katalog
               </Link>
               <Link href="/bundle" className="font-medium text-foreground/80 hover:text-accent">
-                Bundle
+                Rekomendasi
               </Link>
               <Link href="/cart" className="font-medium text-foreground/80 hover:text-accent">
                 Keranjang

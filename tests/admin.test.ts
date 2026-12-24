@@ -20,6 +20,7 @@ describe("validasi produk admin", () => {
       category: "base",
       rating: 4.8,
       isHero: true,
+      isBundleable: true,
       dupeGroup: "  base-silk ",
     });
     expect(result.ok).toBe(true);
@@ -30,6 +31,7 @@ describe("validasi produk admin", () => {
         category: "base",
         rating: 4.8,
         isHero: true,
+        isBundleable: true,
         dupeGroup: "base-silk",
       });
     }
@@ -45,7 +47,10 @@ describe("validasi produk admin", () => {
       dupeGroup: "   ",
     });
     expect(result.ok).toBe(true);
-    if (result.ok) expect(result.data.dupeGroup).toBeNull();
+    if (result.ok) {
+      expect(result.data.dupeGroup).toBeNull();
+      expect(result.data.isBundleable).toBe(false);
+    }
   });
 
   it("menolak produk dengan kategori/rating/field tidak valid", () => {
@@ -56,6 +61,7 @@ describe("validasi produk admin", () => {
     expect(validateProductPayload({ ...base, rating: 5.1 }).ok).toBe(false);
     expect(validateProductPayload({ ...base, rating: "4" }).ok).toBe(false);
     expect(validateProductPayload({ ...base, isHero: "ya" }).ok).toBe(false);
+    expect(validateProductPayload({ ...base, isBundleable: "ya" }).ok).toBe(false);
     expect(validateProductPayload({ ...base, dupeGroup: "x".repeat(61) }).ok).toBe(false);
     expect(validateProductPayload(null).ok).toBe(false);
   });

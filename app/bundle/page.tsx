@@ -1,22 +1,16 @@
+import Link from "next/link";
 import { connection } from "next/server";
-import type { ReactNode } from "react";
 import { AddToCartButton } from "@/app/AddToCartButton";
 import { ProductCartButton } from "@/app/ProductCartButton";
 import { ProductThumb } from "@/app/ProductThumb";
-import {
-  buildBundle,
-  type BundleAlternative,
-  type BundleItem,
-  type BundleResult,
-  type BundleShade,
-} from "@/lib/bundle-engine";
+import type { BundleItem, BundleShade } from "@/lib/bundle-engine";
 import { getBundleRules } from "@/lib/bundle-rules";
 import type { CartAddPayload } from "@/lib/cart-payload";
-import { selectActivePromosForProfile, type ActivePromoOffer } from "@/lib/promo-builder";
-import { PendingCartAutoAdd } from "./PendingCartAutoAdd";
-import { SaveLookButton } from "./SaveLookButton";
+import { CLEARANCE_CONFIG, RECOMMENDATION_CONFIG } from "@/lib/config";
 import {
   CATEGORY_LABELS,
+  FACE_SHAPES,
+  FACE_SHAPE_LABELS,
   SKINTONES,
   SKINTONE_LABELS,
   STYLES,
@@ -24,20 +18,27 @@ import {
   UNDERTONES,
   UNDERTONE_LABELS,
   type Category,
+  type FaceShape,
   type Skintone,
   type Style,
   type Undertone,
 } from "@/lib/constants";
 import { formatIdr, formatPercent } from "@/lib/format";
+import { getMakeupTrend, recommendOpenStyle } from "@/lib/makeup-styles";
 import { prisma } from "@/lib/prisma";
+import { selectActivePromosForProfile, type ActivePromoOffer } from "@/lib/promo-builder";
+import {
+  buildClearanceBundle,
+  buildProductRecommendations,
+  type CategoryRecommendation,
+  type ClearanceBundleResult,
+  type ProductRecommendationResult,
+} from "@/lib/recommendation";
+import { PendingCartAutoAdd } from "./PendingCartAutoAdd";
+import { SaveLookButton } from "./SaveLookButton";
 
 // Halaman ini membaca database & query string per request (bukan statis).
 export const instant = false;
-
-const DEFAULT_STYLE: Style = "soft_glam";
-const DEFAULT_UNDERTONE: Undertone = "warm";
-const DEFAULT_SKINTONE: Skintone = "medium";
-const DEFAULT_BUDGET = 700000;
 
 function firstParam(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -51,28 +52,29 @@ function pickOption<T extends string>(
   return value && (options as readonly string[]).includes(value) ? (value as T) : fallback;
 }
 
-function badgeClass(badge: string): string {
-  switch (badge) {
-    case "Hero":
-      return "bg-foreground text-background";
-    case "Dupe":
-    case "Lebih Hemat":
-      return "bg-accent-soft text-accent";
-    case "Opsional":
-      return "border border-border bg-surface text-muted";
-    default:
-      return "border border-border text-muted";
-  }
+function salesWindowStart(): Date {
+  return new Date(Date.now() - CLEARANCE_CONFIG.windowDays * 24 * 60 * 60 * 1000);
 }
 
-function cartPayload(
-  result: BundleResult,
-  mode: "MAIN" | "SAVER" | "UPGRADE",
-  items: BundleItem[],
-): CartAddPayload {
+function parseOptionalNumber(value: string | undefined): number | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!/^-?\d+(\.\d+)?$/.test(trimmed)) return null;
+  const parsed = Number(trimmed);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+type LookProfile = {
+  style: Style;
+  undertone: Undertone;
+  skintone: Skintone;
+  budgetIdr: number | null;
+};
+
+function makeCartPayload(profile: LookProfile, items: readonly BundleItem[], mode: CartAddPayload["mode"]): CartAddPayload {
   return {
-    style: result.input.style,
-    budgetIdr: result.input.budgetIdr,
+    style: profile.style,
+    budgetIdr: profile.budgetIdr,
     mode,
     promoBundleId: null,
     items: items.map((item) => ({
@@ -84,30 +86,53 @@ function cartPayload(
   };
 }
 
-type ShadeOption = {
-  shadeId: string;
-  shadeName: string;
-  priceIdr: number;
-  stockQty: number;
-};
+function badgeClass(badge: string): string {
+  switch (badge) {
+    case "Hero":
+      return "bg-foreground text-background";
+    case "Stok lama":
+      return "bg-accent-soft text-accent";
+    default:
+      return "border border-border text-muted";
+  }
+}
 
-function ItemCard({
-  item,
-  action,
-  lowStockThreshold,
-  shadeOptions,
-  singleCartPayload,
+function ItemReason({ text }: { text: string }) {
+  return <p className="mt-2 text-xs leading-relaxed text-muted">{text}</p>;
+}
+
+function CategoryCard({
+  category,
+  profile,
 }: {
-  item: BundleItem;
-  action?: ReactNode;
-  lowStockThreshold: number;
-  shadeOptions?: ShadeOption[];
-  singleCartPayload?: CartAddPayload | null;
+  category: CategoryRecommendation;
+  profile: LookProfile;
 }) {
-  const lowStock = item.stockQty <= lowStockThreshold;
+  if (category.status !== "RECOMMENDED" || !category.item) {
+    return (
+      <article className="flex h-full flex-col rounded-2xl border border-dashed border-border bg-background p-4">
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted">{category.label}</p>
+        <p className="mt-3 text-sm font-medium">
+          {category.status === "NO_PRODUCTS" ? "Belum tersedia" : "Belum masuk budget"}
+        </p>
+        <p className="mt-1 text-xs leading-relaxed text-muted">{category.message}</p>
+      </article>
+    );
+  }
+
+  const item = category.item;
+  const itemProfile: LookProfile = { ...profile, style: profile.style };
   return (
-    <article className="flex h-full flex-col rounded-2xl border border-border bg-background p-4">
-      <div className="flex items-start gap-3">
+    <article className="flex h-full flex-col rounded-2xl border border-border bg-background p-4 transition hover:border-accent/40">
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-accent">{category.label}</p>
+        {item.badge ? (
+          <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${badgeClass(item.badge)}`}>
+            {item.badge}
+          </span>
+        ) : null}
+      </div>
+      <div className="mt-3 flex items-start gap-3">
         <ProductThumb
           productName={item.productName}
           imageFile={item.imageFile}
@@ -116,68 +141,21 @@ function ItemCard({
           className="mt-0.5"
         />
         <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <p className="text-xs uppercase tracking-wide text-muted">{item.brand}</p>
-            {item.badge ? (
-              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${badgeClass(item.badge)}`}>
-                {item.badge}
-              </span>
-            ) : null}
-          </div>
+          <p className="text-xs uppercase tracking-wide text-muted">{item.brand}</p>
           <h3 className="font-semibold leading-snug">{item.productName}</h3>
-          <p className="text-sm text-muted">
-            <span className="font-medium text-foreground">Shade rekomendasi: {item.shadeName}</span> ·{" "}
-            {CATEGORY_LABELS[item.category]}
+          <p className="mt-0.5 text-sm text-muted">
+            Shade: <span className="font-medium text-foreground">{item.shadeName}</span>
+          </p>
+          <p className="mt-1 font-semibold">{formatIdr(item.priceIdr)}</p>
+          <p className="text-xs text-muted">
+            ★ {item.rating.toFixed(1)} · Stok {item.stockQty}
           </p>
         </div>
       </div>
-      <div className="mt-3 flex items-center justify-between gap-2 text-sm">
-        <span className="font-semibold">{formatIdr(item.priceIdr)}</span>
-        <span className="text-muted">
-          ★ {item.rating.toFixed(1)} · Stok {item.stockQty}
-        </span>
-      </div>
-      {lowStock ? (
-        <p className="mt-1 text-xs font-medium text-warning">Stok menipis</p>
-      ) : null}
-      {shadeOptions && shadeOptions.length > 1 ? (
-        <div className="mt-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
-            Pilihan shade ({shadeOptions.length})
-          </p>
-          <div className="mt-1.5 flex flex-wrap gap-1">
-            {shadeOptions.map((option) => {
-              const selected = option.shadeId === item.shadeId;
-              const out = option.stockQty <= 0;
-              return (
-                <span
-                  key={option.shadeId}
-                  title={
-                    selected
-                      ? `Rekomendasi · ${formatIdr(option.priceIdr)}`
-                      : `${formatIdr(option.priceIdr)}${out ? " · stok habis" : ""}`
-                  }
-                  className={`rounded-full px-2 py-0.5 text-[11px] ${
-                    selected
-                      ? "bg-accent font-semibold text-accent-foreground"
-                      : out
-                        ? "border border-border text-muted line-through"
-                        : "border border-border bg-background text-muted"
-                  }`}
-                >
-                  {option.shadeName}
-                  {selected ? " ✓" : ""}
-                </span>
-              );
-            })}
-          </div>
-        </div>
-      ) : null}
-      <p className="mt-2 text-xs leading-relaxed text-muted">{item.reason}</p>
-      {action ? <div className="mt-3">{action}</div> : null}
+      <ItemReason text={item.reason} />
       <div className="mt-auto flex justify-end pt-3">
         <ProductCartButton
-          payload={singleCartPayload ?? null}
+          payload={makeCartPayload(itemProfile, [item], "MAIN")}
           itemLabel={`${item.brand} ${item.productName}`}
           shadeName={item.shadeName}
         />
@@ -186,252 +164,163 @@ function ItemCard({
   );
 }
 
-function AlternativeCard({
-  alternative,
-  action,
+function RecommendationsSection({
+  recommendations,
+  profile,
 }: {
-  alternative: BundleAlternative;
-  action?: ReactNode;
+  recommendations: ProductRecommendationResult;
+  profile: LookProfile;
 }) {
-  const isUpgrade = alternative.mode === "UPGRADE";
-  return (
-    <article
-      className={`rounded-2xl border p-5 ${
-        isUpgrade ? "border-accent bg-accent-soft/40" : "border-border bg-surface"
-      }`}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold">{alternative.label}</h3>
-        <span
-          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-            isUpgrade ? "bg-accent text-accent-foreground" : "bg-foreground text-background"
-          }`}
-        >
-          {isUpgrade
-            ? `+${formatIdr(alternative.differenceIdr)} (${formatPercent(
-                alternative.overBudgetRatio ?? 0,
-              )})`
-            : `Hemat ${formatIdr(alternative.differenceIdr)}`}
-        </span>
-      </div>
-      <p className="mt-2 text-sm text-muted">{alternative.note}</p>
-      <p className="mt-3 text-lg font-semibold">{formatIdr(alternative.totalIdr)}</p>
-      <ul className="mt-3 space-y-2">
-        {alternative.items.map((item) => (
-          <li key={item.shadeId} className="flex items-start gap-2 text-sm">
-            <ProductThumb
-              productName={item.productName}
-              imageFile={item.imageFile}
-              shadeHex={item.hex}
-              size="xs"
-              className="mt-0.5"
-            />
-            <span className="min-w-0 flex-1">
-              <span className="font-medium">
-                {item.brand} {item.productName}
-              </span>{" "}
-              <span className="text-muted">— {item.shadeName}</span>
-              <span className="block text-xs text-muted">{item.reason}</span>
-            </span>
-            <span className="shrink-0 font-medium">{formatIdr(item.priceIdr)}</span>
-          </li>
-        ))}
-      </ul>
-      {action ? <div className="mt-4">{action}</div> : null}
-    </article>
-  );
-}
+  const allPayload =
+    recommendations.items.length > 0 ? makeCartPayload(profile, recommendations.items, "MAIN") : null;
 
-function ResultView({
-  result,
-  lowStockThreshold,
-  shadeOptionsByProduct,
-}: {
-  result: BundleResult;
-  lowStockThreshold: number;
-  shadeOptionsByProduct: ReadonlyMap<string, ShadeOption[]>;
-}) {
-  if (result.status === "NO_CANDIDATES") {
-    return (
-      <div
-        role="status"
-        className="rounded-2xl border border-warning/30 bg-surface p-5"
-      >
-        <h2 className="font-semibold">Belum ada shade yang cocok</h2>
-        <p className="mt-1 text-sm text-muted">{result.message}</p>
-        <p className="mt-2 text-xs text-muted">
-          Kategori tanpa kandidat:{" "}
-          {result.missingCategories.map((c) => CATEGORY_LABELS[c]).join(", ")}.
+  return (
+    <section aria-labelledby="recommendation-heading" className="rounded-2xl border border-border p-5 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">Rekomendasi utama</p>
+          <h2 id="recommendation-heading" className="mt-1 text-xl font-semibold sm:text-2xl">
+            Rekomendasi Makeup untuk Kamu
+          </h2>
+          <p className="mt-1 text-sm text-muted">
+            Produk dipilih per kategori (base, bedak/powder, lip, eyeshadow, blush, highlighter) sesuai hasil analisis
+            wajah dan gaya pilihanmu. Tidak wajib diambil semua — tambahkan produk yang kamu mau lewat ikon keranjang
+            pink.
+          </p>
+        </div>
+        <div className="text-left sm:text-right">
+          <p className="text-xs uppercase tracking-wide text-muted">Total rekomendasi</p>
+          <p className="text-2xl font-semibold">{formatIdr(recommendations.totalIdr)}</p>
+          {recommendations.leftoverIdr !== null ? (
+            <p className="text-xs text-muted">
+              Budget {formatIdr(profile.budgetIdr ?? 0)} · sisa {formatIdr(recommendations.leftoverIdr)}
+            </p>
+          ) : (
+            <p className="text-xs text-muted">Budget unlimited — produk terbaik sesuai analisis</p>
+          )}
+        </div>
+      </div>
+
+      {recommendations.status === "EMPTY" && recommendations.message ? (
+        <p role="status" className="mt-4 rounded-xl border border-warning/40 bg-surface p-4 text-sm text-warning">
+          {recommendations.message}
         </p>
-      </div>
-    );
-  }
+      ) : null}
 
-  if (result.status === "BUDGET_TOO_LOW") {
-    return (
-      <div role="status" className="rounded-2xl border border-warning/30 bg-surface p-5">
-        <h2 className="font-semibold">Budget belum cukup</h2>
-        <p className="mt-1 text-sm text-muted">{result.message}</p>
-        <p className="mt-4 text-sm text-muted">Budget minimum yang dibutuhkan</p>
-        <p className="text-2xl font-semibold">{formatIdr(result.minimumBudgetIdr ?? 0)}</p>
-        <ul className="mt-4 space-y-2">
-          {result.minimumBudgetItems.map((item) => (
-            <li
-              key={item.category}
-              className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background px-3 py-2 text-sm"
-            >
-              <span>
-                <span className="font-medium">{CATEGORY_LABELS[item.category]}</span>
-                <span className="block text-xs text-muted">
-                  {item.brand} {item.productName} — {item.shadeName}
-                </span>
-              </span>
-              <span className="shrink-0 font-medium">{formatIdr(item.priceIdr)}</span>
-            </li>
-          ))}
-        </ul>
+      <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {recommendations.categories.map((category) => (
+          <CategoryCard key={category.category} category={category} profile={profile} />
+        ))}
       </div>
-    );
-  }
 
-  return (
-    <div className="space-y-8">
-      <section aria-labelledby="main-bundle-heading" className="rounded-2xl border border-border p-5 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-              {result.input.budgetIdr === null ? "Tanpa Budget" : "Dalam Budget"}
-            </p>
-            <h2 id="main-bundle-heading" className="mt-1 text-xl font-semibold">
-              Bundle Utama
-            </h2>
-            <p className="mt-1 text-sm text-muted">
-              {STYLE_LABELS[result.input.style]} · {UNDERTONE_LABELS[result.input.undertone]} ·{" "}
-              {SKINTONE_LABELS[result.input.skintone]}
-            </p>
-          </div>
-          <div className="text-left sm:text-right">
-            <p className="text-xs uppercase tracking-wide text-muted">Total</p>
-            <p className="text-2xl font-semibold">{formatIdr(result.totalIdr)}</p>
-            {result.input.budgetIdr !== null && result.leftoverIdr !== null ? (
-              <p className="text-xs text-muted">
-                Budget {formatIdr(result.input.budgetIdr)} · sisa {formatIdr(result.leftoverIdr)}
-              </p>
-            ) : (
-              <p className="text-xs text-muted">Hero pilihan tanpa batas budget</p>
-            )}
-          </div>
-        </div>
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
-          {result.items.map((item) => (
-            <ItemCard
-              key={item.shadeId}
-              item={item}
-              lowStockThreshold={lowStockThreshold}
-              shadeOptions={shadeOptionsByProduct.get(item.productId)}
-              singleCartPayload={cartPayload(result, "MAIN", [item])}
-            />
-          ))}
-        </div>
+      {allPayload ? (
         <div className="mt-5 flex flex-wrap items-start justify-between gap-3 border-t border-border pt-4">
           <p className="max-w-md text-xs text-muted">
-            Tambahkan bundle utama ke keranjang. Guest akan diarahkan ke halaman masuk/daftar lalu otomatis
-            kembali ke bundle ini dan item langsung masuk keranjang.
+            Ingin sekaligus? Masukkan semua produk rekomendasi utama ke keranjang. Guest akan diarahkan ke halaman
+            masuk/daftar lalu otomatis kembali ke sini dan item langsung masuk keranjang.
           </p>
-          <AddToCartButton
-            payload={cartPayload(result, "MAIN", result.items)}
-            label="Add to Cart — Bundle Utama"
-          />
+          <AddToCartButton payload={allPayload} label="Tambah Semua Rekomendasi ke Keranjang" />
         </div>
-      </section>
-
-      <SaveLookButton
-        look={{
-          styleLabel: STYLE_LABELS[result.input.style],
-          profileLabel: `${UNDERTONE_LABELS[result.input.undertone]} · ${SKINTONE_LABELS[result.input.skintone]}`,
-          budgetLabel:
-            result.input.budgetIdr === null ? "Tanpa budget" : `Budget ${formatIdr(result.input.budgetIdr)}`,
-          totalIdr: result.totalIdr,
-          items: result.items.map((item) => ({
-            brand: item.brand,
-            productName: item.productName,
-            shadeName: item.shadeName,
-            hex: item.hex,
-            priceIdr: item.priceIdr,
-          })),
-        }}
-      />
-
-      {result.optionals.length > 0 ? (
-        <section aria-labelledby="optional-heading">
-          <div className="mb-3">
-            <h2 id="optional-heading" className="text-lg font-semibold">
-              Opsional — sisa budget cukup
-            </h2>
-            <p className="text-sm text-muted">
-              Tidak termasuk total bundle utama. Tawaran berlaku selama harga item tidak melebihi sisa
-              budget {result.leftoverIdr !== null ? formatIdr(result.leftoverIdr) : ""}.
-            </p>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {result.optionals.map((item) => (
-              <ItemCard
-                key={item.shadeId}
-                item={item}
-                lowStockThreshold={lowStockThreshold}
-                shadeOptions={shadeOptionsByProduct.get(item.productId)}
-                singleCartPayload={cartPayload(result, "MAIN", [item])}
-                action={
-                  <AddToCartButton
-                    payload={cartPayload(result, "MAIN", [item])}
-                    label="Tambah Opsional ke Keranjang"
-                    variant="outline"
-                  />
-                }
-              />
-            ))}
-          </div>
-        </section>
       ) : null}
-
-      {result.saver || result.upgrade ? (
-        <section aria-labelledby="swap-heading">
-          <h2 id="swap-heading" className="mb-3 text-lg font-semibold">
-            Opsi Swap
-          </h2>
-          <div className="grid gap-4 lg:grid-cols-2">
-            {result.saver ? (
-              <AlternativeCard
-                alternative={result.saver}
-                action={
-                  <AddToCartButton
-                    payload={cartPayload(result, "SAVER", result.saver.items)}
-                    label="Add to Cart — Lebih Hemat"
-                    variant="outline"
-                  />
-                }
-              />
-            ) : null}
-            {result.upgrade ? (
-              <AlternativeCard
-                alternative={result.upgrade}
-                action={
-                  <AddToCartButton
-                    payload={cartPayload(result, "UPGRADE", result.upgrade.items)}
-                    label="Add to Cart — Naik Kelas"
-                    variant="outline"
-                  />
-                }
-              />
-            ) : null}
-          </div>
-        </section>
-      ) : null}
-    </div>
+    </section>
   );
 }
 
-function PromoSection({ promos, profile }: { promos: ActivePromoOffer[]; profile: BundleResult["input"] }) {
+function ClearanceBundleSection({
+  clearance,
+  profile,
+}: {
+  clearance: ClearanceBundleResult;
+  profile: LookProfile;
+}) {
+  const payload = clearance.items.length > 0 ? makeCartPayload(profile, clearance.items, "SAVER") : null;
+  return (
+    <section
+      aria-labelledby="clearance-heading"
+      className="mt-8 rounded-2xl border border-accent/40 bg-surface p-5 sm:p-6"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">Pilihan sekunder · opsional</p>
+          <h2 id="clearance-heading" className="mt-1 text-xl font-semibold sm:text-2xl">
+            Ambil Bundle Lebih Hemat
+          </h2>
+          <p className="mt-1 text-sm text-muted">
+            Bundle ini opsional dan berisi produk kurang laku atau stok lama yang sudah dicentang{" "}
+            <span className="font-medium">bundle-able</span> oleh admin, dipilih tetap dengan kecocokan profil &amp;
+            budget agar stoknya segera laku. Sistem utama tetap merekomendasikan produk makeup per kategori di atas.
+          </p>
+        </div>
+        {clearance.status === "OK" ? (
+          <div className="text-left sm:text-right">
+            <p className="text-xs uppercase tracking-wide text-muted">Total bundle hemat</p>
+            <p className="text-2xl font-semibold">{formatIdr(clearance.totalIdr)}</p>
+            {clearance.savingsIdr !== null && clearance.savingsIdr > 0 ? (
+              <p className="text-xs font-semibold text-accent">
+                Hemat {formatIdr(clearance.savingsIdr)} dari rekomendasi utama
+              </p>
+            ) : (
+              <p className="text-xs text-muted">{clearance.items.length} produk pilihan admin</p>
+            )}
+          </div>
+        ) : null}
+      </div>
+
+      {clearance.status === "EMPTY" ? (
+        <p role="status" className="mt-4 rounded-xl border border-border bg-background p-4 text-sm text-muted">
+          {clearance.message}
+        </p>
+      ) : (
+        <>
+          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+            {clearance.items.map((item) => (
+              <li
+                key={item.shadeId}
+                className="flex items-start justify-between gap-3 rounded-xl border border-border bg-background p-3 text-sm"
+              >
+                <span className="flex items-start gap-2">
+                  <ProductThumb
+                    productName={item.productName}
+                    imageFile={item.imageFile}
+                    shadeHex={item.hex}
+                    size="xs"
+                    className="mt-0.5"
+                  />
+                  <span>
+                    <span className="block text-xs uppercase tracking-wide text-muted">
+                      {item.brand} · {CATEGORY_LABELS[item.category] ?? item.category}
+                    </span>
+                    <span className="block font-medium">{item.productName}</span>
+                    <span className="block text-xs text-muted">
+                      {item.shadeName}
+                      {item.badge ? ` · ${item.badge}` : ""}
+                    </span>
+                  </span>
+                </span>
+                <span className="shrink-0 text-right font-semibold">{formatIdr(item.priceIdr)}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-xs text-muted">
+            Produk dipilih dari {clearance.eligibleCount} shade bundle-able yang kurang laku / stok lama (sell-through
+            &lt; {formatPercent(CLEARANCE_CONFIG.maxSellThrough, 0)} atau stok ≥ {CLEARANCE_CONFIG.highStockThreshold}).
+          </p>
+          {payload ? (
+            <div className="mt-4 flex flex-wrap items-start justify-between gap-3 border-t border-border pt-4">
+              <p className="max-w-md text-xs text-muted">
+                Tambahkan bundle hemat ke keranjang. Guest akan diarahkan ke halaman masuk/daftar lalu otomatis kembali
+                ke sini dan bundle langsung masuk keranjang.
+              </p>
+              <AddToCartButton payload={payload} label="Ambil Bundle Lebih Hemat" />
+            </div>
+          ) : null}
+        </>
+      )}
+    </section>
+  );
+}
+
+function PromoSection({ promos, profile }: { promos: ActivePromoOffer[]; profile: LookProfile }) {
   return (
     <section aria-labelledby="promo-heading" className="mt-8 space-y-4">
       <div>
@@ -446,7 +335,6 @@ function PromoSection({ promos, profile }: { promos: ActivePromoOffer[]; profile
       </div>
       {promos.map((promo) => {
         const config = promo.config;
-        const effectiveBudget = profile.budgetIdr ?? config.budgetIdr;
         return (
           <article key={promo.id} className="rounded-2xl border border-accent bg-accent-soft/30 p-5 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -464,8 +352,9 @@ function PromoSection({ promos, profile }: { promos: ActivePromoOffer[]; profile
                 <p className="text-xs uppercase tracking-wide text-muted">Total promo</p>
                 <p className="text-2xl font-semibold">{formatIdr(config.totalIdr)}</p>
                 <p className="text-xs text-muted">
-                  Budget {formatIdr(effectiveBudget)}
-                  {profile.budgetIdr === null ? " (tanpa budget)" : ""}
+                  {profile.budgetIdr === null
+                    ? "Budget unlimited — mengikuti budget usulan promo"
+                    : `Budget ${formatIdr(profile.budgetIdr)}`}
                 </p>
               </div>
             </div>
@@ -535,20 +424,76 @@ export default async function BundlePage({ searchParams }: PageProps<"/bundle">)
   await connection();
   const params = await searchParams;
 
-  const style = pickOption(firstParam(params.style), STYLES, DEFAULT_STYLE);
-  const undertone = pickOption(firstParam(params.undertone), UNDERTONES, DEFAULT_UNDERTONE);
-  const skintone = pickOption(firstParam(params.skintone), SKINTONES, DEFAULT_SKINTONE);
+  const faceShape = pickOption<FaceShape>(firstParam(params.faceShape), FACE_SHAPES, "oval");
+  const undertone = pickOption<Undertone>(firstParam(params.undertone), UNDERTONES, "warm");
+  const skintone = pickOption<Skintone>(firstParam(params.skintone), SKINTONES, "medium");
+
   const noBudget = firstParam(params.noBudget) === "1";
-  const budgetRaw = firstParam(params.budget)?.trim();
+  const budgetRaw = firstParam(params.budget)?.trim() ?? "";
   let budgetIdr: number | null = null;
-  if (!noBudget) {
-    budgetIdr = budgetRaw && /^\d+$/.test(budgetRaw) ? Number(budgetRaw) : DEFAULT_BUDGET;
+  if (!noBudget && budgetRaw.length > 0 && /^\d+$/.test(budgetRaw)) {
+    const parsedBudget = Number(budgetRaw);
+    if (Number.isFinite(parsedBudget) && parsedBudget > 0 && parsedBudget <= 1_000_000_000) {
+      budgetIdr = parsedBudget;
+    }
   }
 
-  const rawShades = await prisma.shade.findMany({
-    include: { product: true },
-    orderBy: [{ product: { name: "asc" } }, { shadeName: "asc" }],
-  });
+  const skinL = parseOptionalNumber(firstParam(params.skinL));
+  const skinA = parseOptionalNumber(firstParam(params.skinA));
+  const skinB = parseOptionalNumber(firstParam(params.skinB));
+  const skinLab =
+    skinL !== null &&
+    skinA !== null &&
+    skinB !== null &&
+    skinL >= 0 &&
+    skinL <= 100 &&
+    skinA >= -128 &&
+    skinA <= 127 &&
+    skinB >= -128 &&
+    skinB <= 127
+      ? { L: skinL, a: skinA, b: skinB }
+      : null;
+
+  const description = (firstParam(params.desc)?.trim() ?? "").slice(0, RECOMMENDATION_CONFIG.descriptionMaxLength);
+
+  const openProfile = { faceShape, undertone, skintone };
+  const openResult = recommendOpenStyle(openProfile, description);
+  const explicitStyle = firstParam(params.style);
+  const hasExplicitStyle = Boolean(explicitStyle && (STYLES as readonly string[]).includes(explicitStyle));
+  const effectiveStyle: Style =
+    description.length === 0 && hasExplicitStyle
+      ? (explicitStyle as Style)
+      : openResult.recommendation.canonicalStyle;
+  const trendFromQuery = getMakeupTrend(firstParam(params.trend));
+  const styleLabel =
+    description.length === 0 && trendFromQuery
+      ? trendFromQuery.label
+      : description.length === 0 && hasExplicitStyle
+        ? STYLE_LABELS[effectiveStyle]
+        : openResult.recommendation.label;
+  const styleSummary = openResult.recommendation.summary;
+
+  const since = salesWindowStart();
+  const [rawShades, rules, sales, approvedPromoRows] = await Promise.all([
+    prisma.shade.findMany({
+      include: { product: true },
+      orderBy: [{ product: { name: "asc" } }, { shadeName: "asc" }],
+    }),
+    getBundleRules(),
+    prisma.salesRecord.groupBy({
+      by: ["shadeId"],
+      where: { date: { gte: since } },
+      _sum: { unitsSold: true },
+    }),
+    prisma.promoBundle.findMany({
+      where: { status: "APPROVED" },
+      orderBy: [{ decidedAt: "desc" }, { createdAt: "desc" }],
+      take: 20,
+      select: { id: true, title: true, status: true, config: true },
+    }),
+  ]);
+
+  const soldByShade = new Map(sales.map((row) => [row.shadeId, row._sum.unitsSold ?? 0]));
   const shades: BundleShade[] = rawShades.map((shade) => ({
     shadeId: shade.id,
     productId: shade.productId,
@@ -566,150 +511,166 @@ export default async function BundlePage({ searchParams }: PageProps<"/bundle">)
     isHero: shade.product.isHero,
     dupeGroup: shade.product.dupeGroup,
     imageFile: shade.product.imageFile,
+    isBundleable: shade.product.isBundleable,
+    unitsSold: soldByShade.get(shade.id) ?? 0,
   }));
 
-  const rules = await getBundleRules();
-  const result = buildBundle({ style, undertone, skintone, budgetIdr }, shades, rules);
+  const recommendationInput = {
+    style: effectiveStyle,
+    undertone,
+    skintone,
+    budgetIdr,
+    skinLab,
+  };
+  const recommendations = buildProductRecommendations(recommendationInput, shades, rules);
+  const clearance = buildClearanceBundle(recommendationInput, shades, rules, recommendations);
 
-  const shadeOptionsByProduct = new Map<string, ShadeOption[]>();
-  for (const shade of shades) {
-    const options = shadeOptionsByProduct.get(shade.productId) ?? [];
-    options.push({
-      shadeId: shade.shadeId,
-      shadeName: shade.shadeName,
-      priceIdr: shade.priceIdr,
-      stockQty: shade.stockQty,
-    });
-    shadeOptionsByProduct.set(shade.productId, options);
-  }
-
-  const approvedPromoRows = await prisma.promoBundle.findMany({
-    where: { status: "APPROVED" },
-    orderBy: [{ decidedAt: "desc" }, { createdAt: "desc" }],
-    take: 20,
-    select: { id: true, title: true, status: true, config: true },
-  });
+  const lookProfile: LookProfile = { style: effectiveStyle, undertone, skintone, budgetIdr };
   const shadesById = new Map(shades.map((shade) => [shade.shadeId, shade]));
-  const promoOffers = selectActivePromosForProfile(
-    approvedPromoRows,
-    { style, undertone, skintone, budgetIdr },
-    shadesById,
-  );
+  const promoOffers = selectActivePromosForProfile(approvedPromoRows, lookProfile, shadesById);
+
+  const lookItems = recommendations.items.length > 0 ? recommendations.items : clearance.items;
+  const lookTotal = recommendations.items.length > 0 ? recommendations.totalIdr : clearance.totalIdr;
+  const look = {
+    styleLabel: `${styleLabel} (${STYLE_LABELS[effectiveStyle]})`,
+    profileLabel: `${FACE_SHAPE_LABELS[faceShape]} · ${UNDERTONE_LABELS[undertone]} · ${SKINTONE_LABELS[skintone]}`,
+    budgetLabel: budgetIdr === null ? "Budget unlimited" : `Budget ${formatIdr(budgetIdr)}`,
+    totalIdr: lookTotal,
+    items: lookItems.map((item) => ({
+      brand: item.brand,
+      productName: item.productName,
+      shadeName: item.shadeName,
+      hex: item.hex,
+      priceIdr: item.priceIdr,
+    })),
+  };
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-      <header className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-          Smart Budget Bundle
-        </p>
+      <PendingCartAutoAdd />
+
+      <header className="max-w-3xl">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">Rekomendasi &amp; bundle hemat</p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-          Susun bundle sesuai profil dan budget
+          Rekomendasi makeup sesuai profil &amp; budget
         </h1>
         <p className="mt-2 text-sm text-muted sm:text-base">
-          Profil dapat berasal dari hasil scan (halaman Gaya &amp; Budget) atau diubah manual di sini. Mesin
-          rekomendasi memilih satu produk per kategori wajib (base, blush, lip) dengan total tidak melebihi
-          budget, plus opsi Lebih Hemat dan Naik Kelas.
+          Sistem merekomendasikan produk makeup yang cocok per kategori mulai dari base, bedak (powder), lip product,
+          eyeshadow, blush, hingga highlighter. Bundle hanya pilihan sekunder yang muncul di bawah.
         </p>
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+          <span className="rounded-full border border-border bg-surface px-3 py-1.5 font-medium">
+            Profil: {FACE_SHAPE_LABELS[faceShape]} · {UNDERTONE_LABELS[undertone]} · {SKINTONE_LABELS[skintone]}
+          </span>
+          <span className="rounded-full border border-accent/40 bg-accent-soft px-3 py-1.5 font-semibold text-accent">
+            Gaya AI: {styleLabel} → {STYLE_LABELS[effectiveStyle]}
+          </span>
+          <span className="rounded-full border border-border bg-surface px-3 py-1.5 font-medium">
+            {budgetIdr === null ? "Budget unlimited" : `Budget ${formatIdr(budgetIdr)}`}
+          </span>
+        </div>
+        <p className="mt-3 text-sm text-muted">
+          {styleSummary}
+          {description ? (
+            <>
+              {" "}
+              <span className="text-foreground">
+                Deskripsi kamu: &ldquo;{description}&rdquo;
+              </span>
+            </>
+          ) : null}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-3">
+          <Link
+            href="/style"
+            className="inline-flex h-9 items-center rounded-full border border-border bg-background px-4 text-sm font-semibold hover:border-accent hover:text-accent"
+          >
+            Ubah Gaya &amp; Budget
+          </Link>
+          <Link
+            href="/katalog"
+            className="inline-flex h-9 items-center rounded-full border border-border bg-background px-4 text-sm font-semibold hover:border-accent hover:text-accent"
+          >
+            Lihat Semua Produk
+          </Link>
+        </div>
       </header>
-
-      <div className="mt-6">
-        <PendingCartAutoAdd />
-      </div>
 
       <form
         action="/bundle"
         method="get"
         className="mt-6 rounded-2xl border border-border bg-surface p-4 sm:p-5"
       >
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <h2 className="font-semibold">Sesuaikan gaya &amp; budget</h2>
+        <p className="mt-1 text-xs text-muted">
+          Tulis ulang deskripsi gaya makeup (open type) dan isi budget. Kosongkan kolom budget untuk budget unlimited.
+        </p>
+        <input type="hidden" name="faceShape" value={faceShape} />
+        <input type="hidden" name="undertone" value={undertone} />
+        <input type="hidden" name="skintone" value={skintone} />
+        {skinLab ? (
+          <>
+            <input type="hidden" name="skinL" value={String(skinLab.L)} />
+            <input type="hidden" name="skinA" value={String(skinLab.a)} />
+            <input type="hidden" name="skinB" value={String(skinLab.b)} />
+          </>
+        ) : null}
+        <div className="mt-3 grid gap-4 sm:grid-cols-2">
           <label className="flex flex-col gap-1 text-sm">
-            <span className="font-medium">Gaya</span>
-            <select
-              name="style"
-              defaultValue={style}
-              className="h-10 rounded-xl border border-border bg-background px-3"
-            >
-              {STYLES.map((option) => (
-                <option key={option} value={option}>
-                  {STYLE_LABELS[option]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="font-medium">Undertone</span>
-            <select
-              name="undertone"
-              defaultValue={undertone}
-              className="h-10 rounded-xl border border-border bg-background px-3"
-            >
-              {UNDERTONES.map((option) => (
-                <option key={option} value={option}>
-                  {UNDERTONE_LABELS[option]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="font-medium">Skintone</span>
-            <select
-              name="skintone"
-              defaultValue={skintone}
-              className="h-10 rounded-xl border border-border bg-background px-3"
-            >
-              {SKINTONES.map((option) => (
-                <option key={option} value={option}>
-                  {SKINTONE_LABELS[option]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="font-medium">Budget (Rp)</span>
+            <span className="font-medium">Deskripsi gaya makeup (open type)</span>
             <input
-              type="number"
-              name="budget"
-              min={0}
-              step={1000}
-              inputMode="numeric"
-              defaultValue={budgetIdr ?? DEFAULT_BUDGET}
+              type="text"
+              name="desc"
+              maxLength={RECOMMENDATION_CONFIG.descriptionMaxLength}
+              defaultValue={description}
+              placeholder="Kosongkan agar AI Style Match memilih dari profil wajah"
               className="h-10 rounded-xl border border-border bg-background px-3"
             />
+          </label>
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="font-medium">Budget (Rp) — kosongkan = unlimited</span>
+            <input
+              type="text"
+              name="budget"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              defaultValue={budgetIdr !== null ? String(budgetIdr) : ""}
+              placeholder="Kosongkan = unlimited"
+              className="h-10 rounded-xl border border-border bg-background px-3"
+            />
+            <span className="text-xs text-muted">Saran kelipatan Rp50.000, mis. 500000 atau 700000.</span>
           </label>
         </div>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              name="noBudget"
-              value="1"
-              defaultChecked={noBudget}
-              className="h-4 w-4 accent-[var(--accent)]"
-            />
-            <span>Tanpa budget (pilih hero terbaik)</span>
-          </label>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
           <button
             type="submit"
             className="inline-flex h-10 items-center rounded-full bg-accent px-5 text-sm font-semibold text-accent-foreground hover:bg-accent-hover"
           >
-            Hitung Bundle
+            Tampilkan Rekomendasi
           </button>
+          <span className="text-xs text-muted">
+            Rekomendasi utama tetap dihitung tanpa harus mengambil bundle.
+          </span>
         </div>
       </form>
 
       <div className="mt-8">
-        <ResultView
-          result={result}
-          lowStockThreshold={rules.lowStockThreshold}
-          shadeOptionsByProduct={shadeOptionsByProduct}
-        />
+        <RecommendationsSection recommendations={recommendations} profile={lookProfile} />
       </div>
 
-      {promoOffers.length > 0 ? <PromoSection promos={promoOffers} profile={result.input} /> : null}
+      <ClearanceBundleSection clearance={clearance} profile={lookProfile} />
+
+      {promoOffers.length > 0 ? <PromoSection promos={promoOffers} profile={lookProfile} /> : null}
+
+      <div className="mt-8">
+        <SaveLookButton look={look} />
+      </div>
 
       <p className="mt-8 text-xs text-muted">
-        Catatan: seluruh harga, stok, rating, dan penjualan adalah data dummy. Rekomendasi memakai
-        aturan yang dapat dijelaskan (skor kecocokan shade, gaya, rating, dan penalti stok menipis).
+        Catatan: seluruh harga, stok, rating, dan penjualan adalah data dummy. Rekomendasi utama memakai aturan yang
+        dapat dijelaskan (kecocokan warna kulit CIELAB untuk base, undertone, skintone, gaya/tren, rating, dan stok).
+        Bundle lebih hemat hanya berisi produk yang dicentang bundle-able oleh admin dan tergolong kurang laku / stok
+        lama.
       </p>
     </div>
   );

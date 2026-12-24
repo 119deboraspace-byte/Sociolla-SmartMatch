@@ -53,7 +53,7 @@ export default async function KatalogPage() {
             href="/bundle"
             className="inline-flex h-10 items-center rounded-full border border-border bg-background px-5 text-sm font-semibold hover:border-accent hover:text-accent"
           >
-            Lihat Smart Budget Bundle
+            Lihat Rekomendasi Makeup
           </Link>
         </div>
       </header>

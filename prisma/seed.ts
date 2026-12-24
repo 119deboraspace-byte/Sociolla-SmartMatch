@@ -98,6 +98,33 @@ async function seedAnalyticsDummy() {
   return { sessions, consents };
 }
 
+// Tandai produk non-hero yang kurang laku / stok besar sebagai bundle-able (default demo).
+// Hanya dijalankan bila belum ada produk yang dicentang bundle-able agar tidak menimpa pilihan admin.
+async function seedBundleableDefaults() {
+  const existing = await prisma.product.count({ where: { isBundleable: true } });
+  if (existing > 0) return { marked: 0, skipped: true };
+  const [products, sales] = await Promise.all([
+    prisma.product.findMany({
+      select: { id: true, isHero: true, shades: { select: { id: true, stockQty: true } } },
+    }),
+    prisma.salesRecord.groupBy({ by: ["shadeId"], _sum: { unitsSold: true } }),
+  ]);
+  const soldByShade = new Map(sales.map((row) => [row.shadeId, row._sum.unitsSold ?? 0]));
+  const ids: string[] = [];
+  for (const product of products) {
+    if (product.isHero) continue;
+    const stock = product.shades.reduce((sum, shade) => sum + shade.stockQty, 0);
+    if (stock <= 0) continue;
+    const sold = product.shades.reduce((sum, shade) => sum + (soldByShade.get(shade.id) ?? 0), 0);
+    const sellThrough = sold + stock > 0 ? sold / (sold + stock) : 0;
+    if (sellThrough < 0.2 || stock >= 30) ids.push(product.id);
+  }
+  if (ids.length > 0) {
+    await prisma.product.updateMany({ where: { id: { in: ids } }, data: { isBundleable: true } });
+  }
+  return { marked: ids.length, skipped: false };
+}
+
 async function main() {
   const merchandiserEmail = requireAdminEmail("MERCHANDISER_EMAIL");
   const merchandiserPassword = requireEnv("MERCHANDISER_PASSWORD");
@@ -137,6 +164,9 @@ async function main() {
   // 4. Sesi scan + persetujuan analitik dummy untuk demo promo (agregat, tanpa foto)
   const analytics = await seedAnalyticsDummy();
 
+  // 5. Tandai produk kurang laku / stok lama sebagai bundle-able (default demo)
+  const bundleable = await seedBundleableDefaults();
+
   console.log("Seed selesai:");
   console.log(
     `  - Produk: ${productSummary.products} (${productSummary.dummyProducts} dummy), shade: ${productSummary.shades}`,
@@ -146,6 +176,11 @@ async function main() {
   console.log(`  - Catatan penjualan dummy: ${sales.length} baris (30 hari)`);
   console.log(
     `  - Sesi scan analitik dummy: ${analytics.sessions} sesi, ${analytics.consents} catatan persetujuan ANALYTICS`,
+  );
+  console.log(
+    bundleable.skipped
+      ? "  - Bundle-able: dilewati (sudah ada produk bundle-able dari admin)"
+      : `  - Bundle-able default: ${bundleable.marked} produk kurang laku / stok lama`,
   );
 }
 

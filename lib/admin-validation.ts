@@ -59,6 +59,7 @@ export type ProductPayload = {
   category: Category;
   rating: number;
   isHero: boolean;
+  isBundleable: boolean;
   dupeGroup: string | null;
 };
 
@@ -75,6 +76,8 @@ export function validateProductPayload(value: unknown): AdminValidationResult<Pr
     return { ok: false, error: "Rating harus berupa angka 0–5." };
   }
   if (typeof record.isHero !== "boolean") return { ok: false, error: "isHero harus boolean." };
+  const isBundleable = record.isBundleable === undefined ? false : record.isBundleable;
+  if (typeof isBundleable !== "boolean") return { ok: false, error: "isBundleable harus boolean." };
 
   let dupeGroup: string | null = null;
   if (record.dupeGroup !== null && record.dupeGroup !== undefined) {
@@ -86,7 +89,15 @@ export function validateProductPayload(value: unknown): AdminValidationResult<Pr
 
   return {
     ok: true,
-    data: { brand: brand.value, name: name.value, category: record.category, rating: record.rating, isHero: record.isHero, dupeGroup },
+    data: {
+      brand: brand.value,
+      name: name.value,
+      category: record.category,
+      rating: record.rating,
+      isHero: record.isHero,
+      isBundleable,
+      dupeGroup,
+    },
   };
 }
 

@@ -36,6 +36,7 @@ export default async function AdminCatalogPage() {
     category: product.category,
     rating: product.rating,
     isHero: product.isHero,
+    isBundleable: product.isBundleable,
     dupeGroup: product.dupeGroup,
     imageFile: product.imageFile,
     imageVersion: product.updatedAt.getTime(),

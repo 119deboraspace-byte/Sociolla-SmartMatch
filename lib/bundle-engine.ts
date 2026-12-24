@@ -34,6 +34,10 @@ export type BundleShade = {
   dupeGroup: string | null;
   /** Path relatif gambar produk, mis. "gambar/brand-produk.jpg". */
   imageFile?: string | null;
+  /** true bila produk dicentang bundle-able oleh admin (untuk bundle hemat sekunder). */
+  isBundleable?: boolean;
+  /** Unit terjual dalam jendela penjualan (mis. 30 hari) untuk deteksi stok lama/kurang laku. */
+  unitsSold?: number;
 };
 
 export type BundleInput = {

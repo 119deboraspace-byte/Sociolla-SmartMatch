@@ -36,6 +36,7 @@ export type ProductDto = {
   category: string;
   rating: number;
   isHero: boolean;
+  isBundleable: boolean;
   dupeGroup: string | null;
   imageFile: string | null;
   imageVersion: number;
@@ -131,15 +132,26 @@ function ProductFields({ product }: { product?: ProductDto }) {
           className={INPUT}
         />
       </label>
-      <label className="flex items-center gap-2 self-end pb-2 text-sm">
-        <input
-          type="checkbox"
-          name="isHero"
-          defaultChecked={product?.isHero ?? false}
-          className="h-4 w-4 accent-[var(--accent)]"
-        />
-        <span className="font-medium">Hero product</span>
-      </label>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 self-end pb-2 text-sm">
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            name="isHero"
+            defaultChecked={product?.isHero ?? false}
+            className="h-4 w-4 accent-[var(--accent)]"
+          />
+          <span className="font-medium">Hero product</span>
+        </label>
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            name="isBundleable"
+            defaultChecked={product?.isBundleable ?? false}
+            className="h-4 w-4 accent-[var(--accent)]"
+          />
+          <span className="font-medium">Bundle-able</span>
+        </label>
+      </div>
     </div>
   );
 }
@@ -276,6 +288,7 @@ export function CatalogClient({ role, products, rules }: Props) {
       category: String(data.get("category") ?? "base"),
       rating: Number(data.get("rating")),
       isHero: data.get("isHero") === "on",
+      isBundleable: data.get("isBundleable") === "on",
       dupeGroup: String(data.get("dupeGroup") ?? "") || null,
     };
     void (async () => {
@@ -293,6 +306,7 @@ export function CatalogClient({ role, products, rules }: Props) {
       category: String(data.get("category") ?? "base"),
       rating: Number(data.get("rating")),
       isHero: data.get("isHero") === "on",
+      isBundleable: data.get("isBundleable") === "on",
       dupeGroup: String(data.get("dupeGroup") ?? "") || null,
     };
     void (async () => {
@@ -398,7 +412,9 @@ export function CatalogClient({ role, products, rules }: Props) {
             Tambah produk
           </h2>
           <p className="mt-1 text-xs text-muted">
-            Harga & stok tersimpan pada shade; setelah produk dibuat, tambahkan shade di kartu produk.
+            Harga &amp; stok tersimpan pada shade; setelah produk dibuat, tambahkan shade di kartu produk. Centang{" "}
+            <span className="font-medium">Bundle-able</span> agar produk kurang laku / stok lama boleh masuk bundle
+            sekunder &ldquo;Ambil Bundle Lebih Hemat&rdquo; di halaman rekomendasi.
           </p>
           <form onSubmit={submitCreateProduct} className="mt-4 space-y-3">
             <ProductFields />
@@ -440,6 +456,7 @@ export function CatalogClient({ role, products, rules }: Props) {
                     <p className="mt-1 text-xs text-muted">
                       Rating {product.rating.toFixed(1)}
                       {product.isHero ? " · Hero" : ""}
+                      {product.isBundleable ? " · Bundle-able" : ""}
                       {product.dupeGroup ? ` · Dupe group: ${product.dupeGroup}` : " · Tanpa dupe group"} ·{" "}
                       {product.shades.length} shade
                     </p>

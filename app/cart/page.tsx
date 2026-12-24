@@ -59,15 +59,14 @@ export default async function CartPage() {
         <section className="mt-6 max-w-2xl rounded-2xl border border-border bg-surface p-5 sm:p-6">
           <h2 className="font-semibold">Keranjang masih kosong</h2>
           <p className="mt-1 text-sm text-muted">
-            Susun Smart Budget Bundle sesuai profil Anda, lalu tekan Add to Cart pada bundle utama, opsi swap, atau
-            item opsional.
+            Lihat rekomendasi makeup sesuai profil Anda, lalu tambahkan produk atau bundle hemat ke keranjang.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Link
               href="/bundle"
               className="inline-flex h-10 items-center rounded-full bg-accent px-5 text-sm font-semibold text-accent-foreground hover:bg-accent-hover"
             >
-              Ke Smart Budget Bundle
+              Lihat Rekomendasi Makeup
             </Link>
             <Link
               href="/style"

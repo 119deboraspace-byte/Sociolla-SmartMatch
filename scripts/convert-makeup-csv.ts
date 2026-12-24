@@ -70,12 +70,63 @@ function mapCategory(raw: string): Category {
   throw new Error(`Kategori tidak dikenal: "${raw}"`);
 }
 
+type BaseShadeCode = { number: number | null; letter: "C" | "N" | "W" | null };
+
+/** Baca kode shade base ala cushion/foundation: 13C, 13N1, 21N, 23N, 25N, 1.5 Clear, 02 Ivory, dst. */
+function parseBaseShadeCode(text: string): BaseShadeCode {
+  const s = text.toLowerCase();
+  if (/\b1\.5\b/.test(s)) return { number: 15, letter: "C" };
+  const coded = /\b0?([1-3][0-9])\s*([cnw])\d?\b/.exec(s);
+  if (coded) {
+    return { number: Number(coded[1]), letter: coded[2].toUpperCase() as BaseShadeCode["letter"] };
+  }
+  const numeric = /\b0?([1-3][0-9])\b/.exec(s);
+  if (numeric) return { number: Number(numeric[1]), letter: null };
+  return { number: null, letter: null };
+}
+
+/** Warna perkiraan shade base dari nomor kedalaman + undertone (C/N/W). */
+function baseShadeHex(code: BaseShadeCode, text: string): string | null {
+  const letter = code.letter;
+  const n = code.number;
+  if (n !== null) {
+    const palette: Record<"fair" | "light" | "lightMedium" | "medium" | "tan" | "deep", Record<"C" | "N" | "W", string>> = {
+      fair: { C: "#F4D6C8", N: "#F1D2BE", W: "#F0CEB2" },
+      light: { C: "#F2D2C0", N: "#EFCDB4", W: "#EDC8A8" },
+      lightMedium: { C: "#EBCBB4", N: "#E7C2A6", W: "#E3B994" },
+      medium: { C: "#DDB998", N: "#D8AD86", W: "#D2A178" },
+      tan: { C: "#C99A76", N: "#C39266", W: "#BD875A" },
+      deep: { C: "#8E5E45", N: "#7C4A32", W: "#6F402A" },
+    };
+    let band: keyof typeof palette;
+    if (n <= 13) band = "fair";
+    else if (n <= 17) band = "light";
+    else if (n <= 21) band = "lightMedium";
+    else if (n <= 23) band = "medium";
+    else if (n <= 25) band = "tan";
+    else band = "deep";
+    if (letter) return palette[band][letter];
+    // Tanpa huruf undertone: pilih dari nama bila ada petunjuk, kalau tidak netral.
+    const s = text.toLowerCase();
+    const inferred: "C" | "N" | "W" = /\bcool\b|porcelain|pink|rose/.test(s)
+      ? "C"
+      : /\bwarm\b|honey|beige|sand|golden|tan/.test(s)
+        ? "W"
+        : "N";
+    return palette[band][inferred];
+  }
+  return null;
+}
+
 function inferHex(category: Category, shadeName: string): string {
   const s = shadeName.toLowerCase();
   if (category === "base") {
-    if (/porcelain|fair|cool|\b13c\b|\b15c\b|\b17c\b|\b13n|\b00\b|\b01\b|\b02\b|1\.5|clear|light/.test(s)) return "#F1D2BE";
-    if (/ivory|vanilla|\b21n|\b21\b/.test(s)) return "#EFCDB4";
-    if (/beige|sand|natural|medium|\b23n|\b25n|almond|\b04\b/.test(s)) return "#D8A983";
+    const code = parseBaseShadeCode(shadeName);
+    const codedHex = baseShadeHex(code, shadeName);
+    if (codedHex) return codedHex;
+    if (/porcelain|fair|cool|clear|light/.test(s)) return "#F1D2BE";
+    if (/ivory|vanilla/.test(s)) return "#EFCDB4";
+    if (/beige|sand|natural|medium|almond/.test(s)) return "#D8A983";
     if (/tan|honey|warm|caramel/.test(s)) return "#B97F58";
     if (/deep|cocoa|espresso|dark/.test(s)) return "#7C4A32";
     return "#D8A983";
@@ -108,6 +159,11 @@ function inferHex(category: Category, shadeName: string): string {
 
 function inferUndertone(text: string): Undertone {
   const s = text.toLowerCase();
+  // Kode shade cushion/foundation: C = cool, N = neutral, W = warm (mis. 13N1, 21N, 23N).
+  const code = parseBaseShadeCode(text);
+  if (code.letter === "C") return "cool";
+  if (code.letter === "N") return "neutral";
+  if (code.letter === "W") return "warm";
   if (/\bcool\b/.test(s)) return "cool";
   if (/\bwarm\b/.test(s)) return "warm";
   if (/\bneutral\b/.test(s)) return "neutral";
@@ -119,11 +175,23 @@ function inferUndertone(text: string): Undertone {
 function inferSkintones(text: string, category: Category): Skintone[] {
   if (category !== "base") return [...SKINTONES];
   const s = text.toLowerCase();
-  if (/deep|cocoa|espresso|\b3[0-9]\b/.test(s)) return ["tan", "deep"];
-  if (/tan|honey|caramel|\b25n/.test(s)) return ["medium", "tan"];
-  if (/sand|beige|natural|almond|\b23n|\b04\b|medium|neutral/.test(s)) return ["light", "medium", "tan"];
-  if (/ivory|vanilla|\b21n|\b21\b|\b02\b/.test(s)) return ["fair", "light", "medium"];
-  if (/fair|porcelain|clear|cool|light|\b13|\b15|\b17|\b00\b|\b01\b|1\.5/.test(s)) return ["fair", "light"];
+  // Utamakan nomor shade (13 = fair, 21 = light-medium, 23 = medium, 25 = tan, 30+ = deep).
+  const code = parseBaseShadeCode(text);
+  if (code.number !== null) {
+    const n = code.number;
+    if (n <= 10) return ["fair", "light"];
+    if (n <= 17) return ["fair", "light"];
+    if (n <= 21) return ["light", "medium"];
+    if (n <= 23) return ["medium", "tan"];
+    if (n <= 25) return ["medium", "tan"];
+    if (n <= 29) return ["tan", "deep"];
+    return ["deep"];
+  }
+  if (/deep|cocoa|espresso/.test(s)) return ["tan", "deep"];
+  if (/tan|honey|caramel/.test(s)) return ["medium", "tan"];
+  if (/sand|beige|natural|almond|medium|neutral/.test(s)) return ["light", "medium", "tan"];
+  if (/ivory|vanilla/.test(s)) return ["fair", "light", "medium"];
+  if (/fair|porcelain|clear|cool|light/.test(s)) return ["fair", "light"];
   return [...SKINTONES];
 }
 
