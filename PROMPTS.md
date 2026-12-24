@@ -513,3 +513,16 @@ Tanpa kredensial/rahasia.
   - `app/globals.css`: animasi `sparkle-twinkle` opasitas 0,58–1 & skala 0,88–1,16 (sebelumnya 0,32–1), ditambah filter drop-shadow dasar; mode reduced-motion opasitas 1.
   - `README.md` & `PROMPTS.md` diperbarui.
   - **Uji:** `tsc --noEmit` lolos, `npm run lint` bersih, `npm test` (181 test) lulus, `npm run build` sukses; verifikasi browser: tombol Atur Gaya & Budget vs Scan Ulang sama-sama 224×44 px; screenshot `/katalog` & `/result` pada lebar 1258 px menampilkan 20 sparkle bintang jelas di kedua sisi.
+---
+
+## Ornamen sparkle dipindah ke gutter luar & opacity diturunkan sedikit
+
+- **Tanggal:** 2026-12-25
+- **Fase:** 6 (perapian UI)
+- **Isi prompt:** `pastikan ornament tidak menutupi konten dan tulisan, kurangin sedikit saja opacity nya`
+
+- **Hasil:**
+  - `app/SideSparkles.tsx`: sparkle tidak lagi diposisikan terhadap seluruh viewport. Kini dibungkus dua rail kiri/kanan `position: absolute; inset-y: 0; width: max(0px, calc((100% - 72rem) / 2 - 4px)); overflow: hidden` sehingga seluruh bintang hanya berada di gutter luar di luar konten `max-w-6xl` (72rem) dan tidak pernah menutupi konten/tulisan. Tampil mulai `min-[1250px]:block` (di bawah lebar itu disembunyikan). Posisi inset disesuaikan agar sparkle terbesar tetap utuh di dalam rail tersempit (49 px pada viewport 1258 px, tanpa overflow/terpotong). Glow sisi diturunkan ke 0,42.
+  - `app/globals.css`: animasi `sparkle-twinkle` opasitas diturunkan dari 0,58–1 menjadi **0,36–0,78** (skala 0,88–1,12); reduced-motion opasitas 0,72 (sebelumnya 1); drop-shadow dasar sedikit dilembutkan.
+  - `README.md` & `PROMPTS.md` diperbarui.
+  - **Uji:** `tsc --noEmit` lolos, `npm run lint` bersih, `npm test` (181 test) lulus, `npm run build` sukses. Verifikasi browser pada viewport 1258 px: `contentLeft=53`, rail kiri 0–49 (10 sparkle, `maxR=47`, overflow 0); `contentRight=1205`, rail kanan 1209–1258 (10 sparkle, `minL=1210`, overflow 0) — tidak ada sparkle yang masuk area konten; screenshot `/katalog` mengonfirmasi ornamen hanya di tepi kiri/kanan dengan opacity lebih lembut.
