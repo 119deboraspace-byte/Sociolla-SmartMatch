@@ -124,7 +124,7 @@ function CategoryCard({
   const itemProfile: LookProfile = { ...profile, style: profile.style };
   return (
     <article className="flex h-full flex-col rounded-2xl border border-border bg-background p-4 transition hover:border-accent/40">
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex min-h-5 items-center justify-between gap-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-accent">{category.label}</p>
         {item.badge ? (
           <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${badgeClass(item.badge)}`}>
@@ -142,15 +142,22 @@ function CategoryCard({
         />
         <div className="min-w-0 flex-1">
           <p className="text-xs uppercase tracking-wide text-muted">{item.brand}</p>
-          <h3 className="font-semibold leading-snug">{item.productName}</h3>
-          <p className="mt-0.5 text-sm text-muted">
+          <h3
+            className="mt-0.5 line-clamp-2 min-h-[2.75rem] font-semibold leading-snug"
+            title={item.productName}
+          >
+            {item.productName}
+          </h3>
+          <p className="mt-1 truncate text-sm text-muted" title={item.shadeName}>
             Shade: <span className="font-medium text-foreground">{item.shadeName}</span>
           </p>
-          <p className="mt-1 font-semibold">{formatIdr(item.priceIdr)}</p>
-          <p className="text-xs text-muted">
-            ★ {item.rating.toFixed(1)} · Stok {item.stockQty}
-          </p>
         </div>
+      </div>
+      <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-xl bg-surface px-3 py-2">
+        <p className="whitespace-nowrap text-base font-bold text-accent">{formatIdr(item.priceIdr)}</p>
+        <p className="whitespace-nowrap text-xs text-muted">
+          ★ {item.rating.toFixed(1)} · Stok {item.stockQty}
+        </p>
       </div>
       <ItemReason text={item.reason} />
       <div className="mt-auto flex justify-end pt-3">
@@ -178,8 +185,8 @@ function RecommendationsSection({
 
   return (
     <section aria-labelledby="recommendation-heading" className="rounded-2xl border border-border p-5 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="max-w-2xl">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+        <div className="min-w-0 flex-1">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">Rekomendasi utama</p>
           <h2 id="recommendation-heading" className="mt-1 text-xl font-semibold sm:text-2xl">
             Rekomendasi Makeup untuk Kamu
@@ -189,15 +196,15 @@ function RecommendationsSection({
             diambil semua — tambahkan produk yang kamu mau lewat ikon keranjang pink.
           </p>
         </div>
-        <div className="text-left sm:text-right">
+        <div className="shrink-0 rounded-xl border border-border bg-surface px-4 py-3 text-left sm:min-w-44 sm:text-right">
           <p className="text-xs uppercase tracking-wide text-muted">Total rekomendasi</p>
-          <p className="text-2xl font-semibold">{formatIdr(recommendations.totalIdr)}</p>
+          <p className="mt-0.5 whitespace-nowrap text-2xl font-semibold">{formatIdr(recommendations.totalIdr)}</p>
           {recommendations.leftoverIdr !== null ? (
-            <p className="text-xs text-muted">
+            <p className="mt-0.5 text-xs leading-relaxed text-muted">
               Budget {formatIdr(profile.budgetIdr ?? 0)} · sisa {formatIdr(recommendations.leftoverIdr)}
             </p>
           ) : (
-            <p className="text-xs text-muted">Budget unlimited — produk terbaik sesuai analisis</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted">Budget unlimited</p>
           )}
         </div>
       </div>
@@ -242,8 +249,8 @@ function ClearanceBundleSection({
       aria-labelledby="clearance-heading"
       className="mt-8 rounded-2xl border border-accent/40 bg-surface p-5 sm:p-6"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="max-w-2xl">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+        <div className="min-w-0 flex-1">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">Special Promo</p>
           <h2 id="clearance-heading" className="mt-1 text-xl font-semibold sm:text-2xl">
             Ambil Bundle Lebih Hemat
@@ -254,15 +261,15 @@ function ClearanceBundleSection({
           </p>
         </div>
         {clearance.status === "OK" ? (
-          <div className="text-left sm:text-right">
+          <div className="shrink-0 rounded-xl border border-accent/30 bg-background px-4 py-3 text-left sm:min-w-44 sm:text-right">
             <p className="text-xs uppercase tracking-wide text-muted">Total bundle hemat</p>
-            <p className="text-2xl font-semibold">{formatIdr(clearance.totalIdr)}</p>
+            <p className="mt-0.5 whitespace-nowrap text-2xl font-semibold">{formatIdr(clearance.totalIdr)}</p>
             {clearance.savingsIdr !== null && clearance.savingsIdr > 0 ? (
-              <p className="text-xs font-semibold text-accent">
+              <p className="mt-0.5 text-xs font-semibold text-accent">
                 Hemat {formatIdr(clearance.savingsIdr)} dari rekomendasi utama
               </p>
             ) : (
-              <p className="text-xs text-muted">{clearance.items.length} produk pilihan</p>
+              <p className="mt-0.5 text-xs text-muted">{clearance.items.length} produk pilihan</p>
             )}
           </div>
         ) : null}

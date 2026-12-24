@@ -557,3 +557,17 @@ Tanpa kredensial/rahasia.
   - `app/globals.css`: opacity animasi sparkle dinaikkan sedikit dari 0,14–0,38 menjadi **0,20–0,46** (reduced-motion 0,36); `lib/i18n.ts` tambah terjemahan string baru.
   - `tests/makeup-styles.test.ts` (assert `categories` tiap tren) & `tests/recommendation.test.ts` (test kategori dinamis + pesan Special Promo tanpa istilah admin/bundle-able/stok lama).
   - **Uji:** `tsc --noEmit` lolos, `npm run lint` bersih, `npm test` 18 file / **182 test** lulus, `npm run build` sukses. Verifikasi HTML `/bundle`: Clean Girl hanya menampilkan kartu BASE/BLUSH/LIP; Smoky Grunge hanya BASE/LIP/EYESHADOW; tidak ada teks "Tampilkan Rekomendasi", "tetap dihitung", "per kategori", "Belum tersedia", "stok lama", "bundle-able", atau "admin" di tampilan user; eyebrow "SPECIAL PROMO" tampil. Uji `/cart` sebagai customer dengan item: tombol "Tambah Produk?" mengarah ke `/katalog`, tombol lama tidak ada. Data uji dibersihkan.
+---
+
+## Perapian peletakan harga di halaman rekomendasi
+
+- **Tanggal:** 2026-12-25
+- **Fase:** 6 (perapian UI)
+- **Isi prompt:** `perbaiki peletakan harga nya, buat rapi`
+
+- **Hasil:**
+  - `app/bundle/page.tsx` — header bagian rekomendasi diubah dari `flex-wrap` + `max-w-2xl` menjadi `flex-col sm:flex-row sm:items-start sm:justify-between sm:gap-6` dengan kolom kiri `min-w-0 flex-1` dan blok **Total rekomendasi** `shrink-0` berupa kartu ringkas (`rounded-xl border bg-surface px-4 py-3`, `sm:min-w-44 sm:text-right`) sehingga total & nominal selalu sejajar di kanan judul, tidak lagi terdorong turun ke tengah. Subteks unlimited disingkat "Budget unlimited".
+  - Kartu produk `CategoryCard`: harga dipindah dari dalam kolom teks ke baris tersendiri di bawah blok judul/shade (`mt-3 flex flex-wrap items-baseline justify-between gap-x-3 rounded-xl bg-surface px-3 py-2`) berisi harga (bold, accent, `whitespace-nowrap`) di kiri dan rating · stok di kanan; judul produk diberi `line-clamp-2 min-h-[2.75rem]` dan shade `truncate` agar tinggi bagian atas seragam sehingga baris harga antar kartu sejajar.
+  - Header **Special Promo** juga disamakan polanya (kolom kiri flex-1 + kartu total di kanan `shrink-0`).
+  - `README.md` & `PROMPTS.md` diperbarui.
+  - **Uji:** `tsc --noEmit` lolos, `npm run lint` bersih, `npm test` (182 test) lulus, `npm run build` sukses. Verifikasi browser: pada 3 kartu rekomendasi (Clean Girl), posisi atas baris harga semuanya sama (`368, 368, 368`, 1 baris unik), blok Total Rekomendasi `Rp510.830` sejajar di kanan atas; screenshot memastikan tampilan rapi.
