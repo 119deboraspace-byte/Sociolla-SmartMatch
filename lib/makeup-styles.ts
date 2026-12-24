@@ -15,6 +15,7 @@ import {
   SKINTONE_LABELS,
   STYLE_LABELS,
   UNDERTONE_LABELS,
+  type Category,
   type FaceShape,
   type Skintone,
   type Style,
@@ -27,6 +28,8 @@ export type MakeupTrend = {
   label: string;
   /** Gaya dasar kanonik untuk tag produk (douyin | soft_glam | natural | bold). */
   canonicalStyle: Style;
+  /** Kategori produk yang relevan dengan look ini (dinamis, bukan daftar kategori tetap). */
+  categories: readonly Category[];
   summary: string;
   /** Kata kunci Indonesia + Inggris (frase dicocokkan per kata utuh). */
   keywords: readonly string[];
@@ -42,6 +45,7 @@ export const MAKEUP_TRENDS: readonly MakeupTrend[] = [
     id: "clean-girl",
     label: "Clean Girl",
     canonicalStyle: "natural",
+    categories: ["base", "blush", "lip"],
     summary: "Kulit sehat glowing, alis rapi, blush tipis, dan bibir natural yang effortless.",
     keywords: [
       "clean girl",
@@ -76,6 +80,7 @@ export const MAKEUP_TRENDS: readonly MakeupTrend[] = [
     id: "glass-skin",
     label: "Glass Skin / Dewy Glow",
     canonicalStyle: "natural",
+    categories: ["base", "highlighter", "blush", "lip"],
     summary: "Fokus pada kulit lembap, dewy, dan bercahaya seperti kaca; makeup lain dibuat minimal.",
     keywords: [
       "glass skin",
@@ -103,6 +108,7 @@ export const MAKEUP_TRENDS: readonly MakeupTrend[] = [
     id: "soft-glam",
     label: "Soft Glam",
     canonicalStyle: "soft_glam",
+    categories: ["base", "setting_powder", "blush", "eyeshadow", "lip"],
     summary: "Look elegan seimbang: mata netral hangat, blush peach, highlight halus, bibir nude satin.",
     keywords: [
       "soft glam",
@@ -130,6 +136,7 @@ export const MAKEUP_TRENDS: readonly MakeupTrend[] = [
     id: "latte",
     label: "Latte Makeup",
     canonicalStyle: "soft_glam",
+    categories: ["base", "setting_powder", "blush", "eyeshadow", "lip"],
     summary: "Palet monokromatik cokelat-karamel-kopi yang hangat dan earthy di mata, pipi, dan bibir.",
     keywords: [
       "latte",
@@ -159,6 +166,7 @@ export const MAKEUP_TRENDS: readonly MakeupTrend[] = [
     id: "cloud-skin",
     label: "Cloud Skin / Soft Focus",
     canonicalStyle: "soft_glam",
+    categories: ["base", "setting_powder", "blush", "lip"],
     summary: "Kulit soft-focus, blur lembut, matte velvety, blush dan bibir membaur natural.",
     keywords: [
       "cloud skin",
@@ -183,6 +191,7 @@ export const MAKEUP_TRENDS: readonly MakeupTrend[] = [
     id: "douyin",
     label: "Douyin / K-Beauty",
     canonicalStyle: "douyin",
+    categories: ["base", "blush", "eyeshadow", "lip", "highlighter"],
     summary: "Look dreamy ala China-Korea: kulit glass skin, mata berkilau, blush pink peach, bibir gradasi juicy.",
     keywords: [
       "douyin",
@@ -217,6 +226,7 @@ export const MAKEUP_TRENDS: readonly MakeupTrend[] = [
     id: "strawberry-girl",
     label: "Strawberry Girl",
     canonicalStyle: "douyin",
+    categories: ["base", "blush", "lip", "highlighter"],
     summary: "Blush merah-pink cerah di pipi dan hidung, faux freckles, bibir glossy segar.",
     keywords: [
       "strawberry",
@@ -246,6 +256,7 @@ export const MAKEUP_TRENDS: readonly MakeupTrend[] = [
     id: "coquette",
     label: "Coquette / Easy Romance",
     canonicalStyle: "douyin",
+    categories: ["base", "blush", "eyeshadow", "lip"],
     summary: "Pink lembut, pipi merona, bulu mata lentik, dan bibir rosy yang romantis.",
     keywords: [
       "coquette",
@@ -274,6 +285,7 @@ export const MAKEUP_TRENDS: readonly MakeupTrend[] = [
     id: "bold-crimson",
     label: "Crimson Lips & Statement Liner",
     canonicalStyle: "bold",
+    categories: ["base", "lip", "eyeshadow", "blush", "setting_powder"],
     summary: "Bibir merah tegas atau berry dengan eyeliner presisi; kulit dibuat lebih bersih agar fokus pada satu statement.",
     keywords: [
       "bold",
@@ -309,6 +321,7 @@ export const MAKEUP_TRENDS: readonly MakeupTrend[] = [
     id: "smoky-grunge",
     label: "Smoky Grunge",
     canonicalStyle: "bold",
+    categories: ["base", "eyeshadow", "lip", "setting_powder"],
     summary: "Smoky eye gelap yang dibaurkan, eyeliner smudged, dan kulit minimal dengan kesan edgy.",
     keywords: [
       "smokey",
@@ -340,6 +353,7 @@ export const MAKEUP_TRENDS: readonly MakeupTrend[] = [
     id: "mob-wife",
     label: "Mob Wife / Baddie",
     canonicalStyle: "bold",
+    categories: ["base", "lip", "blush", "eyeshadow"],
     summary: "Contour tajam, alis terdefinisi, bibir merah tua/berry, dan bulu mata dramatis yang percaya diri.",
     keywords: [
       "mob wife",
@@ -368,6 +382,7 @@ export const MAKEUP_TRENDS: readonly MakeupTrend[] = [
     id: "frosted-icy",
     label: "Frosted Icy / Cosmic Shimmer",
     canonicalStyle: "douyin",
+    categories: ["base", "eyeshadow", "highlighter", "lip"],
     summary: "Kilau metalik dingin: silver liner, eyeshadow icy/pastel biru, bibir frosted, dan highlight kristal.",
     keywords: [
       "frosted",
@@ -403,6 +418,7 @@ export const MAKEUP_TRENDS: readonly MakeupTrend[] = [
     id: "dopamine-playful",
     label: "Dopamine / Playful Maximalism",
     canonicalStyle: "bold",
+    categories: ["base", "eyeshadow", "blush", "lip", "highlighter"],
     summary: "Warna saturated, blush berani, gem/glitter, dan eksperimen tanpa aturan untuk look yang playful.",
     keywords: [
       "dopamine",

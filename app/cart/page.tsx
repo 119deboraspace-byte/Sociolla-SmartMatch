@@ -149,16 +149,10 @@ export default async function CartPage() {
             </p>
             <div className="mt-4 flex flex-col gap-2">
               <Link
-                href="/bundle"
-                className="inline-flex h-10 items-center justify-center rounded-full border border-border px-4 text-sm font-semibold hover:border-foreground/40"
+                href="/katalog"
+                className="inline-flex h-10 items-center justify-center rounded-full bg-accent px-4 text-sm font-semibold text-accent-foreground hover:bg-accent-hover"
               >
-                Kembali ke Bundle
-              </Link>
-              <Link
-                href="/style"
-                className="inline-flex h-10 items-center justify-center rounded-full border border-border px-4 text-sm font-semibold hover:border-foreground/40"
-              >
-                Pilih Gaya Lain
+                Tambah Produk?
               </Link>
             </div>
           </aside>

@@ -28,6 +28,10 @@ const ID_EN: Record<string, string> = {
   "Budget unlimited": "Unlimited budget",
   "Tambah Semua Rekomendasi ke Keranjang": "Add All Recommendations to Cart",
   "Sesuaikan gaya & budget": "Adjust style & budget",
+  "Special Promo": "Special Promo",
+  "Tambah Produk?": "Add Product?",
+  "Produk disarankan otomatis mengikuti gaya makeup pilihanmu, hasil analisis wajah, dan budget. Tidak wajib diambil semua — tambahkan produk yang kamu mau lewat ikon keranjang pink.":
+    "Products are suggested automatically based on your chosen makeup style, face analysis, and budget. You do not have to take them all — add what you like via the pink cart icon.",
   Masuk: "Log In",
   Daftar: "Sign Up",
   Keluar: "Log Out",

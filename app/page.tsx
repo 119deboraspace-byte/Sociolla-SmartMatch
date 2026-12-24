@@ -35,7 +35,7 @@ const steps = [
   },
   {
     title: "Rekomendasi & keranjang",
-    body: "Rekomendasi produk per kategori (base, bedak/powder, lip, eyeshadow, blush) plus bundle hemat opsional dari produk stok lama. Add to Cart lalu masuk/daftar sebagai customer untuk keranjang.",
+    body: "Rekomendasi produk makeup yang paling cocok dengan look dan hasil analisis wajahmu, plus Special Promo pilihan. Add to Cart lalu masuk/daftar sebagai customer untuk keranjang.",
   },
 ];
 

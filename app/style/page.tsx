@@ -16,7 +16,8 @@ export default function StylePage() {
         <p className="mt-2 text-sm text-muted sm:text-base">
           Gaya makeup sekarang open type: tulis deskripsi bebas sesuai seleramu, AI Style Match tetap menyarankan tren
           yang cocok dengan profil wajah. Budget boleh dikosongkan untuk unlimited — sistem merekomendasikan produk
-          terbaik mulai dari base, bedak, lip, eyeshadow, dan lainnya. Bundle hemat hadir sebagai pilihan sekunder.
+          terbaik yang paling sesuai dengan look dan hasil analisis wajahmu. Special Promo hadir sebagai pilihan
+          tambahan.
         </p>
       </header>
       <div className="mt-6">

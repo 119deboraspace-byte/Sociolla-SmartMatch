@@ -23,8 +23,8 @@ import {
   type Style,
   type Undertone,
 } from "@/lib/constants";
-import { formatIdr, formatPercent } from "@/lib/format";
-import { getMakeupTrend, recommendOpenStyle } from "@/lib/makeup-styles";
+import { formatIdr } from "@/lib/format";
+import { getMakeupTrend, MAKEUP_TRENDS, recommendOpenStyle } from "@/lib/makeup-styles";
 import { prisma } from "@/lib/prisma";
 import { selectActivePromosForProfile, type ActivePromoOffer } from "@/lib/promo-builder";
 import {
@@ -90,7 +90,7 @@ function badgeClass(badge: string): string {
   switch (badge) {
     case "Hero":
       return "bg-foreground text-background";
-    case "Stok lama":
+    case "Hemat":
       return "bg-accent-soft text-accent";
     default:
       return "border border-border text-muted";
@@ -173,6 +173,8 @@ function RecommendationsSection({
 }) {
   const allPayload =
     recommendations.items.length > 0 ? makeCartPayload(profile, recommendations.items, "MAIN") : null;
+  // Kategori yang tidak punya produk tidak ditampilkan; saran produk dinamis mengikuti look & analisis.
+  const visibleCategories = recommendations.categories.filter((category) => category.status !== "NO_PRODUCTS");
 
   return (
     <section aria-labelledby="recommendation-heading" className="rounded-2xl border border-border p-5 sm:p-6">
@@ -183,9 +185,8 @@ function RecommendationsSection({
             Rekomendasi Makeup untuk Kamu
           </h2>
           <p className="mt-1 text-sm text-muted">
-            Produk dipilih per kategori (base, bedak/powder, lip, eyeshadow, blush, highlighter) sesuai hasil analisis
-            wajah dan gaya pilihanmu. Tidak wajib diambil semua — tambahkan produk yang kamu mau lewat ikon keranjang
-            pink.
+            Produk disarankan otomatis mengikuti gaya makeup pilihanmu, hasil analisis wajah, dan budget. Tidak wajib
+            diambil semua — tambahkan produk yang kamu mau lewat ikon keranjang pink.
           </p>
         </div>
         <div className="text-left sm:text-right">
@@ -207,11 +208,13 @@ function RecommendationsSection({
         </p>
       ) : null}
 
-      <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {recommendations.categories.map((category) => (
-          <CategoryCard key={category.category} category={category} profile={profile} />
-        ))}
-      </div>
+      {visibleCategories.length > 0 ? (
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {visibleCategories.map((category) => (
+            <CategoryCard key={category.category} category={category} profile={profile} />
+          ))}
+        </div>
+      ) : null}
 
       {allPayload ? (
         <div className="mt-5 flex flex-wrap items-start justify-between gap-3 border-t border-border pt-4">
@@ -241,14 +244,13 @@ function ClearanceBundleSection({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">Pilihan sekunder · opsional</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">Special Promo</p>
           <h2 id="clearance-heading" className="mt-1 text-xl font-semibold sm:text-2xl">
             Ambil Bundle Lebih Hemat
           </h2>
           <p className="mt-1 text-sm text-muted">
-            Bundle ini opsional dan berisi produk kurang laku atau stok lama yang sudah dicentang{" "}
-            <span className="font-medium">bundle-able</span> oleh admin, dipilih tetap dengan kecocokan profil &amp;
-            budget agar stoknya segera laku. Sistem utama tetap merekomendasikan produk makeup per kategori di atas.
+            Promo spesial untuk melengkapi tampilanmu dengan harga lebih hemat. Produk dipilih otomatis sesuai gaya
+            makeup pilihan, profil wajah, dan budget kamu.
           </p>
         </div>
         {clearance.status === "OK" ? (
@@ -260,7 +262,7 @@ function ClearanceBundleSection({
                 Hemat {formatIdr(clearance.savingsIdr)} dari rekomendasi utama
               </p>
             ) : (
-              <p className="text-xs text-muted">{clearance.items.length} produk pilihan admin</p>
+              <p className="text-xs text-muted">{clearance.items.length} produk pilihan</p>
             )}
           </div>
         ) : null}
@@ -293,7 +295,7 @@ function ClearanceBundleSection({
                     <span className="block font-medium">{item.productName}</span>
                     <span className="block text-xs text-muted">
                       {item.shadeName}
-                      {item.badge ? ` · ${item.badge}` : ""}
+                      {item.badge && item.badge !== "Hemat" ? ` · ${item.badge}` : ""}
                     </span>
                   </span>
                 </span>
@@ -301,16 +303,8 @@ function ClearanceBundleSection({
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-muted">
-            Produk dipilih dari {clearance.eligibleCount} shade bundle-able yang kurang laku / stok lama (sell-through
-            &lt; {formatPercent(CLEARANCE_CONFIG.maxSellThrough, 0)} atau stok ≥ {CLEARANCE_CONFIG.highStockThreshold}).
-          </p>
           {payload ? (
-            <div className="mt-4 flex flex-wrap items-start justify-between gap-3 border-t border-border pt-4">
-              <p className="max-w-md text-xs text-muted">
-                Tambahkan bundle hemat ke keranjang. Guest akan diarahkan ke halaman masuk/daftar lalu otomatis kembali
-                ke sini dan bundle langsung masuk keranjang.
-              </p>
+            <div className="mt-4 flex justify-end border-t border-border pt-4">
               <AddToCartButton payload={payload} label="Ambil Bundle Lebih Hemat" />
             </div>
           ) : null}
@@ -472,6 +466,13 @@ export default async function BundlePage({ searchParams }: PageProps<"/bundle">)
         ? STYLE_LABELS[effectiveStyle]
         : openResult.recommendation.label;
   const styleSummary = openResult.recommendation.summary;
+  // Kategori saran bersifat dinamis mengikuti tren/look aktif + hasil analisis.
+  const activeTrend =
+    description.length === 0 && trendFromQuery
+      ? trendFromQuery
+      : description.length === 0 && hasExplicitStyle
+        ? MAKEUP_TRENDS.find((trend) => trend.canonicalStyle === effectiveStyle) ?? openResult.recommendation.trend
+        : openResult.recommendation.trend;
 
   const since = salesWindowStart();
   const [rawShades, rules, sales, approvedPromoRows] = await Promise.all([
@@ -521,6 +522,7 @@ export default async function BundlePage({ searchParams }: PageProps<"/bundle">)
     skintone,
     budgetIdr,
     skinLab,
+    categories: activeTrend.categories,
   };
   const recommendations = buildProductRecommendations(recommendationInput, shades, rules);
   const clearance = buildClearanceBundle(recommendationInput, shades, rules, recommendations);
@@ -555,8 +557,8 @@ export default async function BundlePage({ searchParams }: PageProps<"/bundle">)
           Rekomendasi makeup sesuai profil &amp; budget
         </h1>
         <p className="mt-2 text-sm text-muted sm:text-base">
-          Sistem merekomendasikan produk makeup yang cocok per kategori mulai dari base, bedak (powder), lip product,
-          eyeshadow, blush, hingga highlighter. Bundle hanya pilihan sekunder yang muncul di bawah.
+          Sistem merekomendasikan produk makeup yang paling cocok dengan gaya pilihanmu, hasil analisis wajah, dan
+          budget. Special Promo hadir di bawah sebagai pilihan tambahan.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
           <span className="rounded-full border border-border bg-surface px-3 py-1.5 font-medium">
@@ -640,17 +642,10 @@ export default async function BundlePage({ searchParams }: PageProps<"/bundle">)
             />
           </label>
         </div>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button
-            type="submit"
-            className="inline-flex h-10 items-center rounded-full bg-accent px-5 text-sm font-semibold text-accent-foreground hover:bg-accent-hover"
-          >
-            Tampilkan Rekomendasi
-          </button>
-          <span className="text-xs text-muted">
-            Rekomendasi utama tetap dihitung tanpa harus mengambil bundle.
-          </span>
-        </div>
+        {/* Tombol submit tersembunyi agar Enter pada input tetap memperbarui rekomendasi. */}
+        <button type="submit" tabIndex={-1} aria-hidden="true" className="sr-only">
+          Terapkan
+        </button>
       </form>
 
       <div className="mt-8">
@@ -666,10 +661,8 @@ export default async function BundlePage({ searchParams }: PageProps<"/bundle">)
       </div>
 
       <p className="mt-8 text-xs text-muted">
-        Catatan: seluruh harga, stok, rating, dan penjualan adalah data dummy. Rekomendasi utama memakai aturan yang
-        dapat dijelaskan (kecocokan warna kulit CIELAB untuk base, undertone, skintone, gaya/tren, rating, dan stok).
-        Bundle lebih hemat hanya berisi produk yang dicentang bundle-able oleh admin dan tergolong kurang laku / stok
-        lama.
+        Catatan: seluruh harga, stok, rating, dan penjualan adalah data dummy. Rekomendasi memakai aturan yang dapat
+        dijelaskan (kecocokan warna kulit CIELAB untuk base, undertone, skintone, gaya/tren, rating, dan stok).
       </p>
     </div>
   );

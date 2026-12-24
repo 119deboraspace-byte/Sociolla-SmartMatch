@@ -17,6 +17,8 @@ describe("pustaka tren makeup open type", () => {
     expect(MAKEUP_TRENDS.length).toBeGreaterThanOrEqual(10);
     for (const trend of MAKEUP_TRENDS) {
       expect(STYLES).toContain(trend.canonicalStyle);
+      expect(trend.categories.length).toBeGreaterThan(0);
+      expect(new Set(trend.categories).size).toBe(trend.categories.length);
       expect(trend.label.length).toBeGreaterThan(0);
       expect(trend.keywords.length).toBeGreaterThan(0);
       expect(trend.summary.length).toBeGreaterThan(10);

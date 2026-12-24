@@ -55,6 +55,8 @@ export type RecommendationInput = {
   budgetIdr: number | null;
   /** CIELAB median kulit hasil scan (opsional; fallback ke referenceSkinLab). */
   skinLab?: Lab | null;
+  /** Kategori yang disarankan untuk look ini (dinamis); default seluruh kategori rekomendasi. */
+  categories?: readonly Category[];
 };
 
 export type RecommendationCandidate = {
@@ -321,7 +323,7 @@ export function buildProductRecommendations(
   rules: BundleRules = BUNDLE_CONFIG,
 ): ProductRecommendationResult {
   const skinLab = resolveSkinLab(input);
-  const categories = [...new Set(RECOMMENDATION_CONFIG.categories)];
+  const categories = [...new Set(input.categories ?? RECOMMENDATION_CONFIG.categories)];
   const candidatesByCategory = new Map<Category, RecommendationCandidate[]>();
   for (const category of categories) {
     candidatesByCategory.set(category, buildRecommendationCandidates(category, catalog, input, rules));
@@ -473,12 +475,11 @@ export function buildClearanceBundle(
       comparisonTotalIdr: null,
       savingsIdr: null,
       eligibleCount: 0,
-      message:
-        "Belum ada produk bundle hemat yang tersedia. Admin dapat menandai produk kurang laku / stok lama sebagai bundle-able di katalog admin.",
+      message: "Belum ada special promo yang tersedia saat ini. Cek lagi nanti atau lihat rekomendasi makeup di atas.",
     };
   }
 
-  const categories = [...new Set(RECOMMENDATION_CONFIG.categories)];
+  const categories = [...new Set(input.categories ?? RECOMMENDATION_CONFIG.categories)];
   const allCandidatesByCategory = new Map<Category, RecommendationCandidate[]>();
   for (const category of categories) {
     allCandidatesByCategory.set(category, buildRecommendationCandidates(category, eligible, input, rules));
@@ -527,14 +528,14 @@ export function buildClearanceBundle(
       comparisonTotalIdr: null,
       savingsIdr: null,
       eligibleCount,
-      message: `Budget ${input.budgetIdr !== null ? formatIdr(input.budgetIdr) : ""} belum cukup untuk bundle hemat. Produk bundle-able termurah ${formatIdr(cheapest)}.`,
+      message: `Budget ${input.budgetIdr !== null ? formatIdr(input.budgetIdr) : ""} belum cukup untuk special promo. Produk termurah ${formatIdr(cheapest)}.`,
     };
   }
 
   const items: BundleItem[] = picks.map((pick) =>
     toBundleItem(pick, input, {
-      badge: pick.shade.isHero ? "Hero" : "Stok lama",
-      reason: `Bundle lebih hemat — produk kurang laku/stok lama pilihan admin (bundle-able). ${matchReason(pick, input)}, skor ${pick.score}.${stockNote(pick.shade, rules)}`,
+      badge: pick.shade.isHero ? "Hero" : "Hemat",
+      reason: `Bundle lebih hemat — dipilih sesuai gaya makeup, profil, dan budget. ${matchReason(pick, input)}, skor ${pick.score}.${stockNote(pick.shade, rules)}`,
     }),
   );
   const totalIdr = items.reduce((sum, item) => sum + item.priceIdr, 0);

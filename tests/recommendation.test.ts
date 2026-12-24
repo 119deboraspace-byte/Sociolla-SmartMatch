@@ -237,6 +237,16 @@ describe("buildProductRecommendations — rekomendasi produk utama", () => {
     expect(result.categories.every((category) => category.status !== "RECOMMENDED")).toBe(true);
   });
 
+  it("kategori rekomendasi dinamis mengikuti look yang diminta", () => {
+    const result = buildProductRecommendations({ ...warmMedium, categories: ["base", "lip"] }, catalog);
+    expect(result.status).toBe("OK");
+    expect(result.items.map((item) => item.category)).toEqual(["base", "lip"]);
+    expect(result.categories.map((category) => category.category)).toEqual(["base", "lip"]);
+    expect(result.totalIdr).toBe(
+      result.items.reduce((sum, item) => sum + item.priceIdr, 0),
+    );
+  });
+
   it("deterministik dan tidak mengubah katalog", () => {
     const snapshot = JSON.stringify(catalog);
     const first = buildProductRecommendations(warmMedium, catalog);
@@ -270,12 +280,13 @@ describe("bundle sekunder 'Ambil Bundle Lebih Hemat'", () => {
     expect(clearance.eligibleCount).toBe(2);
   });
 
-  it("tanpa produk bundle-able mengembalikan EMPTY dengan panduan admin", () => {
+  it("tanpa produk bundle-able mengembalikan EMPTY dengan pesan ramah pengguna", () => {
     const onlyNonBundleable = catalog.filter((shade) => !shade.isBundleable);
     const result = buildClearanceBundle(warmMedium, onlyNonBundleable);
     expect(result.status).toBe("EMPTY");
     expect(result.items).toEqual([]);
-    expect(result.message).toMatch(/bundle-able/i);
+    expect(result.message).toMatch(/special promo/i);
+    expect(result.message).not.toMatch(/bundle-able|stok lama|admin/i);
   });
 
   it("budget tidak cukup untuk bundle hemat mengembalikan EMPTY", () => {
