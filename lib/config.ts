@@ -131,9 +131,8 @@ export const CART_CONFIG = {
 export const RECOMMENDATION_CONFIG = {
   /** Urutan kategori yang direkomendasikan (satu produk per kategori bila tersedia). */
   categories: ["base", "setting_powder", "lip", "eyeshadow", "blush", "highlighter"] as Category[],
-  /** Kelipatan praktis pilihan cepat budget (Rp). */
+  /** Langkah tombol − / + pada input budget (Rp). */
   budgetStepIdr: 50_000,
-  budgetSuggestionsIdr: [300_000, 500_000, 700_000, 1_000_000, 1_500_000, 2_000_000],
   descriptionMaxLength: 300,
   /** Bobot tambahan kedekatan warna base dengan tone kulit hasil scan (rasio dari bobot skintone). */
   colorFitWeightRatio: 0.75,

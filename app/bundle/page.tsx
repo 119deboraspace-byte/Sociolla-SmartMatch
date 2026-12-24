@@ -638,7 +638,6 @@ export default async function BundlePage({ searchParams }: PageProps<"/bundle">)
               placeholder="Kosongkan = unlimited"
               className="h-10 rounded-xl border border-border bg-background px-3"
             />
-            <span className="text-xs text-muted">Saran kelipatan Rp50.000, mis. 500000 atau 700000.</span>
           </label>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">

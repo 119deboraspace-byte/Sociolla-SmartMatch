@@ -484,3 +484,18 @@ Tanpa kredensial/rahasia.
   - **Copy & navigasi**: nav "Rekomendasi", teks beranda, katalog, keranjang, halaman hasil, i18n ID/EN untuk string utama baru, README diperbarui.
   - **Test baru**: `tests/makeup-styles.test.ts` (6 test) dan `tests/recommendation.test.ts` (14 test); `tests/admin.test.ts` diperbarui untuk `isBundleable`.
   - **Uji:** `tsc --noEmit` lolos, `npm run lint` bersih, `npm test` 18 file / 181 test lulus, `npm run build` sukses. `npm run convert:makeup` + `npm run import:products` + seed + `prisma db push` ke Neon. Runtime browser: `/scan?mode=upload` menampilkan himbauan pencahayaan; preset A → `/result` → `/style` → chip Latte → AI "Latte Makeup" → budget kosong (`Budget unlimited`) → `/bundle` menampilkan rekomendasi utama (base dengan alasan ΔE, lip, eyeshadow, blush; setting powder/highlighter "Belum tersedia" karena data 33 produk belum punya kategori itu) + "Ambil Bundle Lebih Hemat" (3 produk, hemat Rp96.070); uji budget chip Rp500.000 + deskripsi "smoky grunge" → AI "Smoky Grunge" (bold), rekomendasi total Rp495.800 dalam budget Rp500.000. Admin API: guest 401 / advisor 403 / merchandiser centang-hapus Bundle-able 200, DB & audit log tercatat; UI admin menampilkan checkbox Bundle-able. Catatan: karena data sumber 9 brand tidak punya produk kategori Setting Powder/Highlighter, slot kategori tersebut tampil "Belum tersedia" dan akan terisi otomatis jika produk kategori itu ditambahkan admin.
+---
+
+## Revisi tampilan: urutan hasil scan, ukuran tombol Scan Ulang, hapus keterangan AI Style Match & pilihan cepat budget
+
+- **Tanggal:** 2026-12-25
+- **Fase:** 6 (perapian UI)
+- **Isi prompt:** `Perhatikan image yang saya attach. Pada image 1 : Tukar posisi "Langkah berikutnya" dan "koreksi manual". Lalu tulisan 'scan ulang' di resize agar sama dengan ukuran 'Atur gaya dan budget'. Pada image 2 : Tulisan "aturan terbuka tanpa api berbayr' di hapus. Lalu pada fitur set budget jika bentuk set nya sudah seperti itu, fitur kelipatan 50ribu dihapus saja, hanya menyisakan tombol 'Unlimited'.`
+
+- **Hasil:**
+  - `app/result/ResultClient.tsx`: blok **Koreksi manual** dipindah ke atas blok **Langkah berikutnya** (blok "Perlu konfirmasi Anda" tetap satu blok dengan Langkah berikutnya di bawah Koreksi manual). Ditambahkan konstanta `NEXT_STEP_ACTION_CLASS` (`inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full px-5 text-sm font-semibold leading-none transition`) yang dipakai tombol **Atur Gaya & Budget** dan tautan **Scan Ulang** sehingga ukurannya identik.
+  - `app/style/StyleClient.tsx`: menghapus teks "· aturan terbuka, bukan API berbayar" pada kartu AI Style Match; menghapus blok "Pilihan cepat (kelipatan Rp50.000)" beserta chip Rp300.000–Rp2.000.000 dan teks bantuan, menyisakan input budget + tombol − / + serta tombol **Unlimited**.
+  - `lib/config.ts`: menghapus `RECOMMENDATION_CONFIG.budgetSuggestionsIdr` (tidak dipakai lagi).
+  - `app/bundle/page.tsx`: menghapus teks saran "kelipatan Rp50.000" pada form budget manual.
+  - `README.md` & `PROMPTS.md` diperbarui.
+  - **Uji:** `tsc --noEmit` lolos, `npm run lint` bersih, `npm test` (181 test) lulus, `npm run build` sukses; verifikasi browser: urutan `/result` Koreksi manual → Langkah berikutnya, tombol Scan Ulang & Atur Gaya & Budget memiliki ukuran sama, kartu AI Style Match tanpa teks tambahan, fieldset Budget hanya menampilkan input ± tombol Unlimited (tanpa chip kelipatan 50 ribu).

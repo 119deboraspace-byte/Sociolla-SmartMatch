@@ -210,7 +210,6 @@ export function StyleClient() {
             </div>
             <p className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-full border border-border bg-background px-3 py-1 text-xs font-medium">
               Gaya dasar untuk produk: <span className="font-semibold">{STYLE_LABELS[recommendation.canonicalStyle]}</span>
-              <span className="text-muted">· aturan terbuka, bukan API berbayar</span>
             </p>
             <ul className="mt-3 space-y-1 text-xs text-muted">
               {recommendation.reasons.map((reason) => (
@@ -236,8 +235,8 @@ export function StyleClient() {
             akan merekomendasikan produk terbaik yang tetap sesuai hasil analisis.
           </p>
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,260px)_1fr] sm:items-start">
-            <div>
+          <div className="mt-4 flex flex-wrap items-start gap-3">
+            <div className="w-full sm:w-64">
               <label className="flex flex-col gap-1 text-sm">
                 <span className="font-medium">Budget (Rp)</span>
                 <div className="flex items-center gap-2">
@@ -275,43 +274,18 @@ export function StyleClient() {
               )}
             </div>
 
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-                Pilihan cepat (kelipatan Rp{RECOMMENDATION_CONFIG.budgetStepIdr / 1000}.000)
-              </p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {RECOMMENDATION_CONFIG.budgetSuggestionsIdr.map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => setBudgetDigits(String(value))}
-                    aria-pressed={budgetNumber === value}
-                    className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${
-                      budgetNumber === value
-                        ? "border-accent bg-accent text-accent-foreground"
-                        : "border-border bg-background hover:border-accent hover:text-accent"
-                    }`}
-                  >
-                    {formatIdr(value)}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => setBudgetDigits("")}
-                  aria-pressed={budget === ""}
-                  className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${
-                    budget === ""
-                      ? "border-accent bg-accent text-accent-foreground"
-                      : "border-border bg-background hover:border-accent hover:text-accent"
-                  }`}
-                >
-                  Unlimited
-                </button>
-              </div>
-              <p className="mt-2 text-xs text-muted">
-                Tombol − / + mengubah budget per {formatIdr(RECOMMENDATION_CONFIG.budgetStepIdr)} agar praktis.
-              </p>
-            </div>
+            <button
+              type="button"
+              onClick={() => setBudgetDigits("")}
+              aria-pressed={budget === ""}
+              className={`inline-flex h-11 items-center justify-center rounded-full px-4 text-sm font-semibold sm:mt-6 ${
+                budget === ""
+                  ? "bg-accent text-accent-foreground"
+                  : "border border-border bg-background hover:border-accent hover:text-accent"
+              }`}
+            >
+              Unlimited
+            </button>
           </div>
         </fieldset>
 

@@ -41,6 +41,10 @@ const FIELD_COLUMNS: Record<CorrectionField, "faceShape" | "undertone" | "skinto
   skintone: "skintone",
 };
 
+/** Ukuran & bentuk tombol aksi "Langkah berikutnya" dibuat identik untuk keduanya. */
+const NEXT_STEP_ACTION_CLASS =
+  "inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full px-5 text-sm font-semibold leading-none transition";
+
 function currentValue(scan: StoredScan, field: CorrectionField): string {
   return scan[FIELD_COLUMNS[field]];
 }
@@ -311,70 +315,6 @@ export function ResultClient() {
         ) : null}
       </section>
 
-      {scan.confirmed || !scan.needsReview ? (
-        <section className="mt-5 flex flex-col gap-3 rounded-2xl border border-border p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="font-semibold">Langkah berikutnya</h2>
-            <p className="mt-1 text-sm text-muted">
-              Tulis gaya makeup yang kamu inginkan (open type), tentukan budget atau kosongkan untuk unlimited, lalu
-              lihat rekomendasi produk makeup yang cocok dengan hasil analisis wajah.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => router.push("/style")}
-              className="inline-flex h-10 items-center rounded-full bg-accent px-5 text-sm font-semibold text-accent-foreground hover:bg-accent-hover"
-            >
-              Atur Gaya &amp; Budget
-            </button>
-            <Link
-              href="/scan?mode=preset"
-              className="inline-flex h-10 items-center rounded-full border border-border px-5 text-sm font-semibold hover:border-foreground/40"
-            >
-              Scan Ulang
-            </Link>
-          </div>
-        </section>
-      ) : (
-        <section role="alert" className="mt-5 rounded-2xl border border-accent/40 bg-accent-soft/40 p-5">
-          <h2 className="font-semibold text-accent">Perlu konfirmasi Anda</h2>
-          <ul className="mt-2 space-y-1 text-sm">
-            {scan.lightFlag && scan.lightNote ? <li>• Cahaya buruk: {scan.lightNote}</li> : null}
-            {lowConfidence && scan.confidence !== null ? (
-              <li>
-                • Confidence {formatPercent(scan.confidence, 1)} di bawah ambang {formatPercent(threshold, 0)}. Hasil
-                adalah estimasi dan mungkin kurang akurat.
-              </li>
-            ) : null}
-            <li>
-              • Kasus ini sudah dimasukkan ke antrean tinjauan admin (hanya hasil deteksi &amp; sampel warna, tanpa
-              foto). Anda juga dapat mengoreksi hasil di bawah dengan alasan wajib.
-            </li>
-          </ul>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={confirmAndContinue}
-              className="inline-flex h-10 items-center rounded-full bg-accent px-5 text-sm font-semibold text-accent-foreground hover:bg-accent-hover"
-            >
-              Saya Mengerti, Lanjutkan
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setShowForm(true);
-                setFormError(null);
-                setFormSuccess(null);
-              }}
-              className="inline-flex h-10 items-center rounded-full border border-border bg-background px-5 text-sm font-semibold hover:border-foreground/40"
-            >
-              Koreksi Hasil Dulu
-            </button>
-          </div>
-        </section>
-      )}
-
       <section className="mt-5 rounded-2xl border border-border p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -473,6 +413,70 @@ export function ResultClient() {
           </form>
         ) : null}
       </section>
+
+      {scan.confirmed || !scan.needsReview ? (
+        <section className="mt-5 flex flex-col gap-3 rounded-2xl border border-border p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-semibold">Langkah berikutnya</h2>
+            <p className="mt-1 text-sm text-muted">
+              Tulis gaya makeup yang kamu inginkan (open type), tentukan budget atau kosongkan untuk unlimited, lalu
+              lihat rekomendasi produk makeup yang cocok dengan hasil analisis wajah.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => router.push("/style")}
+              className={`${NEXT_STEP_ACTION_CLASS} bg-accent text-accent-foreground hover:bg-accent-hover`}
+            >
+              Atur Gaya &amp; Budget
+            </button>
+            <Link
+              href="/scan?mode=preset"
+              className={`${NEXT_STEP_ACTION_CLASS} border border-border bg-background hover:border-foreground/40`}
+            >
+              Scan Ulang
+            </Link>
+          </div>
+        </section>
+      ) : (
+        <section role="alert" className="mt-5 rounded-2xl border border-accent/40 bg-accent-soft/40 p-5">
+          <h2 className="font-semibold text-accent">Perlu konfirmasi Anda</h2>
+          <ul className="mt-2 space-y-1 text-sm">
+            {scan.lightFlag && scan.lightNote ? <li>• Cahaya buruk: {scan.lightNote}</li> : null}
+            {lowConfidence && scan.confidence !== null ? (
+              <li>
+                • Confidence {formatPercent(scan.confidence, 1)} di bawah ambang {formatPercent(threshold, 0)}. Hasil
+                adalah estimasi dan mungkin kurang akurat.
+              </li>
+            ) : null}
+            <li>
+              • Kasus ini sudah dimasukkan ke antrean tinjauan admin (hanya hasil deteksi &amp; sampel warna, tanpa
+              foto). Anda juga dapat mengoreksi hasil di bawah dengan alasan wajib.
+            </li>
+          </ul>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={confirmAndContinue}
+              className="inline-flex h-10 items-center rounded-full bg-accent px-5 text-sm font-semibold text-accent-foreground hover:bg-accent-hover"
+            >
+              Saya Mengerti, Lanjutkan
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowForm(true);
+                setFormError(null);
+                setFormSuccess(null);
+              }}
+              className="inline-flex h-10 items-center rounded-full border border-border bg-background px-5 text-sm font-semibold hover:border-foreground/40"
+            >
+              Koreksi Hasil Dulu
+            </button>
+          </div>
+        </section>
+      )}
     </div>
   );
 }
