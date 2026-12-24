@@ -499,3 +499,17 @@ Tanpa kredensial/rahasia.
   - `app/bundle/page.tsx`: menghapus teks saran "kelipatan Rp50.000" pada form budget manual.
   - `README.md` & `PROMPTS.md` diperbarui.
   - **Uji:** `tsc --noEmit` lolos, `npm run lint` bersih, `npm test` (181 test) lulus, `npm run build` sukses; verifikasi browser: urutan `/result` Koreksi manual → Langkah berikutnya, tombol Scan Ulang & Atur Gaya & Budget memiliki ukuran sama, kartu AI Style Match tanpa teks tambahan, fieldset Budget hanya menampilkan input ± tombol Unlimited (tanpa chip kelipatan 50 ribu).
+---
+
+## Perbaikan ukuran tombol Scan Ulang & memperjelas ornament bintang/sparkle
+
+- **Tanggal:** 2026-12-25
+- **Fase:** 6 (perapian UI)
+- **Isi prompt:** `tombol tulisan 'Scan Ulang' masih lebih kecil dari tombol 'pilih gaya dan budget'. Sama tolong perjelas ornament bintang' dan sparkle agar lebih terlihat`
+
+- **Hasil:**
+  - `app/result/ResultClient.tsx`: tombol **Atur Gaya & Budget** dan **Scan Ulang** kini berada dalam satu kolom `flex w-full flex-col gap-3 sm:w-56 sm:shrink-0`; keduanya memakai `NEXT_STEP_ACTION_CLASS` dengan `h-11 w-full` sehingga identik 224 × 44 px (font 14 px, padding kiri 20 px) — diukur di browser, ukuran & tinggi sama persis.
+  - `app/SideSparkles.tsx`: ornament diperjelas — tampil mulai `lg` (sebelumnya `xl`), 20 sparkle dengan ukuran 16–44 px (sebelumnya 11–32 px), posisi lebih menyebar, warna gradasi silver/white/pink dengan ujung lebih gelap (`#6f7b98`, `#77829c`, `#b84d86`), outline tipis + drop-shadow putih/silver/pink lebih kuat, glow sisi kiri/kanan dinaikkan (55%, lebar 20%).
+  - `app/globals.css`: animasi `sparkle-twinkle` opasitas 0,58–1 & skala 0,88–1,16 (sebelumnya 0,32–1), ditambah filter drop-shadow dasar; mode reduced-motion opasitas 1.
+  - `README.md` & `PROMPTS.md` diperbarui.
+  - **Uji:** `tsc --noEmit` lolos, `npm run lint` bersih, `npm test` (181 test) lulus, `npm run build` sukses; verifikasi browser: tombol Atur Gaya & Budget vs Scan Ulang sama-sama 224×44 px; screenshot `/katalog` & `/result` pada lebar 1258 px menampilkan 20 sparkle bintang jelas di kedua sisi.

@@ -41,9 +41,9 @@ const FIELD_COLUMNS: Record<CorrectionField, "faceShape" | "undertone" | "skinto
   skintone: "skintone",
 };
 
-/** Ukuran & bentuk tombol aksi "Langkah berikutnya" dibuat identik untuk keduanya. */
+/** Ukuran & bentuk tombol aksi "Langkah berikutnya" dibuat identik untuk keduanya (lebar penuh kolom yang sama). */
 const NEXT_STEP_ACTION_CLASS =
-  "inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full px-5 text-sm font-semibold leading-none transition";
+  "inline-flex h-11 w-full items-center justify-center whitespace-nowrap rounded-full px-5 text-sm font-semibold leading-none transition";
 
 function currentValue(scan: StoredScan, field: CorrectionField): string {
   return scan[FIELD_COLUMNS[field]];
@@ -423,7 +423,7 @@ export function ResultClient() {
               lihat rekomendasi produk makeup yang cocok dengan hasil analisis wajah.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex w-full flex-col gap-3 sm:w-56 sm:shrink-0">
             <button
               type="button"
               onClick={() => router.push("/style")}
