@@ -571,3 +571,17 @@ Tanpa kredensial/rahasia.
   - Header **Special Promo** juga disamakan polanya (kolom kiri flex-1 + kartu total di kanan `shrink-0`).
   - `README.md` & `PROMPTS.md` diperbarui.
   - **Uji:** `tsc --noEmit` lolos, `npm run lint` bersih, `npm test` (182 test) lulus, `npm run build` sukses. Verifikasi browser: pada 3 kartu rekomendasi (Clean Girl), posisi atas baris harga semuanya sama (`368, 368, 368`, 1 baris unik), blok Total Rekomendasi `Rp510.830` sejajar di kanan atas; screenshot memastikan tampilan rapi.
+---
+
+## Katalog: judul baru + search bar customer, search bar katalog admin, dan penataan ulang urutan beranda
+
+- **Tanggal:** 2026-12-30
+- **Fase:** 6 (katalog, admin, beranda)
+- **Isi prompt:** `ada perubahan sedikit. Image 1 : Ubah kata - kata "Harga & pilihan shade dari 9 brand" menjadi "Ayo Temukan Produk Favorit Kamu!". Tambahkan juga fitur search bar agar customer bisa cari produk mereka (pada dashboard admin katalog, buatkan search bar juga agar saat ingin edit produk bisa langsung cari tanpa harus scroll). Image 2 & 3 : Pada main page awal bawa naik bagian "sekilas produk pilihan" (hapus tulisan dummy), kemudian dibawah sekilas katalog langsung ada halaman scan ("Langkah 1" dan "Sudah punya hasil scan?"), lalu di paling bawah baru letakan yang 4 step "Scan di perangkat...,Quality gate...,Gaya terbuka....,Rekomendasi dan keranjang..."`
+
+- **Hasil:**
+  - `app/katalog/page.tsx`: judul diganti menjadi **"Ayo Temukan Produk Favorit Kamu!"**; paragraf teknis lama diganti ajakan singkat pencarian; ditambahkan **search bar customer** (`GET /katalog?q=...`, input `type="search"` dengan ikon kaca pembesar, tombol **Cari** & **Reset**, multi-kata, mencari brand/nama produk/kategori/shade). Ditampilkan status jumlah hasil (`Menampilkan X dari 32 produk untuk "…" · Y pilihan shade`), grid hanya produk yang cocok, dan empty state **"Produk tidak ditemukan"** + tombol Lihat Semua Produk.
+  - `app/admin/(protected)/catalog/CatalogClient.tsx`: ditambahkan **search bar katalog admin** (state `searchQuery`, filter instan multi-kata atas brand, nama produk, kategori, nama shade, dan hex; tombol Reset, status "X produk cocok", dan empty state dengan tombol Reset Pencarian). Jumlah produk/shade di heading menyesuaikan hasil filter.
+  - `app/page.tsx`: urutan beranda diubah — HeroCarousel + intro → **Sekilas produk pilihan** (label "Katalog dummy" & catatan placeholder dihapus) → **HomeActions (Langkah 1 persetujuan privasi sebelum scan)** → **Sudah punya hasil scan?** → 4 kartu langkah alur aplikasi (Scan di perangkat, Quality gate & hasil, Gaya terbuka & budget, Rekomendasi & keranjang) di paling bawah. Chip "Smart Budget Bundle" diganti "Special Promo".
+  - `lib/i18n.ts`: terjemahan EN untuk heading/search katalog baru; `README.md` & `PROMPTS.md` diperbarui.
+  - **Uji:** `tsc --noEmit` lolos, `npm run lint` bersih, `npm test` (182 test) lulus, `npm run build` sukses. Verifikasi HTTP: `/katalog` judul baru + search input tampil; `?q=laneige` → 3 kartu, `?q=peachy` → 1 kartu, `?q=zzzz` → empty state; urutan beranda: hero < Sekilas produk < Langkah 1 < Sudah punya hasil scan < Scan di perangkat, dan teks "Katalog dummy" tidak ada. Verifikasi browser admin (login merchandiser): `/admin/catalog` menampilkan 32 produk sebelum cari, ketik "laneige" → 3 produk cocok (Lip Glowy Balm, Neo Cushion The Glow, Neo Cushion The Matte), ketik "zzzz" → empty state + tombol Reset Pencarian. Screenshot `/katalog` & beranda memastikan tampilan rapi.

@@ -250,6 +250,7 @@ export function CatalogClient({ role, products, rules }: Props) {
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
   const [addingShadeFor, setAddingShadeFor] = useState<string | null>(null);
   const [editingShadeId, setEditingShadeId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
 
   async function send(url: string, method: string, body: unknown, successMessage: string): Promise<boolean> {
     if (busyKey) return false;
@@ -380,6 +381,23 @@ export function CatalogClient({ role, products, rules }: Props) {
   }
 
   const busy = busyKey !== null;
+  const searchTokens = searchQuery.trim().toLowerCase().split(/\s+/).filter((token) => token.length > 0);
+  const filteredProducts =
+    searchTokens.length === 0
+      ? products
+      : products.filter((product) => {
+          const haystack = [
+            product.brand,
+            product.name,
+            product.category,
+            CATEGORY_LABELS[product.category as Category] ?? product.category,
+            ...product.shades.flatMap((shade) => [shade.shadeName, shade.hex]),
+          ]
+            .join(" ")
+            .toLowerCase();
+          return searchTokens.every((token) => haystack.includes(token));
+        });
+  const filteredShadeCount = filteredProducts.reduce((sum, product) => sum + product.shades.length, 0);
 
   return (
     <div className="space-y-6">
@@ -434,10 +452,75 @@ export function CatalogClient({ role, products, rules }: Props) {
           <h2 id="catalog-list-heading" className="text-lg font-semibold">
             Katalog produk &amp; shade
           </h2>
-          <p className="text-xs text-muted">{products.length} produk · {products.reduce((sum, p) => sum + p.shades.length, 0)} shade</p>
+          <p className="text-xs text-muted">
+            {searchQuery.trim() ? `${filteredProducts.length} dari ` : ""}
+            {products.length} produk · {searchQuery.trim() ? filteredShadeCount : products.reduce((sum, p) => sum + p.shades.length, 0)} shade
+          </p>
         </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <div className="relative min-w-0 flex-1 sm:max-w-md">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.2-3.2" />
+            </svg>
+            <label htmlFor="admin-catalog-search" className="sr-only">
+              Cari produk di katalog admin
+            </label>
+            <input
+              id="admin-catalog-search"
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              maxLength={100}
+              placeholder="Cari produk, brand, kategori, atau shade untuk langsung edit…"
+              className="h-10 w-full rounded-full border border-border bg-background pl-10 pr-4 text-sm"
+            />
+          </div>
+          {searchQuery.trim() ? (
+            <>
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="inline-flex h-10 items-center rounded-full border border-border bg-background px-4 text-xs font-semibold hover:border-foreground/40"
+              >
+                Reset
+              </button>
+              <span role="status" aria-live="polite" className="text-xs text-muted">
+                {filteredProducts.length} produk cocok
+              </span>
+            </>
+          ) : (
+            <span className="text-xs text-muted">Ketik untuk mencari cepat tanpa scroll.</span>
+          )}
+        </div>
+
         <div className="mt-4 space-y-4">
-          {products.map((product) => (
+          {filteredProducts.length === 0 ? (
+            <div role="status" className="rounded-2xl border border-border bg-background p-5 text-sm">
+              <p className="font-semibold">Produk tidak ditemukan</p>
+              <p className="mt-1 text-muted">
+                Tidak ada produk, brand, kategori, atau shade yang cocok dengan &ldquo;{searchQuery.trim()}&rdquo;.
+              </p>
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="mt-3 inline-flex h-9 items-center rounded-full border border-border px-4 text-xs font-semibold hover:border-foreground/40"
+              >
+                Reset Pencarian
+              </button>
+            </div>
+          ) : null}
+          {filteredProducts.map((product) => (
             <article key={product.id} className="rounded-2xl border border-border bg-background p-4 sm:p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-start gap-3">

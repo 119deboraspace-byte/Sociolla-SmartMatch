@@ -90,30 +90,14 @@ export default async function HomePage() {
         <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
           <span className="rounded-full border border-border bg-surface px-3 py-1.5 text-foreground">Scan di browser</span>
           <span className="rounded-full border border-border bg-surface px-3 py-1.5 text-foreground">Privasi terjaga</span>
-          <span className="rounded-full border border-border bg-surface px-3 py-1.5 text-foreground">Smart Budget Bundle</span>
+          <span className="rounded-full border border-border bg-surface px-3 py-1.5 text-foreground">Special Promo</span>
         </div>
-      </section>
-
-      <section className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Alur aplikasi">
-        {steps.map((step, index) => (
-          <article
-            key={step.title}
-            className="rounded-2xl border border-border bg-surface p-5 transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_16px_35px_-24px_rgba(233,30,120,0.5)]"
-          >
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">
-              0{index + 1}
-            </span>
-            <h2 className="mt-3 font-semibold">{step.title}</h2>
-            <p className="mt-1 text-sm text-muted">{step.body}</p>
-          </article>
-        ))}
       </section>
 
       <section className="mt-10" aria-labelledby="featured-products-heading">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">Katalog dummy</p>
-            <h2 id="featured-products-heading" className="mt-1 text-xl font-bold">
+            <h2 id="featured-products-heading" className="text-xl font-bold">
               Sekilas produk pilihan
             </h2>
           </div>
@@ -152,10 +136,6 @@ export default async function HomePage() {
             </article>
           ))}
         </div>
-        <p className="mt-2 text-xs text-muted">
-          Gambar produk diambil dari folder <code>gambar/</code>. Jika file belum tersedia, placeholder otomatis
-          ditampilkan.
-        </p>
       </section>
 
       <div className="mt-10">
@@ -183,6 +163,21 @@ export default async function HomePage() {
             Coba Rekomendasi Makeup
           </Link>
         </div>
+      </section>
+
+      <section className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Alur aplikasi">
+        {steps.map((step, index) => (
+          <article
+            key={step.title}
+            className="rounded-2xl border border-border bg-surface p-5 transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_16px_35px_-24px_rgba(233,30,120,0.5)]"
+          >
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">
+              0{index + 1}
+            </span>
+            <h2 className="mt-3 font-semibold">{step.title}</h2>
+            <p className="mt-1 text-sm text-muted">{step.body}</p>
+          </article>
+        ))}
       </section>
     </div>
   );

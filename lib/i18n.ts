@@ -64,6 +64,15 @@ const ID_EN: Record<string, string> = {
   "Katalog dummy": "Product catalog",
   "Sekilas produk pilihan": "Featured products",
   "Lihat semua produk & shade": "Browse all products & shades",
+  "Ayo Temukan Produk Favorit Kamu!": "Let's Find Your Favorite Products!",
+  "Temukan makeup favoritmu dari 9 brand — cari berdasarkan nama produk, brand, kategori, atau shade.":
+    "Find your favorite makeup from 9 brands — search by product name, brand, category, or shade.",
+  Cari: "Search",
+  Reset: "Reset",
+  "Produk tidak ditemukan": "No products found",
+  "Lihat Semua Produk": "View All Products",
+  "Cari produk, brand, kategori, atau shade…": "Search products, brands, categories, or shades…",
+  "Ketik untuk mencari cepat tanpa scroll.": "Type to search quickly without scrolling.",
   "Lihat rekomendasi bundle": "See bundle recommendations",
   "Gambar produk diambil dari folder": "Product images are loaded from the",
   "Jika file belum tersedia, placeholder otomatis ditampilkan.":
