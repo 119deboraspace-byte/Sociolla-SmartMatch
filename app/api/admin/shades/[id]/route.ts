@@ -15,7 +15,7 @@ const SHADE_SELECT = {
   undertones: true,
   skintones: true,
   styleTags: true,
-  priceIdr: true,
+  discountPercent: true,
   stockQty: true,
 } as const;
 
@@ -45,7 +45,7 @@ export async function PATCH(request: Request, ctx: RouteContext) {
     undertones: parsed.data.undertones.join("|"),
     skintones: parsed.data.skintones.join("|"),
     styleTags: parsed.data.styleTags.join("|"),
-    priceIdr: parsed.data.priceIdr,
+    discountPercent: parsed.data.discountPercent,
     stockQty: parsed.data.stockQty,
   };
 

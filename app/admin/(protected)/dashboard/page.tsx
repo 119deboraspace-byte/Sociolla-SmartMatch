@@ -6,6 +6,7 @@ import { computeDashboardMetrics } from "@/lib/admin-metrics";
 import { getBundleRules } from "@/lib/bundle-rules";
 import { CATEGORY_LABELS, type Category } from "@/lib/constants";
 import { formatIdr, formatPercent } from "@/lib/format";
+import { computeShadePriceIdr } from "@/lib/pricing";
 import { prisma } from "@/lib/prisma";
 
 export const instant = false;
@@ -38,7 +39,7 @@ export default async function AdminDashboardPage() {
     prisma.bundleItem.findMany({ select: { shadeId: true, shade: { select: { stockQty: true } } } }),
     prisma.shade.findMany({
       where: { stockQty: { lte: rules.lowStockThreshold } },
-      include: { product: { select: { brand: true, name: true, category: true } } },
+      include: { product: { select: { brand: true, name: true, category: true, priceIdr: true } } },
       orderBy: [{ stockQty: "asc" }, { shadeName: "asc" }],
       take: 25,
     }),
@@ -252,7 +253,9 @@ export default async function AdminDashboardPage() {
                           </span>
                         </span>
                       </td>
-                      <td className="py-2 pr-3 text-right">{formatIdr(shade.priceIdr)}</td>
+                      <td className="py-2 pr-3 text-right">
+                        {formatIdr(computeShadePriceIdr(shade.product.priceIdr, shade.discountPercent))}
+                      </td>
                       <td className={`py-2 text-right font-semibold ${shade.stockQty === 0 ? "text-accent" : "text-warning"}`}>
                         {shade.stockQty === 0 ? "Habis" : shade.stockQty}
                       </td>

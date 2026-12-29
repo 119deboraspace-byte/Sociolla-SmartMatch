@@ -34,7 +34,7 @@ export async function POST(request: Request, ctx: RouteContext) {
     undertones: parsed.data.undertones.join("|"),
     skintones: parsed.data.skintones.join("|"),
     styleTags: parsed.data.styleTags.join("|"),
-    priceIdr: parsed.data.priceIdr,
+    discountPercent: parsed.data.discountPercent,
     stockQty: parsed.data.stockQty,
   };
 
@@ -50,7 +50,7 @@ export async function POST(request: Request, ctx: RouteContext) {
           undertones: true,
           skintones: true,
           styleTags: true,
-          priceIdr: true,
+          discountPercent: true,
           stockQty: true,
         },
       });

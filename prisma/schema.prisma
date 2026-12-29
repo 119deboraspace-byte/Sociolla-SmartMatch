@@ -89,6 +89,8 @@ model Product {
   brand     String
   name      String
   category  String // base | blush | lip | setting_powder | highlighter
+  /// Harga default tunggal produk (sebelum diskon per shade).
+  priceIdr  Int      @default(0)
   rating    Float    @default(0)
   isHero    Boolean  @default(false)
   /// Dicentang admin: produk boleh masuk bundle sekunder "Ambil Bundle Lebih Hemat" (stok lama/kurang laku).
@@ -124,7 +126,8 @@ model Shade {
   undertones String // dipisah "|", mis. "warm" atau "cool|neutral|warm"
   skintones  String // dipisah "|", mis. "fair|light"
   styleTags  String // dipisah "|", mis. "douyin|soft_glam"
-  priceIdr   Int
+  /// Diskon persentase shade terhadap harga default produk (0–100).
+  discountPercent Int @default(0)
   stockQty   Int     @default(0)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt

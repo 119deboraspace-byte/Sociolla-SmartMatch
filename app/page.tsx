@@ -3,10 +3,10 @@ import { connection } from "next/server";
 import { PendingCartAutoAdd } from "@/app/bundle/PendingCartAutoAdd";
 import { formatIdr } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
-import { buildSingleItemCartPayload, pickDefaultCartShade } from "@/lib/product-cart";
+import { computeShadePriceIdr } from "@/lib/pricing";
 import { HeroCarousel } from "./HeroCarousel";
 import { HomeActions } from "./HomeActions";
-import { ProductCartButton } from "./ProductCartButton";
+import { ProductShadeCart } from "./ProductShadeCart";
 import { ProductThumb } from "./ProductThumb";
 
 // Beranda membaca katalog (harga & shade) dari database per request.
@@ -45,8 +45,8 @@ export default async function HomePage() {
     where: { name: { in: featuredProductNames } },
     include: {
       shades: {
-        orderBy: [{ priceIdr: "asc" }, { shadeName: "asc" }],
-        select: { id: true, shadeName: true, priceIdr: true, stockQty: true },
+        orderBy: [{ shadeName: "asc" }],
+        select: { id: true, shadeName: true, stockQty: true, discountPercent: true, hex: true },
       },
     },
   });
@@ -54,17 +54,25 @@ export default async function HomePage() {
     .map((name) => featuredRows.find((row) => row.name === name))
     .filter((row): row is (typeof featuredRows)[number] => row !== undefined)
     .map((product) => {
-      const defaultShade = pickDefaultCartShade(product.shades);
+      const shadeOptions = product.shades
+        .map((shade) => ({
+          id: shade.id,
+          shadeName: shade.shadeName,
+          hex: shade.hex,
+          priceIdr: computeShadePriceIdr(product.priceIdr, shade.discountPercent),
+          stockQty: shade.stockQty,
+          discountPercent: shade.discountPercent,
+        }))
+        .sort((a, b) => a.priceIdr - b.priceIdr || a.shadeName.localeCompare(b.shadeName));
+      const prices = shadeOptions.map((shade) => shade.priceIdr);
       return {
         brand: product.brand,
         name: product.name,
+        category: product.category,
         imageFile: product.imageFile,
-        priceFrom: product.shades[0]?.priceIdr ?? 0,
-        shadeNames: product.shades.map((shade) => shade.shadeName),
-        defaultShadeName: defaultShade?.shadeName ?? null,
-        cartPayload: defaultShade
-          ? buildSingleItemCartPayload({ category: product.category, shadeId: defaultShade.id })
-          : null,
+        priceFrom: prices.length > 0 ? Math.min(...prices) : 0,
+        priceTo: prices.length > 0 ? Math.max(...prices) : 0,
+        shadeOptions,
       };
     });
 
@@ -121,18 +129,18 @@ export default async function HomePage() {
               </div>
               <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-accent">{product.brand}</p>
               <p className="mt-0.5 text-sm font-semibold leading-snug">{product.name}</p>
-              <p className="mt-1 text-sm font-bold text-accent">{formatIdr(product.priceFrom)}</p>
-              <p className="mt-1 line-clamp-2 text-xs text-muted" title={product.shadeNames.join(", ")}>
-                Shade: {product.shadeNames.slice(0, 3).join(", ")}
-                {product.shadeNames.length > 3 ? ` +${product.shadeNames.length - 3} lainnya` : ""}
+              <p className="mt-1 text-sm font-bold text-accent">
+                {product.priceFrom === product.priceTo
+                  ? formatIdr(product.priceFrom)
+                  : `${formatIdr(product.priceFrom)} – ${formatIdr(product.priceTo)}`}
               </p>
-              <div className="mt-auto flex justify-end pt-3">
-                <ProductCartButton
-                  payload={product.cartPayload}
-                  itemLabel={`${product.brand} ${product.name}`}
-                  shadeName={product.defaultShadeName}
-                />
-              </div>
+              <ProductShadeCart
+                productLabel={`${product.brand} ${product.name}`}
+                category={product.category}
+                shades={product.shadeOptions}
+                layout="select"
+                className="mt-2 flex-1"
+              />
             </article>
           ))}
         </div>

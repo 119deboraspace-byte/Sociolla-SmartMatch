@@ -6,6 +6,7 @@ import { PrismaClient } from "@prisma/client";
 import { parseProductsCsv } from "../lib/products-csv";
 import { importProductGroups } from "../lib/import-products";
 import { buildSalesSeed } from "../lib/sales-seed";
+import { computeShadePriceIdr } from "../lib/pricing";
 
 const prisma = new PrismaClient();
 
@@ -151,10 +152,22 @@ async function main() {
   );
 
   // 3. Data penjualan dummy 30 hari terakhir (deterministik)
-  const shades = await prisma.shade.findMany({
-    select: { id: true, productId: true, priceIdr: true, stockQty: true },
+  const shadeRows = await prisma.shade.findMany({
+    select: {
+      id: true,
+      productId: true,
+      discountPercent: true,
+      stockQty: true,
+      product: { select: { priceIdr: true } },
+    },
     orderBy: { id: "asc" },
   });
+  const shades = shadeRows.map((shade) => ({
+    id: shade.id,
+    productId: shade.productId,
+    priceIdr: computeShadePriceIdr(shade.product.priceIdr, shade.discountPercent),
+    stockQty: shade.stockQty,
+  }));
   const sales = buildSalesSeed(shades);
   await prisma.salesRecord.deleteMany();
   if (sales.length > 0) {

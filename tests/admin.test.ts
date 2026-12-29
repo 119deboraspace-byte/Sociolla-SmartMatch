@@ -18,6 +18,7 @@ describe("validasi produk admin", () => {
       brand: "  Auralis ",
       name: "  Silk   Veil ",
       category: "base",
+      priceIdr: 389000,
       rating: 4.8,
       isHero: true,
       isBundleable: true,
@@ -29,6 +30,7 @@ describe("validasi produk admin", () => {
         brand: "Auralis",
         name: "Silk Veil",
         category: "base",
+        priceIdr: 389000,
         rating: 4.8,
         isHero: true,
         isBundleable: true,
@@ -42,6 +44,7 @@ describe("validasi produk admin", () => {
       brand: "A",
       name: "B",
       category: "lip",
+      priceIdr: 100000,
       rating: 0,
       isHero: false,
       dupeGroup: "   ",
@@ -53,11 +56,15 @@ describe("validasi produk admin", () => {
     }
   });
 
-  it("menolak produk dengan kategori/rating/field tidak valid", () => {
-    const base = { brand: "A", name: "B", category: "base", rating: 4, isHero: false, dupeGroup: null };
+  it("menolak produk dengan kategori/harga/rating/field tidak valid", () => {
+    const base = { brand: "A", name: "B", category: "base", priceIdr: 100000, rating: 4, isHero: false, dupeGroup: null };
     expect(validateProductPayload({ ...base, brand: " " }).ok).toBe(false);
     expect(validateProductPayload({ ...base, name: "" }).ok).toBe(false);
     expect(validateProductPayload({ ...base, category: "maskara" }).ok).toBe(false);
+    expect(validateProductPayload({ ...base, priceIdr: 0 }).ok).toBe(false);
+    expect(validateProductPayload({ ...base, priceIdr: -1 }).ok).toBe(false);
+    expect(validateProductPayload({ ...base, priceIdr: 100.5 }).ok).toBe(false);
+    expect(validateProductPayload({ ...base, priceIdr: "100000" }).ok).toBe(false);
     expect(validateProductPayload({ ...base, rating: 5.1 }).ok).toBe(false);
     expect(validateProductPayload({ ...base, rating: "4" }).ok).toBe(false);
     expect(validateProductPayload({ ...base, isHero: "ya" }).ok).toBe(false);
@@ -74,7 +81,7 @@ describe("validasi shade admin", () => {
     undertones: ["warm", "neutral", "warm"],
     skintones: ["medium"],
     styleTags: ["soft_glam", "natural"],
-    priceIdr: 179000,
+    discountPercent: 10,
     stockQty: 24,
   };
 
@@ -84,18 +91,19 @@ describe("validasi shade admin", () => {
     if (result.ok) {
       expect(result.data.hex).toBe("#D8A983");
       expect(result.data.undertones).toEqual(["warm", "neutral"]);
-      expect(result.data.priceIdr).toBe(179000);
+      expect(result.data.discountPercent).toBe(10);
     }
   });
 
-  it("menolak hex salah, daftar kosong, enum asing, harga/stok tidak valid", () => {
+  it("menolak hex salah, daftar kosong, enum asing, diskon/stok tidak valid", () => {
     expect(validateShadePayload({ ...valid, hex: "D8A983" }).ok).toBe(false);
     expect(validateShadePayload({ ...valid, hex: "#12345G" }).ok).toBe(false);
     expect(validateShadePayload({ ...valid, undertones: [] }).ok).toBe(false);
     expect(validateShadePayload({ ...valid, skintones: ["biru"] }).ok).toBe(false);
     expect(validateShadePayload({ ...valid, styleTags: [] }).ok).toBe(false);
-    expect(validateShadePayload({ ...valid, priceIdr: -1 }).ok).toBe(false);
-    expect(validateShadePayload({ ...valid, priceIdr: 100.5 }).ok).toBe(false);
+    expect(validateShadePayload({ ...valid, discountPercent: -1 }).ok).toBe(false);
+    expect(validateShadePayload({ ...valid, discountPercent: 100.5 }).ok).toBe(false);
+    expect(validateShadePayload({ ...valid, discountPercent: 101 }).ok).toBe(false);
     expect(validateShadePayload({ ...valid, stockQty: -2 }).ok).toBe(false);
     expect(validateShadePayload({ ...valid, shadeName: " " }).ok).toBe(false);
   });

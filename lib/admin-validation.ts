@@ -57,6 +57,7 @@ export type ProductPayload = {
   brand: string;
   name: string;
   category: Category;
+  priceIdr: number;
   rating: number;
   isHero: boolean;
   isBundleable: boolean;
@@ -72,6 +73,14 @@ export function validateProductPayload(value: unknown): AdminValidationResult<Pr
   const name = parseText(record.name, "Nama produk", 1, 120);
   if ("error" in name) return { ok: false, error: name.error };
   if (!isOneOf(record.category, CATEGORIES)) return { ok: false, error: "Kategori tidak valid." };
+  if (
+    typeof record.priceIdr !== "number" ||
+    !Number.isInteger(record.priceIdr) ||
+    record.priceIdr <= 0 ||
+    record.priceIdr > 100_000_000
+  ) {
+    return { ok: false, error: "Harga produk harus bilangan bulat 1–100.000.000 rupiah." };
+  }
   if (typeof record.rating !== "number" || !Number.isFinite(record.rating) || record.rating < 0 || record.rating > 5) {
     return { ok: false, error: "Rating harus berupa angka 0–5." };
   }
@@ -93,6 +102,7 @@ export function validateProductPayload(value: unknown): AdminValidationResult<Pr
       brand: brand.value,
       name: name.value,
       category: record.category,
+      priceIdr: record.priceIdr,
       rating: record.rating,
       isHero: record.isHero,
       isBundleable,
@@ -107,7 +117,8 @@ export type ShadePayload = {
   undertones: Undertone[];
   skintones: Skintone[];
   styleTags: Style[];
-  priceIdr: number;
+  /** Diskon persentase terhadap harga default produk (0–100). */
+  discountPercent: number;
   stockQty: number;
 };
 
@@ -130,12 +141,12 @@ export function validateShadePayload(value: unknown): AdminValidationResult<Shad
   if ("error" in styleTags) return { ok: false, error: styleTags.error };
 
   if (
-    typeof record.priceIdr !== "number" ||
-    !Number.isInteger(record.priceIdr) ||
-    record.priceIdr < 0 ||
-    record.priceIdr > 100_000_000
+    typeof record.discountPercent !== "number" ||
+    !Number.isInteger(record.discountPercent) ||
+    record.discountPercent < 0 ||
+    record.discountPercent > 100
   ) {
-    return { ok: false, error: "Harga harus bilangan bulat 0–100.000.000 rupiah." };
+    return { ok: false, error: "Diskon shade harus bilangan bulat 0–100 persen." };
   }
   if (
     typeof record.stockQty !== "number" ||
@@ -154,7 +165,7 @@ export function validateShadePayload(value: unknown): AdminValidationResult<Shad
       undertones: undertones.value,
       skintones: skintones.value,
       styleTags: styleTags.value,
-      priceIdr: record.priceIdr,
+      discountPercent: record.discountPercent,
       stockQty: record.stockQty,
     },
   };

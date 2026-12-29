@@ -1,6 +1,7 @@
 // Generator penjualan dummy yang deterministik untuk seed.
 // Stok dan penjualan selalu data dummy (bukan transaksi nyata).
 
+/** priceIdr = harga efektif shade (harga default produk setelah diskon persentase shade). */
 export type SalesSeedShade = {
   id: string;
   productId: string;

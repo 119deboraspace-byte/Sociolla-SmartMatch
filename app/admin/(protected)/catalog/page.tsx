@@ -34,6 +34,7 @@ export default async function AdminCatalogPage() {
     brand: product.brand,
     name: product.name,
     category: product.category,
+    priceIdr: product.priceIdr,
     rating: product.rating,
     isHero: product.isHero,
     isBundleable: product.isBundleable,
@@ -47,7 +48,7 @@ export default async function AdminCatalogPage() {
       undertones: splitList(shade.undertones),
       skintones: splitList(shade.skintones),
       styleTags: splitList(shade.styleTags),
-      priceIdr: shade.priceIdr,
+      discountPercent: shade.discountPercent,
       stockQty: shade.stockQty,
     })),
   }));

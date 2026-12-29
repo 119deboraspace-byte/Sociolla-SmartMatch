@@ -26,6 +26,7 @@ import {
 import { formatIdr } from "@/lib/format";
 import { getMakeupTrend, MAKEUP_TRENDS, recommendOpenStyle } from "@/lib/makeup-styles";
 import { prisma } from "@/lib/prisma";
+import { computeShadePriceIdr } from "@/lib/pricing";
 import { selectActivePromosForProfile, type ActivePromoOffer } from "@/lib/promo-builder";
 import {
   buildClearanceBundle,
@@ -513,7 +514,7 @@ export default async function BundlePage({ searchParams }: PageProps<"/bundle">)
     undertones: shade.undertones.split("|") as Undertone[],
     skintones: shade.skintones.split("|") as Skintone[],
     styleTags: shade.styleTags.split("|") as Style[],
-    priceIdr: shade.priceIdr,
+    priceIdr: computeShadePriceIdr(shade.product.priceIdr, shade.discountPercent),
     stockQty: shade.stockQty,
     rating: shade.product.rating,
     isHero: shade.product.isHero,

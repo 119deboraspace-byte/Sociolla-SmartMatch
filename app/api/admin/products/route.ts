@@ -40,6 +40,7 @@ export async function POST(request: Request) {
           brand: true,
           name: true,
           category: true,
+          priceIdr: true,
           rating: true,
           isHero: true,
           isBundleable: true,

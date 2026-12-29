@@ -4,6 +4,7 @@
 import type { CartAddPayload } from "./cart-payload";
 import { CART_CONFIG } from "./config";
 import { prisma } from "./prisma";
+import { computeShadePriceIdr } from "./pricing";
 import { parsePromoConfig } from "./promo-builder";
 
 export class CartError extends Error {
@@ -137,7 +138,8 @@ export async function addBundleToCart(
     if (shade.stockQty <= 0) {
       throw new CartError(`Stok ${shade.product.name} — ${shade.shadeName} habis.`, 409);
     }
-    const effectivePrice = promoPriceByKey ? (promoPriceByKey.get(itemKey(item)) ?? shade.priceIdr) : shade.priceIdr;
+    const regularPrice = computeShadePriceIdr(shade.product.priceIdr, shade.discountPercent);
+    const effectivePrice = promoPriceByKey ? (promoPriceByKey.get(itemKey(item)) ?? regularPrice) : regularPrice;
     totalIdr += effectivePrice;
     bundleItemsData.push({
       productId: shade.productId,
@@ -189,9 +191,8 @@ export async function addBundleToCart(
 
     for (const item of payload.items) {
       const shade = shadeById.get(item.shadeId)!;
-      const effectivePrice = promoPriceByKey
-        ? (promoPriceByKey.get(itemKey(item)) ?? shade.priceIdr)
-        : shade.priceIdr;
+      const regularPrice = computeShadePriceIdr(shade.product.priceIdr, shade.discountPercent);
+      const effectivePrice = promoPriceByKey ? (promoPriceByKey.get(itemKey(item)) ?? regularPrice) : regularPrice;
       const existing = await tx.cartItem.findFirst({
         where: { cartId: cart.id, shadeId: shade.id, unitPriceIdr: effectivePrice },
         orderBy: { createdAt: "asc" },

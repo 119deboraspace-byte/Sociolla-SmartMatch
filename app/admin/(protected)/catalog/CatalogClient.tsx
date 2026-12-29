@@ -17,6 +17,7 @@ import {
   type Category,
 } from "@/lib/constants";
 import { formatIdr, formatPercent } from "@/lib/format";
+import { computeShadePriceIdr } from "@/lib/pricing";
 
 export type ShadeDto = {
   id: string;
@@ -25,7 +26,7 @@ export type ShadeDto = {
   undertones: string[];
   skintones: string[];
   styleTags: string[];
-  priceIdr: number;
+  discountPercent: number;
   stockQty: number;
 };
 
@@ -34,6 +35,7 @@ export type ProductDto = {
   brand: string;
   name: string;
   category: string;
+  priceIdr: number;
   rating: number;
   isHero: boolean;
   isBundleable: boolean;
@@ -110,6 +112,18 @@ function ProductFields({ product }: { product?: ProductDto }) {
         </select>
       </label>
       <label className="flex flex-col gap-1 text-sm">
+        <span className="font-medium">Harga default produk (Rp)</span>
+        <input
+          type="number"
+          name="priceIdr"
+          min={1}
+          step={1}
+          required
+          defaultValue={product?.priceIdr ?? 150000}
+          className={INPUT}
+        />
+      </label>
+      <label className="flex flex-col gap-1 text-sm">
         <span className="font-medium">Rating (0–5)</span>
         <input
           type="number"
@@ -177,16 +191,18 @@ function ShadeFields({ shade }: { shade?: ShadeDto }) {
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium">Harga (Rp)</span>
+          <span className="font-medium">Diskon shade (%)</span>
           <input
             type="number"
-            name="priceIdr"
+            name="discountPercent"
             min={0}
+            max={100}
             step={1}
             required
-            defaultValue={shade?.priceIdr ?? 150000}
+            defaultValue={shade?.discountPercent ?? 0}
             className={INPUT}
           />
+          <span className="text-xs text-muted">0 = tanpa diskon; 10 = potong 10% dari harga default produk.</span>
         </label>
         <label className="flex flex-col gap-1 text-sm">
           <span className="font-medium">Stok</span>
@@ -229,7 +245,7 @@ function shadePayloadFromForm(form: FormData) {
   return {
     shadeName: String(form.get("shadeName") ?? ""),
     hex: String(form.get("hex") ?? ""),
-    priceIdr: Number(form.get("priceIdr")),
+    discountPercent: Number(form.get("discountPercent")),
     stockQty: Number(form.get("stockQty")),
     undertones: form.getAll("undertones").map(String),
     skintones: form.getAll("skintones").map(String),
@@ -287,6 +303,7 @@ export function CatalogClient({ role, products, rules }: Props) {
       brand: String(data.get("brand") ?? ""),
       name: String(data.get("name") ?? ""),
       category: String(data.get("category") ?? "base"),
+      priceIdr: Number(data.get("priceIdr")),
       rating: Number(data.get("rating")),
       isHero: data.get("isHero") === "on",
       isBundleable: data.get("isBundleable") === "on",
@@ -305,6 +322,7 @@ export function CatalogClient({ role, products, rules }: Props) {
       brand: String(data.get("brand") ?? ""),
       name: String(data.get("name") ?? ""),
       category: String(data.get("category") ?? "base"),
+      priceIdr: Number(data.get("priceIdr")),
       rating: Number(data.get("rating")),
       isHero: data.get("isHero") === "on",
       isBundleable: data.get("isBundleable") === "on",
@@ -537,7 +555,7 @@ export function CatalogClient({ role, products, rules }: Props) {
                     </p>
                     <h3 className="font-semibold">{product.name}</h3>
                     <p className="mt-1 text-xs text-muted">
-                      Rating {product.rating.toFixed(1)}
+                      Harga default {formatIdr(product.priceIdr)} · Rating {product.rating.toFixed(1)}
                       {product.isHero ? " · Hero" : ""}
                       {product.isBundleable ? " · Bundle-able" : ""}
                       {product.dupeGroup ? ` · Dupe group: ${product.dupeGroup}` : " · Tanpa dupe group"} ·{" "}
@@ -652,7 +670,14 @@ export function CatalogClient({ role, products, rules }: Props) {
                                 <span className="font-mono text-xs text-muted">{shade.hex}</span>
                               </p>
                               <p className="text-sm">
-                                {formatIdr(shade.priceIdr)} · Stok{" "}
+                                {formatIdr(computeShadePriceIdr(product.priceIdr, shade.discountPercent))}
+                                {shade.discountPercent > 0 ? (
+                                  <span className="text-muted">
+                                    {" "}
+                                    (diskon {shade.discountPercent}% dari {formatIdr(product.priceIdr)})
+                                  </span>
+                                ) : null}{" "}
+                                · Stok{" "}
                                 <span
                                   className={`font-semibold ${
                                     shade.stockQty === 0 ? "text-accent" : lowStock ? "text-warning" : ""

@@ -27,6 +27,7 @@ export async function importProductGroups(
           brand: group.brand,
           name: group.name,
           category: group.category,
+          priceIdr: group.shades[0]?.priceIdr ?? 0,
           rating: group.rating,
           isHero: group.isHero,
           dupeGroup: group.dupeGroup,
@@ -36,6 +37,7 @@ export async function importProductGroups(
         },
         update: {
           category: group.category,
+          priceIdr: group.shades[0]?.priceIdr ?? 0,
           rating: group.rating,
           isHero: group.isHero,
           dupeGroup: group.dupeGroup,
@@ -59,7 +61,6 @@ export async function importProductGroups(
             undertones: shade.undertones.join("|"),
             skintones: shade.skintones.join("|"),
             styleTags: shade.styleTags.join("|"),
-            priceIdr: shade.priceIdr,
             stockQty: shade.stockQty,
           },
           update: {
@@ -67,7 +68,6 @@ export async function importProductGroups(
             undertones: shade.undertones.join("|"),
             skintones: shade.skintones.join("|"),
             styleTags: shade.styleTags.join("|"),
-            priceIdr: shade.priceIdr,
             stockQty: shade.stockQty,
           },
         });

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { ProductCartButton } from "@/app/ProductCartButton";
+import { ProductShadeCart } from "@/app/ProductShadeCart";
 import { ProductThumb } from "@/app/ProductThumb";
 import { PendingCartAutoAdd } from "@/app/bundle/PendingCartAutoAdd";
 import { CATEGORY_LABELS, type Category } from "@/lib/constants";
 import { formatIdr } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
-import { buildSingleItemCartPayload, pickDefaultCartShade } from "@/lib/product-cart";
+import { computeShadePriceIdr } from "@/lib/pricing";
 
 // Katalog membaca database per request (harga/stok bisa berubah dari admin).
 export const instant = false;
@@ -162,14 +162,18 @@ export default async function KatalogPage({ searchParams }: PageProps<"/katalog"
       ) : (
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredProducts.map((product) => {
-            const prices = product.shades.map((shade) => shade.priceIdr);
+            const shadeOptions = product.shades.map((shade) => ({
+              id: shade.id,
+              shadeName: shade.shadeName,
+              hex: shade.hex,
+              priceIdr: computeShadePriceIdr(product.priceIdr, shade.discountPercent),
+              stockQty: shade.stockQty,
+              discountPercent: shade.discountPercent,
+            }));
+            const prices = shadeOptions.map((shade) => shade.priceIdr);
             const minPrice = prices.length > 0 ? Math.min(...prices) : 0;
             const maxPrice = prices.length > 0 ? Math.max(...prices) : 0;
             const categoryLabel = CATEGORY_LABELS[product.category as Category] ?? product.category;
-            const defaultShade = pickDefaultCartShade(product.shades);
-            const cartPayload = defaultShade
-              ? buildSingleItemCartPayload({ category: product.category, shadeId: defaultShade.id })
-              : null;
             return (
               <article
                 key={product.id}
@@ -198,43 +202,13 @@ export default async function KatalogPage({ searchParams }: PageProps<"/katalog"
                   </div>
                 </div>
 
-                <div className="mt-4">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-                    Pilihan shade ({product.shades.length})
-                  </p>
-                  {product.shades.length === 0 ? (
-                    <p className="mt-1 text-xs text-muted">Belum ada shade.</p>
-                  ) : (
-                    <ul className="mt-2 flex flex-wrap gap-1.5">
-                      {product.shades.map((shade) => (
-                        <li
-                          key={shade.id}
-                          title={`${formatIdr(shade.priceIdr)} · stok ${shade.stockQty}`}
-                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${
-                            shade.stockQty <= 0
-                              ? "border-border bg-background text-muted line-through"
-                              : "border-border bg-background text-foreground"
-                          }`}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="h-2.5 w-2.5 shrink-0 rounded-full border border-border"
-                            style={{ backgroundColor: shade.hex }}
-                          />
-                          {shade.shadeName}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-
-                <div className="mt-auto flex justify-end pt-4">
-                  <ProductCartButton
-                    payload={cartPayload}
-                    itemLabel={`${product.brand} ${product.name}`}
-                    shadeName={defaultShade?.shadeName ?? null}
-                  />
-                </div>
+                <ProductShadeCart
+                  productLabel={`${product.brand} ${product.name}`}
+                  category={product.category}
+                  shades={shadeOptions}
+                  layout="chips"
+                  className="mt-4 flex-1"
+                />
               </article>
             );
           })}

@@ -14,6 +14,7 @@ import {
   type Undertone,
 } from "./constants";
 import { prisma } from "./prisma";
+import { computeShadePriceIdr } from "./pricing";
 import {
   buildPromoConfig,
   computeSellThrough,
@@ -89,11 +90,13 @@ export async function loadBundleCatalog(): Promise<BundleShade[]> {
     undertones: splitList(shade.undertones) as Undertone[],
     skintones: splitList(shade.skintones) as Skintone[],
     styleTags: splitList(shade.styleTags) as Style[],
-    priceIdr: shade.priceIdr,
+    priceIdr: computeShadePriceIdr(shade.product.priceIdr, shade.discountPercent),
     stockQty: shade.stockQty,
     rating: shade.product.rating,
     isHero: shade.product.isHero,
     dupeGroup: shade.product.dupeGroup,
+    imageFile: shade.product.imageFile,
+    isBundleable: shade.product.isBundleable,
   }));
 }
 
@@ -124,7 +127,7 @@ export async function getSlowMovingShades(now = new Date()): Promise<SlowMovingS
       category: shade.product.category as Category,
       shadeName: shade.shadeName,
       hex: shade.hex,
-      priceIdr: shade.priceIdr,
+      priceIdr: computeShadePriceIdr(shade.product.priceIdr, shade.discountPercent),
       stockQty: shade.stockQty,
       undertones: splitList(shade.undertones) as Undertone[],
       skintones: splitList(shade.skintones) as Skintone[],
